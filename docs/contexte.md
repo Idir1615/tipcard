@@ -77,3 +77,20 @@ Projet créé le 20/11 avec `create-next-app@16.4.6` (Next 16.4.6, React 19.3.0,
 2. Créer le dépôt GitHub (compte d'Idir ou organisation `vendome-house` de Thibault : à demander) et faire le premier commit.
 3. Idir crée un **nouveau projet Supabase** (jamais la base de Visuels IA ni celle de DecoFlow). Préparer `.env.example` (noms sans valeurs) ; Idir colle lui-même les clés dans `.env.local`.
 4. Proposer le schéma SQL du MVP, le faire valider, puis coder la redirection.
+
+## État au 20/11/2026 (fin de session) — MVP terminé
+
+- **En ligne** : https://insidy-nfc.vercel.app (Vercel Hobby, compte d'Idir ; déploiement auto à chaque push sur `main`). Plan Hobby = non commercial : passer en Pro ou sur le compte de Thibault avant de vendre.
+- **GitHub** : `Idir1615/insidy-nfc` (privé), à transférer vers `vendome-house` plus tard.
+- **Supabase** : organisation « Insidy NFC » d'Idir, projet `insidy-nfc` (l'organisation de Thibault avait atteint la limite de 2 projets gratuits). Migrations 0001 à 0004 exécutées à la main dans le SQL Editor. Auth : Site URL et Redirect URL réglées sur le domaine Vercel.
+- **Fait et testé** : redirection `/n/[code]` et `/q/[code]` (302, ~0,1 s) ; inscription / connexion avec confirmation email ; création d'entreprise ; boutiques ; activation de carte par code ; désactivation / réactivation ; statistiques de scans (7 j / 30 j / 12 mois, par carte, par boutique, NFC/QR, iOS/Android). Test réel réussi avec une carte NTAG215 écrite via NFC Tools.
+- **Cartes vierges** : `node --env-file=.env.local scripts/create-cards.mjs <nombre>` (admin, clé secrète).
+- **Données de démo** : organisation « Démo Insidy » + carte `u7XmDcqmGW` (créées à la main) ; entreprise « Marinade » / boutique « MB DESIGN » / carte « Comptoir » `QXopA58jdZ` (compte d'Idir).
+- **Charte** : reprise d'Insidy Ambiance (`docs/design-system.md`). Polices Queens / Suisse Intl sous licence : faire confirmer par Thibault.
+- **À noter** : supprimer une organisation qui a des cartes actives échoue (contrainte `cards_check`) : il faudra détacher les cartes d'abord (futur « supprimer mon compte »). Purge des scans à 13 mois pas encore en place.
+
+### Pistes suivantes
+1. Demander tôt l'accès à l'API Google Business Profile (compte Google Cloud : voir avec Thibault).
+2. Génération des QR codes à imprimer depuis le tableau de bord.
+3. Modifier une boutique (nom, lien Google) et renommer une carte.
+4. Purge automatique des scans > 13 mois (RGPD).
