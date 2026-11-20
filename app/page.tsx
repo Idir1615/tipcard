@@ -1,6 +1,7 @@
 import Image from "next/image";
+import Link from "next/link";
 
-// Page d'accueil provisoire. Le tableau de bord commerçant viendra ensuite.
+// Page d'accueil provisoire.
 export default function Home() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center p-6 text-center">
@@ -11,9 +12,9 @@ export default function Home() {
       <p className="mt-5 max-w-md text-lg text-muted">
         Des cartes NFC et QR codes qui envoient vos clients directement sur votre page d&apos;avis.
       </p>
-      <span className="mt-10 rounded-full bg-lilas px-4 py-1.5 text-sm font-medium">
-        Espace commerçant bientôt disponible
-      </span>
+      <Link href="/connexion" className="mt-10 rounded-full bg-accent px-6 py-3 font-medium text-background transition-colors hover:bg-accent-dark">
+        Espace commerçant
+      </Link>
     </main>
   );
 }

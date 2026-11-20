@@ -1,0 +1,59 @@
+"use client";
+
+import Link from "next/link";
+import { useActionState } from "react";
+import { signIn, signUp, type AuthState } from "@/app/connexion/actions";
+
+type Mode = "signIn" | "signUp";
+
+const TEXTS = {
+  signIn: { title: "Connexion", accent: "à votre espace", button: "Se connecter", switchText: "Pas encore de compte ?", switchLink: "Créer un compte", switchHref: "/inscription" },
+  signUp: { title: "Créer", accent: "votre compte", button: "Créer mon compte", switchText: "Déjà un compte ?", switchLink: "Se connecter", switchHref: "/connexion" },
+};
+
+export function AuthForm({ mode }: { mode: Mode }) {
+  const [state, action, pending] = useActionState<AuthState, FormData>(mode === "signIn" ? signIn : signUp, undefined);
+  const t = TEXTS[mode];
+
+  return (
+    <main className="flex min-h-screen items-center justify-center p-6">
+      <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-8">
+        <h1 className="text-4xl">
+          {t.title} <em className="text-accent">{t.accent}</em>
+        </h1>
+
+        <form action={action} className="mt-8 flex flex-col gap-4">
+          <label className="flex flex-col gap-1.5 text-sm font-medium">
+            Email
+            <input name="email" type="email" required autoComplete="email" className="rounded-lg border border-border bg-subtle px-3 py-2.5 font-normal" />
+          </label>
+          <label className="flex flex-col gap-1.5 text-sm font-medium">
+            Mot de passe
+            <input
+              name="password"
+              type="password"
+              required
+              minLength={mode === "signUp" ? 8 : undefined}
+              autoComplete={mode === "signUp" ? "new-password" : "current-password"}
+              className="rounded-lg border border-border bg-subtle px-3 py-2.5 font-normal"
+            />
+          </label>
+
+          {state?.error && <p className="text-sm text-error">{state.error}</p>}
+          {state?.message && <p className="text-sm text-success">{state.message}</p>}
+
+          <button type="submit" disabled={pending} className="mt-2 rounded-full bg-accent px-5 py-3 font-medium text-background transition-colors hover:bg-accent-dark disabled:opacity-60">
+            {pending ? "Patientez…" : t.button}
+          </button>
+        </form>
+
+        <p className="mt-6 text-center text-sm text-muted">
+          {t.switchText}{" "}
+          <Link href={t.switchHref} className="font-medium text-foreground underline">
+            {t.switchLink}
+          </Link>
+        </p>
+      </div>
+    </main>
+  );
+}

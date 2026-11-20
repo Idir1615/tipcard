@@ -1,0 +1,45 @@
+import { createServerClient } from "@supabase/ssr";
+import { NextResponse, type NextRequest } from "next/server";
+
+// Rafraîchit la session Supabase et protège l'espace commerçant.
+// Ne tourne PAS sur /n/ et /q/ (matcher) : la redirection des cartes reste instantanée.
+export async function proxy(request: NextRequest) {
+  let response = NextResponse.next({ request });
+
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll();
+        },
+        setAll(cookiesToSet, headers) {
+          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+          response = NextResponse.next({ request });
+          cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+          Object.entries(headers).forEach(([key, value]) => response.headers.set(key, value));
+        },
+      },
+    },
+  );
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const path = request.nextUrl.pathname;
+
+  if (!user && path.startsWith("/tableau-de-bord")) {
+    return NextResponse.redirect(new URL("/connexion", request.url));
+  }
+  if (user && (path === "/connexion" || path === "/inscription")) {
+    return NextResponse.redirect(new URL("/tableau-de-bord", request.url));
+  }
+
+  return response;
+}
+
+export const config = {
+  matcher: ["/tableau-de-bord/:path*", "/connexion", "/inscription"],
+};
