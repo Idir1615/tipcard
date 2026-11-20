@@ -1,10 +1,10 @@
 "use client";
 
 import { useActionState } from "react";
-import { createOrganization, type OrganizationState } from "@/app/tableau-de-bord/actions";
+import { createOrganization, type FormState } from "@/app/tableau-de-bord/actions";
 
 export function CreateOrganizationForm() {
-  const [state, action, pending] = useActionState<OrganizationState, FormData>(createOrganization, undefined);
+  const [state, action, pending] = useActionState<FormState, FormData>(createOrganization, undefined);
 
   return (
     <form action={action} className="mt-6 flex flex-col gap-4">

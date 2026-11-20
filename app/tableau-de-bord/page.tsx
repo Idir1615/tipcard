@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/connexion/actions";
 import { CreateOrganizationForm } from "@/components/CreateOrganizationForm";
+import { StoresAndCards } from "@/components/StoresAndCards";
 
 export const metadata: Metadata = { title: "Tableau de bord — Insidy NFC" };
 
@@ -47,7 +48,7 @@ async function Dashboard() {
             <h1 className="mt-6 text-5xl">
               Bonjour, <em className="text-accent">{organization.name}</em>
             </h1>
-            <p className="mt-4 text-muted">Vos boutiques, vos cartes et vos statistiques arrivent ici.</p>
+            <StoresAndCards />
           </>
         ) : (
           <div className="mx-auto mt-10 max-w-sm rounded-2xl border border-border bg-card p-8">
