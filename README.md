@@ -1,36 +1,256 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Insidy NFC — cartes NFC et QR codes pour avis Google
 
-## Getting Started
+SaaS vendu avec des cartes NFC et des QR codes « Laissez-nous un avis Google ». Le client approche son téléphone de la carte et arrive **directement** sur la page « Écrire un avis » du commerce. Le commerçant suit ses scans depuis son espace.
 
-First, run the development server:
+La valeur est dans la plateforme, pas dans la carte.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- **Site en ligne** : https://insidy-nfc.vercel.app
+- **Projet** : stage d'Idir chez Insidy, tuteur Thibault
+- **État** : MVP terminé et testé avec une vraie carte NFC (20/11/2026)
+
+---
+
+## Comment ça marche
+
+```
+Carte NFC / QR code
+   │  contient seulement : https://insidy-nfc.vercel.app/n/<code>   (NFC)
+   │                    ou https://insidy-nfc.vercel.app/q/<code>   (QR)
+   ▼
+Serveur Insidy NFC
+   1. lit le code de la carte et la source (NFC ou QR)
+   2. cherche la carte dans la base
+   3. enregistre le scan (date, NFC/QR, iPhone/Android)
+   4. répond « HTTP 302 » : le téléphone part vers Google
+   ▼
+Page Google « Écrire un avis »     (≈ 0,1 s, aucune page intermédiaire)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+La puce ne contient **jamais** l'adresse Google, seulement celle du SaaS. On peut donc :
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **changer la destination** sans reprogrammer la carte (nouveau lien Google : toutes les cartes suivent) ;
+- **désactiver** une carte perdue ou volée ;
+- **compter les scans**, puisque chaque passage traverse le serveur.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Carte inconnue, en attente ou désactivée : page simple « Cette carte n'est pas disponible », sans erreur technique.
 
-## Learn More
+### Cycle de vie d'une carte
 
-To learn more about Next.js, take a look at the following resources:
+| Statut | Signification |
+|---|---|
+| `pending` | Carte préparée d'avance par Insidy, rattachée à personne |
+| `active` | Activée par un commerçant (code + boutique + nom) : redirige vers Google |
+| `disabled` | Désactivée par le commerçant : affiche « carte indisponible » |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Chaque carte a un **code public aléatoire de 10 caractères** (pas NFC-001, NFC-002…), pour qu'on ne puisse pas deviner les cartes des autres, et un **nom** (« Comptoir », « Terrasse »…) pour comparer leurs performances.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## Règles du produit (non négociables)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- **Tap → Google, toujours.** Jamais de « Êtes-vous satisfait ? » avant Google : filtrer les avis négatifs est interdit par Google.
+- **Tracking honnête.** Un scan n'est jamais présenté comme un avis. Un taux scan → avis sera toujours affiché comme « estimé ».
+- **Sécurité.** Isolation stricte entre entreprises clientes, clés jamais dans le code, entrées validées côté serveur, RGPD.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+## Fonctionnalités
+
+### Redirection (cœur du produit)
+- Routes `/n/[code]` (NFC) et `/q/[code]` (QR) : redirection 302 immédiate vers Google.
+- Enregistrement du scan : carte, boutique, date, source NFC/QR, type d'appareil (iOS, Android, ordinateur), redirigé ou non.
+- Un seul appel à la base par scan (fonction SQL `record_scan`).
+- Aucune adresse IP ni donnée personnelle enregistrée.
+
+### Espace commerçant (`/tableau-de-bord`)
+- **Inscription / connexion** par email et mot de passe, avec confirmation par email.
+- **Création de l'entreprise** au premier passage.
+- **Boutiques** : ajout et modification (nom, lien Google « Écrire un avis »).
+- **Cartes** : activation par code, renommage, désactivation / réactivation.
+- **Statistiques de scans** sur 7 jours, 30 jours ou 12 mois :
+  - scans totaux, redirigés vers Google, NFC / QR, iPhone / Android ;
+  - graphique par jour (ou par mois sur 12 mois), avec infobulle et tableau ;
+  - classement par carte et par boutique.
+
+### Outils admin
+- Script de création de cartes vierges (voir plus bas).
+
+---
+
+## Stack technique
+
+| Outil | Rôle |
+|---|---|
+| **Next.js 16** (App Router, TypeScript) | Site, routes de redirection, tableau de bord |
+| **Supabase** | Base PostgreSQL, authentification, isolation par RLS |
+| **Tailwind CSS 4** | Styles, charte graphique Insidy |
+| **Vercel** | Hébergement, déploiement automatique à chaque push sur `main` |
+
+Même stack que DecoFlow, la plateforme de Thibault en production : il sait la maintenir et l'héberger, et la RLS de Supabase gère l'isolation entre clients.
+
+> ⚠️ Next.js 16 diffère des versions précédentes (`middleware` renommé `proxy`, `cacheComponents`…). Lire `node_modules/next/dist/docs/` avant de coder.
+
+---
+
+## Base de données
+
+| Table | Contenu |
+|---|---|
+| `organizations` | Entreprises clientes |
+| `organization_members` | Lien utilisateur ↔ entreprise, avec rôle (`owner`, `manager`) |
+| `stores` | Boutiques et leur lien Google « Écrire un avis » |
+| `cards` | Cartes : code public, nom, statut, boutique |
+| `scan_events` | Scans : carte, date, NFC/QR, appareil, redirigé ou non |
+
+### Fonctions SQL
+
+| Fonction | Rôle | Qui peut l'appeler |
+|---|---|---|
+| `record_scan` | Trouve la carte, enregistre le scan, renvoie le lien Google | Tout le monde (route de redirection) |
+| `activate_card` | Active une carte `pending` dans une boutique de l'utilisateur | Utilisateurs connectés |
+| `create_organization` | Crée l'entreprise et y rattache l'utilisateur comme propriétaire | Utilisateurs connectés |
+| `scan_stats` | Statistiques regroupées par jour, carte, source (heure de Paris) | Utilisateurs connectés (RLS) |
+
+### Migrations (`supabase/migrations/`)
+
+À exécuter **dans l'ordre**, dans Supabase → SQL Editor :
+
+1. `0001_initial_schema.sql` : tables, RLS, `record_scan`, `activate_card`
+2. `0002_create_organization.sql` : création d'entreprise
+3. `0003_restrict_card_updates.sql` : un commerçant ne peut modifier que le nom et le statut de ses cartes
+4. `0004_scan_stats.sql` : statistiques
+
+---
+
+## Sécurité
+
+- **RLS (Row Level Security)** sur toutes les tables : chaque utilisateur ne voit et ne modifie que les données de son entreprise. C'est la base qui l'impose, même si on contourne le site.
+- **Droits par colonne** sur les cartes : seuls `name` et `status` sont modifiables par un commerçant.
+- **Lien Google contrôlé** deux fois (site + base) : uniquement des domaines Google en `https://`, paramètres `utm_` retirés. Impossible de rediriger une carte vers un site piégé.
+- **Messages neutres** : « Code inconnu ou carte déjà activée », « Email ou mot de passe incorrect ». On ne révèle ni les codes valides ni les emails inscrits.
+- **Clés** uniquement dans `.env.local` (ignoré par Git) et dans les variables d'environnement Vercel. La clé secrète n'est jamais exposée au navigateur.
+- **`proxy.ts`** protège `/tableau-de-bord` et ne s'applique pas aux routes `/n/` et `/q/`, qui restent instantanées.
+- **RGPD** : ni IP ni identifiant de personne dans les scans. Conservation prévue : 13 mois (purge à mettre en place).
+
+---
+
+## Installer le projet en local
+
+Prérequis : Node.js 20+, un projet Supabase.
+
+```bash
+git clone https://github.com/Idir1615/insidy-nfc.git
+cd insidy-nfc
+npm install
+cp .env.example .env.local   # puis remplir les valeurs
+npm run dev                   # http://localhost:3000
+```
+
+### Variables d'environnement (`.env.local`)
+
+| Variable | Où la trouver | Secret ? |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase → Project Settings → Data API | Non |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase → Project Settings → API Keys (Publishable key) | Non (protégée par la RLS) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Project Settings → API Keys (Secret key) | **Oui**, serveur et scripts uniquement |
+
+### Réglages Supabase Auth
+
+Authentication → URL Configuration :
+- **Site URL** : `https://insidy-nfc.vercel.app`
+- **Redirect URLs** : `https://insidy-nfc.vercel.app/**`
+
+### Préparer des cartes vierges (admin)
+
+```bash
+node --env-file=.env.local scripts/create-cards.mjs 10
+```
+
+Affiche pour chaque carte son code et les adresses NFC et QR. Les codes évitent les caractères ambigus (0/O, 1/l/I).
+
+### Écrire une carte NFC
+
+Cartes utilisées : NTAG215, application **NFC Tools**.
+1. Écrire → Ajouter un enregistrement → **URL / URI** (pas « Texte »).
+2. Coller l'adresse complète en `https://`.
+3. Écrire, puis poser la carte au dos du téléphone.
+4. **Ne jamais cocher « Protéger en écriture »** : la carte ne pourrait plus être réécrite.
+
+---
+
+## Structure du code
+
+```
+app/
+  n/[code]/route.ts          Redirection NFC
+  q/[code]/route.ts          Redirection QR
+  carte-indisponible/        Page « carte indisponible »
+  connexion/  inscription/   Authentification (+ actions serveur)
+  auth/confirm/route.ts      Lien de confirmation reçu par email
+  tableau-de-bord/           Espace commerçant (+ actions serveur)
+components/                  Formulaires, statistiques, boutiques et cartes
+lib/
+  scan.ts                    Logique commune de redirection
+  validation.ts              Validations côté serveur
+  supabase/server.ts         Client Supabase avec la session de l'utilisateur
+proxy.ts                     Protection de l'espace commerçant
+scripts/create-cards.mjs     Création de cartes vierges (admin)
+supabase/migrations/         Schéma SQL, dans l'ordre
+docs/contexte.md             Contexte complet du projet et passation
+docs/design-system.md        Charte graphique Insidy
+```
+
+---
+
+## Charte graphique
+
+Reprise d'Insidy (voir `docs/design-system.md`) :
+- **Polices** : Queens pour les titres (mot clé en italique orange), Suisse Intl pour le reste.
+- **Couleurs** : fond crème `#f6f1eb`, accent orange `#ef8949`, lilas `#cac8f6`, texte `#1a1814`.
+
+---
+
+## Historique du travail (20/11/2026)
+
+1. Création du projet Next.js et des règles (`CLAUDE.md`), dépôt GitHub.
+2. Projet Supabase dédié et schéma de base de données avec isolation par entreprise.
+3. Redirection `/n/` et `/q/` avec enregistrement des scans, testée en local.
+4. Mise en ligne sur Vercel.
+5. Charte graphique Insidy.
+6. **Test réel réussi** avec une carte NFC NTAG215 : carte → scan enregistré → Google.
+7. Inscription, connexion, création d'entreprise.
+8. Boutiques et activation des cartes, désactivation / réactivation, sécurisation des modifications.
+9. Statistiques de scans.
+10. Modification des boutiques et renommage des cartes.
+
+---
+
+## Reste à faire
+
+### Finitions avant de vrais clients
+- [ ] Générer et télécharger les QR codes depuis le tableau de bord
+- [ ] Mot de passe oublié
+- [ ] Purge automatique des scans de plus de 13 mois (RGPD)
+- [ ] Page d'accueil commerciale (présentation, prix, contact)
+- [ ] Gérer la suppression d'un compte (détacher les cartes avant de supprimer l'entreprise)
+
+### Après le MVP
+- [ ] **Google Business Profile** (OAuth 2.0) : note moyenne, nombre d'avis, commentaires, réponses (suggérées par IA). Demander l'accès à l'API tôt, Google peut mettre plusieurs semaines.
+- [ ] **Multi-boutique** pour les enseignes : siège → régions → boutiques, rôles, tableau de bord consolidé.
+- [ ] Alertes (nouvel avis négatif…), **Stripe** et abonnements.
+
+### À valider avec Thibault
+- [ ] La stack (Next.js + Supabase + Vercel)
+- [ ] L'hébergement : le plan Vercel gratuit est interdit en usage commercial (Pro ou compte de Thibault)
+- [ ] La licence des polices Queens / Suisse Intl pour ce site
+- [ ] Le transfert du dépôt vers l'organisation GitHub `vendome-house`
+- [ ] Un compte Google Cloud pour l'API Google Business
+
+---
+
+## Règles de contribution
+
+- Noms techniques **en anglais** (tables, colonnes, variables, fichiers) ; textes visibles et adresses **en français**.
+- Jamais de `git add -A` ni de `git add .` : ajouter les fichiers par leur nom.
+- Messages de commit en français. Jamais de force push.
+- Toute nouvelle table : RLS activée dès sa création.
