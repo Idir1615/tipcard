@@ -66,3 +66,40 @@ export async function setCardStatus(formData: FormData) {
   await supabase.from("cards").update({ status }).eq("id", cardId);
   revalidatePath("/tableau-de-bord");
 }
+
+export async function updateStore(_state: FormState, formData: FormData): Promise<FormState> {
+  const storeId = readText(formData, "store_id");
+  const name = readText(formData, "name");
+  const googleReviewUrl = cleanGoogleUrl(readText(formData, "google_review_url"));
+  if (!UUID_PATTERN.test(storeId)) return { error: "Boutique introuvable." };
+  if (name.length < 1 || name.length > 120) return { error: "Le nom doit faire entre 1 et 120 caractères." };
+  if (!GOOGLE_REVIEW_URL_PATTERN.test(googleReviewUrl)) {
+    return { error: "Le lien doit être une adresse Google en https:// (page « Écrire un avis »)." };
+  }
+
+  const supabase = await createClient();
+  // La RLS limite la mise à jour aux boutiques de l'organisation de l'utilisateur.
+  const { data, error } = await supabase
+    .from("stores")
+    .update({ name, google_review_url: googleReviewUrl })
+    .eq("id", storeId)
+    .select("id");
+  if (error || !data?.length) return { error: "Impossible de modifier la boutique. Réessaie." };
+
+  revalidatePath("/tableau-de-bord");
+  return { success: "Boutique modifiée. Les cartes redirigent déjà vers le nouveau lien." };
+}
+
+export async function renameCard(_state: FormState, formData: FormData): Promise<FormState> {
+  const cardId = readText(formData, "card_id");
+  const name = readText(formData, "name");
+  if (!UUID_PATTERN.test(cardId)) return { error: "Carte introuvable." };
+  if (name.length < 1 || name.length > 60) return { error: "Le nom doit faire entre 1 et 60 caractères." };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("cards").update({ name }).eq("id", cardId).select("id");
+  if (error || !data?.length) return { error: "Impossible de renommer la carte. Réessaie." };
+
+  revalidatePath("/tableau-de-bord");
+  return { success: "Carte renommée." };
+}

@@ -3,6 +3,8 @@ import { cardUrl } from "@/lib/validation";
 import { setCardStatus } from "@/app/tableau-de-bord/actions";
 import { StoreForm } from "@/components/StoreForm";
 import { ActivateCardForm } from "@/components/ActivateCardForm";
+import { EditStoreForm } from "@/components/EditStoreForm";
+import { RenameCardForm } from "@/components/RenameCardForm";
 
 type Card = { id: string; code: string; name: string | null; status: "pending" | "active" | "disabled"; store_id: string | null };
 type Store = { id: string; name: string; google_review_url: string | null };
@@ -41,6 +43,7 @@ export async function StoresAndCards() {
                 <a href={store.google_review_url ?? "#"} target="_blank" rel="noopener noreferrer" className="mt-1 block truncate text-sm text-muted underline">
                   {store.google_review_url}
                 </a>
+                <EditStoreForm store={store} />
 
                 {storeCards.length === 0 ? (
                   <p className="mt-6 text-sm text-muted">Aucune carte pour l&apos;instant.</p>
@@ -51,6 +54,7 @@ export async function StoresAndCards() {
                         <div className="min-w-0">
                           <p className="font-bold">{card.name}</p>
                           <p className="truncate font-mono text-xs text-muted">{cardUrl(card.code)}</p>
+                          <RenameCardForm card={card} />
                         </div>
                         <div className="flex items-center gap-3">
                           <span className={`rounded-full px-3 py-1 text-xs font-medium ${card.status === "active" ? "bg-lilas" : "bg-subtle text-muted"}`}>
