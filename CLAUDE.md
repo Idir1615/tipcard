@@ -31,6 +31,7 @@ SaaS de cartes NFC / QR « Laissez-nous un avis Google ». Contexte complet (pro
 
 ## Code
 
+- Charte graphique Insidy (polices Queens / Suisse Intl, couleurs) : `docs/design-system.md`. Ne pas ajouter de couleur hors palette.
 - Stack : Next.js 16 (App Router, pas de `src/`) + TypeScript + Supabase + Tailwind 4 + Vercel.
 - **Noms techniques en anglais** (tables, colonnes, variables, fichiers). Textes visibles et adresses en français.
 

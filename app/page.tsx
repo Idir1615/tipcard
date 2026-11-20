@@ -1,15 +1,19 @@
+import Image from "next/image";
+
 // Page d'accueil provisoire. Le tableau de bord commerçant viendra ensuite.
 export default function Home() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-zinc-50 p-6">
-      <div className="max-w-md text-center">
-        <h1 className="text-2xl font-semibold text-zinc-900">Insidy NFC</h1>
-        <p className="mt-3 text-zinc-600">
-          Des cartes NFC et QR codes pour récolter plus d&apos;avis Google. Un geste, et vos clients arrivent
-          directement sur votre page d&apos;avis.
-        </p>
-        <p className="mt-6 text-sm text-zinc-400">Espace commerçant bientôt disponible.</p>
-      </div>
+    <main className="flex min-h-screen flex-col items-center justify-center p-6 text-center">
+      <Image src="/brand/insidy-pro-logo.png" alt="Insidy" width={140} height={100} className="h-auto w-[140px]" priority />
+      <h1 className="mt-10 max-w-xl text-5xl leading-tight sm:text-6xl">
+        Plus d&apos;avis Google, <em className="text-accent">en un geste</em>.
+      </h1>
+      <p className="mt-5 max-w-md text-lg text-muted">
+        Des cartes NFC et QR codes qui envoient vos clients directement sur votre page d&apos;avis.
+      </p>
+      <span className="mt-10 rounded-full bg-lilas px-4 py-1.5 text-sm font-medium">
+        Espace commerçant bientôt disponible
+      </span>
     </main>
   );
 }

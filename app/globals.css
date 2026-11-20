@@ -1,26 +1,91 @@
 @import "tailwindcss";
 
+/* Charte Insidy / DecoFlow : voir docs/design-system.md */
+
+/* ── Polices ── */
+@font-face {
+  font-family: "QueensCondensed";
+  src: url("/fonts/QueensCondensed_W-Regular.woff2") format("woff2"),
+       url("/fonts/QueensCondensed_W-Regular.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "QueensCondensed";
+  src: url("/fonts/QueensCondensed-Italic.ttf") format("truetype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "SuisseIntl";
+  src: url("/fonts/SuisseIntl-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "SuisseIntl";
+  src: url("/fonts/SuisseIntl-Medium.otf") format("opentype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "SuisseIntl";
+  src: url("/fonts/SuisseIntl-Bold.otf") format("opentype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f6f1eb;
+  --foreground: #1a1814;
+  --accent: #ef8949;
+  --accent-dark: #e07a3a;
+  --accent-violet: #a4a2ed;
+  --accent-lilas: #cac8f6;
+  --accent-beige: #dab591;
+  --card: #ffffff;
+  --bg-subtle: #ede8e1;
+  --border: #d8d2c8;
+  --muted: #7a746b;
+  --error: #d94f3d;
+  --success: #4d8c5e;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-accent: var(--accent);
+  --color-accent-dark: var(--accent-dark);
+  --color-violet: var(--accent-violet);
+  --color-lilas: var(--accent-lilas);
+  --color-beige: var(--accent-beige);
+  --color-card: var(--card);
+  --color-subtle: var(--bg-subtle);
+  --color-border: var(--border);
+  --color-muted: var(--muted);
+  --color-error: var(--error);
+  --color-success: var(--success);
+  --font-display: "QueensCondensed", serif;
+  --font-sans: "SuisseIntl", sans-serif;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+}
+
+h1, h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-violet);
+  outline-offset: 2px;
 }
