@@ -38,4 +38,4 @@ SaaS de cartes NFC / QR « Laissez-nous un avis Google ». Contexte complet (pro
 
 - Jamais `git add -A` ni `git add .` : ajouter les fichiers nommément.
 - Messages de commit en français. Jamais de force push.
-- Dépôt GitHub : organisation `vendome-house`.
+- Dépôt GitHub : `Idir1615/insidy-nfc` (privé). À transférer vers l'organisation `vendome-house` quand Thibault aura donné les droits.
