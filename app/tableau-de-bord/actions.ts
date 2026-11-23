@@ -18,7 +18,7 @@ export async function createOrganization(_state: FormState, formData: FormData):
   const { error } = await supabase.rpc("create_organization", { p_name: name });
   if (error) return { error: "Impossible de créer l'entreprise. Réessaie." };
 
-  revalidatePath("/tableau-de-bord");
+  revalidatePath("/tableau-de-bord", "layout");
 }
 
 export async function createStore(_state: FormState, formData: FormData): Promise<FormState> {
@@ -39,7 +39,7 @@ export async function createStore(_state: FormState, formData: FormData): Promis
     .insert({ organization_id: organization.id, name, google_review_url: googleReviewUrl });
   if (error) return { error: "Impossible d'ajouter la boutique. Réessaie." };
 
-  revalidatePath("/tableau-de-bord");
+  revalidatePath("/tableau-de-bord", "layout");
   return { success: "Boutique ajoutée." };
 }
 
@@ -56,7 +56,7 @@ export async function activateCard(_state: FormState, formData: FormData): Promi
   // Même message que la carte existe ou non : on ne révèle pas les codes valides.
   if (error) return { error: "Code inconnu ou carte déjà activée." };
 
-  revalidatePath("/tableau-de-bord");
+  revalidatePath("/tableau-de-bord", "layout");
   return { success: `Carte « ${name} » activée.` };
 }
 
@@ -67,7 +67,7 @@ export async function setCardStatus(formData: FormData) {
 
   const supabase = await createClient();
   await supabase.from("cards").update({ status }).eq("id", cardId);
-  revalidatePath("/tableau-de-bord");
+  revalidatePath("/tableau-de-bord", "layout");
 }
 
 export async function updateStore(_state: FormState, formData: FormData): Promise<FormState> {
@@ -89,7 +89,7 @@ export async function updateStore(_state: FormState, formData: FormData): Promis
     .select("id");
   if (error || !data?.length) return { error: "Impossible de modifier la boutique. Réessaie." };
 
-  revalidatePath("/tableau-de-bord");
+  revalidatePath("/tableau-de-bord", "layout");
   return { success: "Boutique modifiée. Les cartes redirigent déjà vers le nouveau lien." };
 }
 
@@ -103,7 +103,7 @@ export async function renameCard(_state: FormState, formData: FormData): Promise
   const { data, error } = await supabase.from("cards").update({ name }).eq("id", cardId).select("id");
   if (error || !data?.length) return { error: "Impossible de renommer la carte. Réessaie." };
 
-  revalidatePath("/tableau-de-bord");
+  revalidatePath("/tableau-de-bord", "layout");
   return { success: "Carte renommée." };
 }
 
@@ -114,5 +114,32 @@ export async function detachCard(formData: FormData) {
 
   const supabase = await createClient();
   await supabase.rpc("detach_card", { p_card_id: cardId });
-  revalidatePath("/tableau-de-bord");
+  revalidatePath("/tableau-de-bord", "layout");
+}
+
+export async function renameOrganization(_state: FormState, formData: FormData): Promise<FormState> {
+  const name = readText(formData, "name");
+  if (name.length < 1 || name.length > 120) return { error: "Le nom doit faire entre 1 et 120 caractères." };
+
+  const supabase = await createClient();
+  const { data: organization } = await supabase.from("organizations").select("id").maybeSingle();
+  if (!organization) return { error: "Entreprise introuvable." };
+
+  const { data, error } = await supabase.from("organizations").update({ name }).eq("id", organization.id).select("id");
+  if (error || !data?.length) return { error: "Impossible de modifier le nom. Réessaie." };
+
+  revalidatePath("/tableau-de-bord", "layout");
+  return { success: "Nom de l'entreprise modifié." };
+}
+
+export async function changePassword(_state: FormState, formData: FormData): Promise<FormState> {
+  const password = String(formData.get("password") ?? "");
+  const confirmation = String(formData.get("confirmation") ?? "");
+  if (password.length < 8) return { error: "Le mot de passe doit faire au moins 8 caractères." };
+  if (password !== confirmation) return { error: "Les deux mots de passe ne sont pas identiques." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) return { error: "Impossible de changer le mot de passe. Choisis-en un autre ou réessaie." };
+  return { success: "Mot de passe modifié." };
 }

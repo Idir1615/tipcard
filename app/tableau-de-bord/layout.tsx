@@ -1,0 +1,82 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getSession } from "@/lib/session";
+import { signOut } from "@/app/connexion/actions";
+import { CreateOrganizationForm } from "@/components/CreateOrganizationForm";
+import { DashboardNav } from "@/components/DashboardNav";
+import { PageSkeleton } from "@/components/Skeleton";
+
+// Mise en page commune à toutes les pages de l'espace commerçant.
+export default function DashboardLayout({ children }: LayoutProps<"/tableau-de-bord">) {
+  return (
+    <div className="min-h-screen">
+      <header className="border-b border-border">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 md:px-6">
+          <Link href="/tableau-de-bord" className="font-display text-2xl">
+            Insidy <em className="text-accent">NFC</em>
+          </Link>
+          <Suspense>
+            <Account />
+          </Suspense>
+        </div>
+      </header>
+
+      <Suspense
+        fallback={
+          <div className="mx-auto max-w-6xl p-4 md:p-6">
+            <PageSkeleton />
+          </div>
+        }
+      >
+        <Shell>{children}</Shell>
+      </Suspense>
+    </div>
+  );
+}
+
+async function Account() {
+  const { user } = await getSession();
+  if (!user) return null;
+  return (
+    <div className="flex min-w-0 items-center gap-3 text-sm">
+      <span className="hidden truncate text-muted sm:inline">{user.email}</span>
+      <form action={signOut}>
+        <button type="submit" className="rounded-full border border-border px-4 py-1.5 whitespace-nowrap hover:bg-subtle">
+          Se déconnecter
+        </button>
+      </form>
+    </div>
+  );
+}
+
+async function Shell({ children }: { children: React.ReactNode }) {
+  const { user, organization } = await getSession();
+  // Double vérification côté serveur (le proxy ne suffit pas à lui seul).
+  if (!user) redirect("/connexion");
+
+  // Premier passage : création de l'entreprise avant d'accéder au reste.
+  if (!organization) {
+    return (
+      <main className="p-6">
+        <div className="mx-auto mt-10 max-w-sm rounded-2xl border border-border bg-card p-8">
+          <h1 className="text-4xl">
+            Bienvenue <em className="text-accent">!</em>
+          </h1>
+          <p className="mt-3 text-muted">Pour commencer, indiquez le nom de votre entreprise.</p>
+          <CreateOrganizationForm />
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <div className="mx-auto flex max-w-6xl flex-col gap-6 p-4 md:flex-row md:gap-10 md:p-6">
+      <aside className="md:w-52 md:shrink-0">
+        <p className="mb-3 hidden truncate px-4 text-xs font-medium tracking-wide text-muted uppercase md:block">{organization.name}</p>
+        <DashboardNav />
+      </aside>
+      <main className="min-w-0 flex-1">{children}</main>
+    </div>
+  );
+}
