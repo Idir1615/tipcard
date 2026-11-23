@@ -112,3 +112,4 @@ Projet créé le 20/11 avec `create-next-app@16.4.6` (Next 16.4.6, React 19.3.0,
 - 23/11 : Google Places (New) développé en mode gratuit (migration 0013, `lib/google-places.ts`, routes `/tableau-de-bord/boutiques/google/*`, quota `consume_google_quota` sous les seuils gratuits). Inactif tant que `GOOGLE_PLACES_API_KEY` est vide. Seul le Place ID est stocké (règles Google). Mise en service : fin de `docs/decisions/integration-google-places.md`.
 - 23/11 : connexion avec Google (Supabase OAuth, gratuit) codée ; à activer selon `docs/connexion-google.md` (client OAuth Google + provider Google dans Supabase).
 - 23/11 : connexion avec Google activée et testée par Idir (projet Google Cloud « Insidy NFC »). Vérifier si l'appli Google est publiée ou en mode Test (utilisateurs tests).
+- 23/11 : bouton « Continuer avec Google » retiré à la demande d'Idir (code récupérable au commit 6410f67 ; Google Cloud et provider Supabase toujours configurés).

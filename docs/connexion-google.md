@@ -1,5 +1,7 @@
 # Connexion avec Google — mise en service
 
+> **Bouton retiré du site le 23/11/2026 à la demande d'Idir.** Le projet Google Cloud et le réglage Supabase restent en place : pour le remettre, revenir au commit `6410f67` (bouton + action `signInWithGoogle`).
+
 > Gratuite et sans limite (Supabase Auth + Google OAuth). **Aucune carte bancaire** n'est nécessaire côté Google.
 > **Activée et testée le 23/11/2026** (projet Google Cloud « Insidy NFC », client « Insidy NFC Web »). Bouton « Continuer avec Google » sur `/connexion` et `/inscription`.
 > Si l'application Google est restée en mode « Test », seuls les utilisateurs tests (100 max) peuvent se connecter : la publier (Audience → Publier l'application) une fois le Branding complété ou le domaine définitif choisi.

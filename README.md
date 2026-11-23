@@ -63,7 +63,7 @@ Chaque carte a un **code public aléatoire de 10 caractères** (pas NFC-001, NFC
 - Aucune adresse IP ni donnée personnelle enregistrée.
 
 ### Espace commerçant (`/tableau-de-bord`)
-- **Inscription / connexion** par email et mot de passe (confirmation par email, **mot de passe oublié**) ou **avec Google** (gratuit, mise en service : [`docs/connexion-google.md`](docs/connexion-google.md)).
+- **Inscription / connexion** par email et mot de passe (confirmation par email, **mot de passe oublié**).
 - **Menu** : Vue d'ensemble, Mes boutiques, Mes cartes, Statistiques, Paramètres (colonne sur ordinateur, onglets sur téléphone).
 - **Vue d'ensemble** : scans du jour et sur 30 jours (avec évolution), cartes actives, boutiques, top 3 des cartes, étapes guidées pour démarrer.
 - **Boutiques** : ajout, modification (nom, lien Google), cartes actives et scans sur 30 jours par boutique.
