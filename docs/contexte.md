@@ -89,15 +89,16 @@ Projet créé le 20/11 avec `create-next-app@16.4.6` (Next 16.4.6, React 19.3.0,
 - **Charte** : reprise d'Insidy Ambiance (`docs/design-system.md`). Polices Queens / Suisse Intl sous licence : faire confirmer par Thibault.
 - **À noter** : supprimer une organisation qui a des cartes actives échoue (contrainte `cards_check`) : il faudra détacher les cartes d'abord (futur « supprimer mon compte »). Purge des scans à 13 mois pas encore en place.
 
-### Pistes suivantes
+### Pistes suivantes (mises à jour le 23/11)
 1. Demander tôt l'accès à l'API Google Business Profile (compte Google Cloud : voir avec Thibault).
-2. Génération des QR codes à imprimer depuis le tableau de bord.
-3. Modifier une boutique (nom, lien Google) et renommer une carte.
-4. Purge automatique des scans > 13 mois (RGPD).
+2. ~~QR codes~~, ~~modifier une boutique / renommer une carte~~, ~~purge RGPD~~ : faits.
+3. Mentions légales et CGV (contenu à valider).
+4. Suppression de compte (détacher les cartes avant de supprimer l'entreprise).
 
 ## État au 23/11/2026
 
 - Ajouts sans besoin de validation de Thibault : QR codes (PNG/SVG, `/q/`), mot de passe oublié, purge des scans > 13 mois (pg_cron, migration 0005), retrait d'une carte (migration 0006), tests Vitest (`npm test`, 41 tests), page 404.
-- Migrations 0005 et 0006 : à exécuter par Idir dans le SQL Editor (vérifier qu'elles l'ont été).
+- Migrations 0001 à 0006 toutes exécutées dans Supabase (0005 et 0006 vérifiées le 23/11).
+- Prix retirés de la page d'accueil à la demande d'Idir, en attendant la validation de Thibault (section récupérable dans l'historique Git, commit `af3d4f6`).
 - `@types/node` passé en ^24 (exigé par Vitest, Node local = 24).
 - En attente de Thibault : prix, textes commerciaux, email de contact, mentions légales / CGV, plan Vercel, API Google, transfert `vendome-house`, licence des polices.
