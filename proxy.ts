@@ -33,6 +33,13 @@ export async function proxy(request: NextRequest) {
   if (!user && path.startsWith("/tableau-de-bord")) {
     return NextResponse.redirect(new URL("/connexion", request.url));
   }
+  // Espace admin : vraie 404 (rien n'est affiché) si l'utilisateur n'est pas admin.
+  // 2e verrou dans chaque page et action /admin (lib/admin.ts).
+  if (path.startsWith("/admin")) {
+    const isAdmin = user ? (await supabase.rpc("is_platform_admin")).data === true : false;
+    if (!isAdmin) return NextResponse.rewrite(new URL("/page-introuvable", request.url), { status: 404 });
+  }
+
   if (user && (path === "/connexion" || path === "/inscription")) {
     return NextResponse.redirect(new URL("/tableau-de-bord", request.url));
   }
@@ -41,6 +48,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // /admin : session rafraîchie ici, contrôle du rôle dans lib/admin.ts (404 si non admin).
+  // /admin : rôle vérifié ici (404) puis à nouveau dans lib/admin.ts.
   matcher: ["/tableau-de-bord/:path*", "/admin/:path*", "/connexion", "/inscription"],
 };
