@@ -7,22 +7,23 @@ import { getSiteSettings } from "@/lib/site-settings";
 
 const STEPS = [
   { title: "Le client approche son téléphone", text: "De la carte NFC posée sur le comptoir, ou il scanne le QR code. Aucune application à installer." },
-  { title: "Il arrive directement sur Google", text: "La page « Écrire un avis » de votre établissement s'ouvre en une fraction de seconde. Pas d'étape en plus." },
+  { title: "Il arrive directement où vous voulez", text: "Votre page d'avis Google, votre menu, vos réservations ou votre catalogue s'ouvre en une fraction de seconde. Pas d'étape en plus." },
   { title: "Vous suivez les résultats", text: "Scans par carte, par boutique, par jour : vous voyez quelles cartes fonctionnent le mieux." },
 ];
 
 const BENEFITS = [
   { title: "Une carte, un emplacement", text: "Nommez chaque carte (Comptoir, Terrasse, Table 1) et comparez leurs performances." },
-  { title: "Modifiable à tout moment", text: "Changez de fiche Google ou désactivez une carte perdue depuis votre espace, sans reprogrammer quoi que ce soit." },
+  { title: "Modifiable à tout moment", text: "Changez la destination d'une carte, passez de l'avis Google à votre menu, ou désactivez une carte perdue depuis votre espace, sans reprogrammer quoi que ce soit." },
   { title: "NFC et QR code", text: "Le NFC pour les smartphones récents, le QR code pour tous les autres. Les deux sont suivis séparément." },
   { title: "Données protégées", text: "Vos statistiques ne sont visibles que par vous. Nous n'enregistrons aucune donnée personnelle de vos clients." },
 ];
 
 const FAQ = [
   { q: "Faut-il une application pour scanner la carte ?", a: "Non. Les iPhone et la plupart des Android lisent le NFC nativement. Le QR code s'ouvre avec l'appareil photo." },
+  { q: "Vers quelles pages une carte peut-elle envoyer ?", a: "Vers votre page d'avis Google, ou vers n'importe quelle page de votre site : menu, réservation, catalogue, promotion. Pour la sécurité de vos clients, votre site est vérifié une fois par notre équipe avant d'être utilisé." },
   { q: "Pourquoi le client n'a-t-il pas de question avant Google ?", a: "Google interdit de filtrer les clients mécontents avant de les envoyer vers les avis. Nos cartes envoient tout le monde directement sur Google : c'est honnête et conforme." },
-  { q: "Un scan, c'est un avis ?", a: "Non. Un scan, c'est un client qui a ouvert votre page d'avis. Nous l'affichons clairement comme tel, sans gonfler les chiffres." },
-  { q: "Que se passe-t-il si je change de fiche Google ?", a: "Vous modifiez le lien dans votre espace : toutes vos cartes redirigent immédiatement vers la nouvelle fiche." },
+  { q: "Un scan, c'est un avis ?", a: "Non. Un scan, c'est un client qui a ouvert le lien de votre carte. Nous l'affichons clairement comme tel, sans gonfler les chiffres." },
+  { q: "Que se passe-t-il si je change de fiche Google ou de site ?", a: "Vous modifiez le lien dans votre espace : vos cartes redirigent immédiatement vers la nouvelle adresse, sans être reprogrammées." },
 ];
 
 export default async function Home() {
@@ -49,12 +50,12 @@ export default async function Home() {
       <main className="flex-1">
         {/* Accroche */}
         <section className="mx-auto max-w-4xl px-6 pt-16 pb-24 text-center">
-          <p className="text-sm font-medium tracking-wide text-muted uppercase">Cartes NFC et QR codes pour avis Google</p>
+          <p className="text-sm font-medium tracking-wide text-muted uppercase">Cartes NFC et QR codes connectés</p>
           <h1 className="mt-6 text-5xl leading-[1.05] sm:text-7xl">
-            Plus d&apos;avis Google, <em className="text-accent">en un geste</em>.
+            Vos avis Google et votre site, <em className="text-accent">en un geste</em>.
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg text-muted">
-            Vos clients approchent leur téléphone de la carte et arrivent directement sur votre page d&apos;avis Google. Vous suivez tout depuis
+            Vos clients approchent leur téléphone de la carte et arrivent directement sur votre page d&apos;avis Google, votre menu ou vos réservations. Vous suivez tout depuis
             votre espace.
           </p>
           <div className="mt-10 flex flex-wrap justify-center gap-4">
@@ -100,7 +101,7 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* Engagement Google */}
+        {/* Engagement : pas de filtrage des avis */}
         <section className="bg-foreground py-20 text-background">
           <div className="mx-auto max-w-3xl px-6 text-center">
             <h2 className="text-4xl sm:text-5xl">
@@ -108,7 +109,7 @@ export default async function Home() {
             </h2>
             <p className="mt-6 text-lg opacity-70">
               Pas de question « Êtes-vous satisfait ? » pour écarter les clients mécontents : c&apos;est interdit par Google et ça finit par se voir.
-              Chaque client arrive directement sur Google, et un scan n&apos;est jamais compté comme un avis.
+              Une carte « avis » envoie chaque client directement sur Google, et un scan n&apos;est jamais compté comme un avis.
             </p>
           </div>
         </section>

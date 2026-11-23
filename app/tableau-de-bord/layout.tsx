@@ -82,7 +82,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
     <div className="mx-auto flex max-w-6xl flex-col gap-6 p-4 md:flex-row md:gap-10 md:p-6">
       <aside className="md:w-52 md:shrink-0">
         <p className="mb-3 hidden truncate px-4 text-xs font-medium tracking-wide text-muted uppercase md:block">{organization.name}</p>
-        <div className="mb-3 hidden px-4 md:block">
+        <div className="mb-3 md:px-4">
           <LiveRefresh />
         </div>
         <DashboardNav />

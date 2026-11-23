@@ -109,15 +109,15 @@ export function CardTile({
         <RenameCardForm card={card} />
         <CardDestinationForm cardId={card.id} currentType={card.destination_type} currentUrl={card.destination_url} approvedDomains={approvedDomains} />
 
-        {/* Confirmation obligatoire avant de désactiver : la carte cessera de rediriger vers Google. */}
+        {/* Confirmation obligatoire avant de désactiver : la carte cessera de rediriger. */}
         <ConfirmAction
           action="setCardStatus"
           fields={{ card_id: card.id, status: isActive ? "disabled" : "active" }}
           summary={isActive ? "Désactiver la carte" : "Réactiver la carte"}
           explanation={
             isActive
-              ? "Les clients qui scanneront cette carte verront « carte indisponible » au lieu de Google."
-              : "La carte redirigera de nouveau vers votre page Google."
+              ? "Les clients qui scanneront cette carte verront « carte indisponible » au lieu de sa destination."
+              : "La carte redirigera de nouveau vers sa destination."
           }
           confirmLabel={isActive ? "Confirmer la désactivation" : "Confirmer la réactivation"}
           danger={isActive}

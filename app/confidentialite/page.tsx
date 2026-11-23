@@ -15,7 +15,7 @@ export default function PrivacyPage() {
       <h2>Données des commerçants (clients du service)</h2>
       <ul>
         <li>Compte : adresse email et mot de passe (le mot de passe est stocké chiffré, personne ne peut le lire).</li>
-        <li>Entreprise : nom de l&apos;entreprise, des boutiques et des cartes, liens Google « Écrire un avis ».</li>
+        <li>Entreprise : nom de l&apos;entreprise, des boutiques et des cartes, liens Google « Écrire un avis », adresses des sites de l&apos;entreprise.</li>
         <li>Finalité : fournir le service (redirection des cartes, tableau de bord, statistiques). Base légale : exécution du contrat.</li>
         <li>Durée : pendant toute la durée du compte. La suppression du compte (Paramètres → Supprimer mon compte) efface ces données.</li>
       </ul>
@@ -30,7 +30,7 @@ export default function PrivacyPage() {
         Ces scans sont conservés <strong>13 mois</strong>, puis supprimés automatiquement. Notre hébergeur (Vercel) peut conserver des journaux techniques
         contenant l&apos;adresse IP pendant une durée limitée, pour la sécurité et le bon fonctionnement du service.
       </p>
-      <p>Après le scan, la personne est envoyée sur Google : ses échanges avec Google relèvent de la politique de confidentialité de Google.</p>
+      <p>Après le scan, la personne est envoyée sur Google ou sur le site du commerçant : ses échanges avec ce site relèvent de sa propre politique de confidentialité.</p>
 
       <h2>Sous-traitants</h2>
       <ul>

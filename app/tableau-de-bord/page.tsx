@@ -37,7 +37,7 @@ async function Overview() {
       {stores.length === 0 ? (
         <Step
           title="Ajoutez votre première boutique"
-          text="Indiquez son nom et son lien Google « Écrire un avis ». Vous pourrez ensuite y activer vos cartes."
+          text="Indiquez son nom et son lien Google « Écrire un avis » (destination par défaut de vos cartes). Vous pourrez ensuite y activer vos cartes, et les faire pointer vers votre site si vous le souhaitez."
           href="/tableau-de-bord/boutiques"
           action="Ajouter une boutique"
         />

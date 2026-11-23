@@ -10,18 +10,18 @@ export default function TermsPage() {
       <h2>1. Objet</h2>
       <p>
         Les présentes conditions encadrent l&apos;utilisation du service Insidy NFC : fourniture de cartes NFC et de QR codes, redirection vers la page
-        d&apos;avis Google de l&apos;établissement, et accès à un espace de suivi des scans.
+        d&apos;avis Google de l&apos;établissement ou vers une page de son site validée par Insidy, et accès à un espace de suivi des scans.
       </p>
 
       <h2>2. Compte</h2>
       <p>
-        Le commerçant est responsable de la confidentialité de ses identifiants et des informations saisies (notamment les liens Google de ses
+        Le commerçant est responsable de la confidentialité de ses identifiants et des informations saisies (notamment les liens Google et les adresses de site de ses
         boutiques).
       </p>
 
       <h2>3. Usage conforme aux règles de Google</h2>
       <p>
-        Le service envoie chaque client directement sur Google, sans filtrage préalable des avis. Le commerçant s&apos;engage à ne pas détourner le service
+        Une carte dirigée vers l&apos;avis Google envoie chaque client directement sur Google, sans filtrage préalable des avis. Le commerçant s&apos;engage à ne pas détourner le service
         pour solliciter des avis de manière contraire aux règles de Google (avis rémunérés, faux avis, sélection des clients satisfaits…).
       </p>
 

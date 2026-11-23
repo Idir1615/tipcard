@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Insidy NFC",
-  description: "Cartes NFC et QR codes pour avis Google",
+  description: "Cartes NFC et QR codes vers vos avis Google et votre site",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

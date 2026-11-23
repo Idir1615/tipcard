@@ -48,7 +48,7 @@ async function Settings() {
       <section className="rounded-2xl border border-error/40 bg-card p-6 md:max-w-xl">
         <h2 className="text-2xl">Supprimer mon compte</h2>
         <p className="mt-2 mb-4 text-sm text-muted">
-          Supprime définitivement votre compte, votre entreprise, ses boutiques et ses statistiques. Vos cartes cessent de rediriger vers Google
+          Supprime définitivement votre compte, votre entreprise, ses boutiques et ses statistiques. Vos cartes cessent de rediriger (vers Google ou votre site)
           (elles affichent « carte indisponible »). Cette action est irréversible : pensez à exporter vos données avant.
         </p>
         <DeleteAccountForm />
