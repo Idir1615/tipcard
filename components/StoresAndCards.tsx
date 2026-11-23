@@ -55,6 +55,11 @@ export async function StoresAndCards() {
                           <p className="font-bold">{card.name}</p>
                           <p className="truncate font-mono text-xs text-muted">{cardUrl(card.code)}</p>
                           <RenameCardForm card={card} />
+                          <p className="mt-1 flex gap-3 text-xs">
+                            <span className="text-muted">QR code :</span>
+                            <a href={`/tableau-de-bord/cartes/${card.id}/qr`} download className="underline hover:text-accent">PNG</a>
+                            <a href={`/tableau-de-bord/cartes/${card.id}/qr?format=svg`} download className="underline hover:text-accent">SVG (imprimeur)</a>
+                          </p>
                         </div>
                         <div className="flex items-center gap-3">
                           <span className={`rounded-full px-3 py-1 text-xs font-medium ${card.status === "active" ? "bg-lilas" : "bg-subtle text-muted"}`}>
