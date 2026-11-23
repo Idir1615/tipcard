@@ -66,7 +66,9 @@ Chaque carte a un **code public aléatoire de 10 caractères** (pas NFC-001, NFC
 - **Inscription / connexion** par email et mot de passe, avec confirmation par email.
 - **Création de l'entreprise** au premier passage.
 - **Boutiques** : ajout et modification (nom, lien Google « Écrire un avis »).
-- **Cartes** : activation par code, renommage, désactivation / réactivation.
+- **Cartes** : activation par code, renommage, désactivation / réactivation, retrait (retour « en attente »).
+- **QR codes** : téléchargement par carte en PNG (1024 px) ou SVG (imprimeur), pointant vers `/q/<code>`.
+- **Mot de passe oublié** : lien par email, puis choix d'un nouveau mot de passe.
 - **Statistiques de scans** sur 7 jours, 30 jours ou 12 mois :
   - scans totaux, redirigés vers Google, NFC / QR, iPhone / Android ;
   - graphique par jour (ou par mois sur 12 mois), avec infobulle et tableau ;
@@ -110,6 +112,8 @@ Même stack que DecoFlow, la plateforme de Thibault en production : il sait la m
 | `activate_card` | Active une carte `pending` dans une boutique de l'utilisateur | Utilisateurs connectés |
 | `create_organization` | Crée l'entreprise et y rattache l'utilisateur comme propriétaire | Utilisateurs connectés |
 | `scan_stats` | Statistiques regroupées par jour, carte, source (heure de Paris) | Utilisateurs connectés (RLS) |
+| `detach_card` | Retire une carte de l'entreprise (retour « pending ») | Utilisateurs connectés |
+| `purge_old_scans` | Supprime les scans de plus de 13 mois | Tâche planifiée uniquement (pg_cron, chaque nuit à 3 h UTC) |
 
 ### Migrations (`supabase/migrations/`)
 
@@ -119,6 +123,8 @@ Même stack que DecoFlow, la plateforme de Thibault en production : il sait la m
 2. `0002_create_organization.sql` : création d'entreprise
 3. `0003_restrict_card_updates.sql` : un commerçant ne peut modifier que le nom et le statut de ses cartes
 4. `0004_scan_stats.sql` : statistiques
+5. `0005_purge_old_scans.sql` : suppression automatique des scans de plus de 13 mois (pg_cron)
+6. `0006_detach_card.sql` : retrait d'une carte
 
 ---
 
@@ -130,7 +136,7 @@ Même stack que DecoFlow, la plateforme de Thibault en production : il sait la m
 - **Messages neutres** : « Code inconnu ou carte déjà activée », « Email ou mot de passe incorrect ». On ne révèle ni les codes valides ni les emails inscrits.
 - **Clés** uniquement dans `.env.local` (ignoré par Git) et dans les variables d'environnement Vercel. La clé secrète n'est jamais exposée au navigateur.
 - **`proxy.ts`** protège `/tableau-de-bord` et ne s'applique pas aux routes `/n/` et `/q/`, qui restent instantanées.
-- **RGPD** : ni IP ni identifiant de personne dans les scans. Conservation prévue : 13 mois (purge à mettre en place).
+- **RGPD** : ni IP ni identifiant de personne dans les scans. Conservation : 13 mois, puis suppression automatique chaque nuit.
 
 ---
 
@@ -159,6 +165,14 @@ npm run dev                   # http://localhost:3000
 Authentication → URL Configuration :
 - **Site URL** : `https://insidy-nfc.vercel.app`
 - **Redirect URLs** : `https://insidy-nfc.vercel.app/**`
+
+### Lancer les tests
+
+```bash
+npm test
+```
+
+41 tests (≈ 2 s) : redirection, validations, et sécurité de la vraie base vue par un visiteur non connecté (lecture seule, ignorés sans `.env.local`).
 
 ### Préparer des cartes vierges (admin)
 
@@ -195,6 +209,7 @@ lib/
   supabase/server.ts         Client Supabase avec la session de l'utilisateur
 proxy.ts                     Protection de l'espace commerçant
 scripts/create-cards.mjs     Création de cartes vierges (admin)
+tests/                       Tests automatiques (Vitest)
 supabase/migrations/         Schéma SQL, dans l'ordre
 docs/contexte.md             Contexte complet du projet et passation
 docs/design-system.md        Charte graphique Insidy
@@ -222,16 +237,27 @@ Reprise d'Insidy (voir `docs/design-system.md`) :
 8. Boutiques et activation des cartes, désactivation / réactivation, sécurisation des modifications.
 9. Statistiques de scans.
 10. Modification des boutiques et renommage des cartes.
+11. Page d'accueil commerciale (première version, à valider avec Thibault).
+
+**23/11/2026**
+
+12. Téléchargement des QR codes (PNG / SVG).
+13. Mot de passe oublié.
+14. Suppression automatique des scans de plus de 13 mois (RGPD).
+15. Retrait d'une carte.
+16. Tests automatiques (41 tests).
+17. Page 404 aux couleurs d'Insidy.
 
 ---
 
 ## Reste à faire
 
 ### Finitions avant de vrais clients
-- [ ] Générer et télécharger les QR codes depuis le tableau de bord
-- [ ] Mot de passe oublié
-- [ ] Purge automatique des scans de plus de 13 mois (RGPD)
-- [ ] Page d'accueil commerciale (présentation, prix, contact)
+- [x] Générer et télécharger les QR codes depuis le tableau de bord
+- [x] Mot de passe oublié
+- [x] Purge automatique des scans de plus de 13 mois (RGPD)
+- [x] Page d'accueil commerciale, première version (prix, textes et email de contact à valider)
+- [ ] Mentions légales et CGV
 - [ ] Gérer la suppression d'un compte (détacher les cartes avant de supprimer l'entreprise)
 
 ### Après le MVP

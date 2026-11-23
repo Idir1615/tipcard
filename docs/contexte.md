@@ -94,3 +94,10 @@ Projet créé le 20/11 avec `create-next-app@16.4.6` (Next 16.4.6, React 19.3.0,
 2. Génération des QR codes à imprimer depuis le tableau de bord.
 3. Modifier une boutique (nom, lien Google) et renommer une carte.
 4. Purge automatique des scans > 13 mois (RGPD).
+
+## État au 23/11/2026
+
+- Ajouts sans besoin de validation de Thibault : QR codes (PNG/SVG, `/q/`), mot de passe oublié, purge des scans > 13 mois (pg_cron, migration 0005), retrait d'une carte (migration 0006), tests Vitest (`npm test`, 41 tests), page 404.
+- Migrations 0005 et 0006 : à exécuter par Idir dans le SQL Editor (vérifier qu'elles l'ont été).
+- `@types/node` passé en ^24 (exigé par Vitest, Node local = 24).
+- En attente de Thibault : prix, textes commerciaux, email de contact, mentions légales / CGV, plan Vercel, API Google, transfert `vendome-house`, licence des polices.
