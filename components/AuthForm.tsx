@@ -39,6 +39,12 @@ export function AuthForm({ mode }: { mode: Mode }) {
             />
           </label>
 
+          {mode === "signIn" && (
+            <Link href="/mot-de-passe-oublie" className="-mt-2 self-end text-xs text-muted underline hover:text-foreground">
+              Mot de passe oublié ?
+            </Link>
+          )}
+
           {state?.error && <p className="text-sm text-error">{state.error}</p>}
           {state?.message && <p className="text-sm text-success">{state.message}</p>}
 

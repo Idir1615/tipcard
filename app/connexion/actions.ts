@@ -51,3 +51,34 @@ export async function signOut() {
   await supabase.auth.signOut();
   redirect("/connexion");
 }
+
+// Mot de passe oublié : envoie un lien par email. Même réponse que l'email existe ou non.
+export async function requestPasswordReset(_state: AuthState, formData: FormData): Promise<AuthState> {
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  if (!EMAIL_PATTERN.test(email)) return { error: "Adresse email invalide." };
+
+  const origin = (await headers()).get("origin") ?? "";
+  const supabase = await createClient();
+  await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${origin}/auth/confirm?next=/nouveau-mot-de-passe` });
+
+  return { message: "Si un compte existe avec cette adresse, un lien vient d'être envoyé. Pense à regarder dans les spams." };
+}
+
+// Nouveau mot de passe, après le clic dans l'email (l'utilisateur a une session temporaire).
+export async function updatePassword(_state: AuthState, formData: FormData): Promise<AuthState> {
+  const password = String(formData.get("password") ?? "");
+  const confirmation = String(formData.get("confirmation") ?? "");
+  if (password.length < 8) return { error: "Le mot de passe doit faire au moins 8 caractères." };
+  if (password !== confirmation) return { error: "Les deux mots de passe ne sont pas identiques." };
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Lien expiré. Refais une demande de mot de passe oublié." };
+
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) return { error: "Impossible de changer le mot de passe. Choisis-en un autre ou réessaie." };
+
+  redirect("/tableau-de-bord");
+}
