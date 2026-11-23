@@ -91,3 +91,15 @@ export function isSafeRedirect(value: unknown): value is string {
     (typeof value === "string" && value.length <= 500 && WEBSITE_URL_PATTERN.test(value) && !isBlockedDomain(urlHost(value)))
   );
 }
+
+// ============================================================
+// Google Places (migration 0013)
+// ============================================================
+
+// Identifiant Google d'un établissement (Place ID) : même règle que la contrainte SQL.
+export const PLACE_ID_PATTERN = /^[A-Za-z0-9_-]{10,300}$/;
+
+// Lien « Écrire un avis » officiel, fabriqué à partir du Place ID (accepté par isGoogleReviewUrl).
+export function buildGoogleReviewUrl(placeId: string): string {
+  return `https://search.google.com/local/writereview?placeid=${placeId}`;
+}

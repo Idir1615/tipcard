@@ -137,6 +137,7 @@ Même stack que DecoFlow, la plateforme de Thibault en production : il sait la m
 10. `0010_admin_organizations.sql` : gestion des entreprises et de leurs membres par l'admin
 11. `0011_realtime_scans.sql` : tableau de bord en temps réel
 12. `0012_website_destinations.sql` : cartes vers le site de l'entreprise (domaines validés par un admin)
+13. `0013_google_places.sql` : boutiques reliées à Google (Place ID) et compteur du quota gratuit
 
 ---
 
@@ -283,7 +284,7 @@ Reprise d'Insidy (voir `docs/design-system.md`) :
 - [ ] Alertes (nouvel avis négatif…), **Stripe** et abonnements.
 
 ### À valider avec Thibault
-- [ ] **Intégration Google Places** (recherche de l'établissement, note et avis dans Insidy) : voir [`docs/decisions/integration-google-places.md`](docs/decisions/integration-google-places.md) — nécessite un projet Google Cloud avec facturation
+- [ ] **Intégration Google Places** : développée en mode gratuit, **il manque le compte Google Cloud et la clé** — voir [`docs/decisions/integration-google-places.md`](docs/decisions/integration-google-places.md) — nécessite un projet Google Cloud avec facturation
 - [ ] **Checklist avant de vendre** (légal, paiement, hébergement, domaine, emails) : voir [`docs/decisions/checklist-lancement-commercial.md`](docs/decisions/checklist-lancement-commercial.md)
 - [x] **Destinations vers le site de l'entreprise** : développé (offre commerciale à trancher) — voir [`docs/decisions/destinations-sites-entreprise.md`](docs/decisions/destinations-sites-entreprise.md)
 - [ ] **Verrouillage des cartes NFC** et **domaine définitif** des cartes : voir [`docs/decisions/verrouillage-cartes-nfc.md`](docs/decisions/verrouillage-cartes-nfc.md)

@@ -1,6 +1,6 @@
 # Intégration Google Places API — analyse et plan
 
-> Rédigé le 23/11/2026. **Statut : proposition, rien n'est codé.**
+> Rédigé le 23/11/2026. **Statut : développé le 23/11/2026 en mode « 100 % gratuit »** (migration 0013). Activé dès que `GOOGLE_PLACES_API_KEY` est renseignée.
 > Prérequis bloquant : un projet Google Cloud avec facturation (compte d'Insidy, à décider avec Thibault).
 > Règles Google vérifiées le 23/11/2026 sur la documentation officielle (sources en fin de document) ; elles changent souvent : à revérifier avant la mise en production.
 
@@ -128,3 +128,15 @@ Plus tard : Maps JavaScript (carte), photos (SKU Place Photos, attribution oblig
 - [Changes to Google Maps Platform … monthly credit (FAQ)](https://developers.google.com/maps/billing-and-pricing/faq)
 - [Policies and attributions for Places API](https://developers.google.com/maps/documentation/places/web-service/policies)
 - [Google Maps Platform EEA Service Specific Terms](https://cloud.google.com/terms/maps-platform/eea/maps-service-terms)
+
+## Mise en service sans aucun coût (à faire par la personne qui crée le compte Google Cloud)
+
+Insidy bloque déjà les appels avant les seuils gratuits (900 fiches et 8 000 suggestions par mois, 30 fiches et 300 suggestions par entreprise et par jour). Ces réglages Google ajoutent un 2e filet :
+
+1. [console.cloud.google.com](https://console.cloud.google.com) → nouveau projet « Insidy NFC » → associer un compte de facturation (carte bancaire exigée par Google, même pour la gratuité).
+2. APIs et services → Bibliothèque → activer **Places API (New)** uniquement.
+3. Identifiants → Créer une clé API → **Restreindre la clé** : API = Places API (New) seulement.
+4. APIs et services → Places API (New) → **Quotas** : limiter les requêtes **Place Details** à **30 par jour** et **Autocomplete** à **300 par jour** (Google refuse au lieu de facturer).
+5. Facturation → **Budgets et alertes** : budget de 1 €, alertes à 50 % et 100 %.
+6. Copier la clé dans `.env.local` et dans Vercel (Settings → Environment Variables) sous le nom `GOOGLE_PLACES_API_KEY`, puis redéployer.
+7. Suivre la consommation dans Admin → Vue globale (« Google Places : quota gratuit du mois »).

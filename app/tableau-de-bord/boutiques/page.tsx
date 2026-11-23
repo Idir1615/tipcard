@@ -6,6 +6,9 @@ import { getDashboardData } from "@/lib/dashboard-data";
 import { EditStoreForm } from "@/components/EditStoreForm";
 import { StoreForm } from "@/components/StoreForm";
 import { RequestDomainForm } from "@/components/DomainForms";
+import { GooglePlaceSearch } from "@/components/GooglePlaceSearch";
+import { StoreGoogleButton } from "@/components/StoreGoogleButton";
+import { isGooglePlacesEnabled } from "@/lib/google-places";
 import { PageSkeleton } from "@/components/Skeleton";
 
 export const metadata: Metadata = { title: "Mes boutiques — Insidy NFC" };
@@ -28,6 +31,7 @@ async function Stores() {
   await connection();
   const { stores, cards, domains, stats30 } = await getDashboardData(new Date());
   const scansByStore = new Map(stats30.byStore.map((s) => [s.id, s.scans]));
+  const googleEnabled = isGooglePlacesEnabled();
 
   return (
     <div className="flex flex-col gap-8">
@@ -47,6 +51,7 @@ async function Stores() {
             return (
               <section key={store.id} className="rounded-2xl border border-border bg-card p-6">
                 <h2 className="truncate text-3xl">{store.name}</h2>
+                {store.google_place_id && <p className="mt-1 text-xs text-muted">Reliée à sa fiche Google</p>}
                 <a href={store.google_review_url ?? "#"} target="_blank" rel="noopener noreferrer" className="mt-1 block truncate text-sm text-muted underline">
                   Voir la page Google ↗
                 </a>
@@ -65,6 +70,7 @@ async function Stores() {
                 <Link href={`/tableau-de-bord/cartes?boutique=${store.id}`} className="mt-4 inline-block text-sm underline hover:text-accent">
                   Voir les cartes de cette boutique
                 </Link>
+                {store.google_place_id && googleEnabled && <StoreGoogleButton placeId={store.google_place_id} />}
                 <EditStoreForm store={store} />
               </section>
             );
@@ -93,9 +99,24 @@ async function Stores() {
         <RequestDomainForm />
       </section>
 
-      <section className="rounded-2xl border border-border bg-card p-6 md:max-w-xl">
-        <h2 className="mb-4 text-2xl">Ajouter une boutique</h2>
-        <StoreForm />
+      <section className="rounded-2xl border border-border bg-card p-6 md:max-w-2xl">
+        <h2 className="text-2xl">+ Ajouter une boutique</h2>
+        {googleEnabled ? (
+          <>
+            <p className="mt-1 mb-4 text-sm text-muted">Retrouvez votre établissement sur Google : le lien d&apos;avis est créé automatiquement.</p>
+            <GooglePlaceSearch />
+            <details className="mt-6 text-sm">
+              <summary className="cursor-pointer text-muted hover:text-foreground">Ou ajouter la boutique à la main</summary>
+              <div className="mt-4">
+                <StoreForm />
+              </div>
+            </details>
+          </>
+        ) : (
+          <div className="mt-4">
+            <StoreForm />
+          </div>
+        )}
       </section>
     </div>
   );

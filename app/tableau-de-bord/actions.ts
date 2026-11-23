@@ -6,6 +6,8 @@ import { createClient as createServiceClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import {
   CARD_CODE_PATTERN,
+  PLACE_ID_PATTERN,
+  buildGoogleReviewUrl,
   UUID_PATTERN,
   cleanGoogleUrl,
   isBlockedDomain,
@@ -229,4 +231,27 @@ export async function setCardDestination(_state: FormState, formData: FormData):
   }
   revalidatePath("/tableau-de-bord", "layout");
   return { success: type === "website" ? "La carte envoie maintenant vers votre site." : "La carte envoie maintenant vers l'avis Google." };
+}
+
+// Crée une boutique reliée à un établissement Google (Place ID). Le lien d'avis est fabriqué ici, côté serveur.
+// Le nom est celui CONFIRMÉ (ou corrigé) par le commerçant : aucune donnée Google n'est copiée en base.
+export async function createStoreFromPlace(_state: FormState, formData: FormData): Promise<FormState> {
+  const name = readText(formData, "name");
+  const placeId = readText(formData, "place_id");
+  if (name.length < 1 || name.length > 120) return { error: "Le nom doit faire entre 1 et 120 caractères." };
+  if (!PLACE_ID_PATTERN.test(placeId)) return { error: "Établissement Google invalide. Recommencez la recherche." };
+
+  const supabase = await createClient();
+  const { data: organization } = await supabase.from("organizations").select("id").maybeSingle();
+  if (!organization) return { error: "Entreprise introuvable." };
+
+  const { error } = await supabase
+    .from("stores")
+    .insert({ organization_id: organization.id, name, google_place_id: placeId, google_review_url: buildGoogleReviewUrl(placeId) });
+  if (error) {
+    return { error: error.code === "23505" ? "Cet établissement est déjà relié à l'une de vos boutiques." : "Impossible d'ajouter la boutique. Réessayez." };
+  }
+
+  revalidatePath("/tableau-de-bord", "layout");
+  return { success: `Boutique « ${name} » ajoutée et reliée à Google. Vos cartes peuvent maintenant y être activées.` };
 }

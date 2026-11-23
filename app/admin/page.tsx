@@ -28,6 +28,10 @@ async function Overview() {
     db.rpc("scan_stats", { p_since: querySince("30", now) }),
     db.auth.admin.listUsers({ perPage: 1 }),
   ]);
+  // Consommation Google Places du mois (plafonds volontairement sous la gratuité de Google : coût 0 €).
+  const monthStart = `${new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Paris" }).slice(0, 7)}-01`;
+  const { data: googleUsage } = await db.from("google_api_usage_monthly").select("kind, calls").eq("month", monthStart);
+  const usage = (kind: string) => (googleUsage ?? []).find((u) => u.kind === kind)?.calls ?? 0;
 
   const organizations = orgs.data ?? [];
   const cardList = cards.data ?? [];
@@ -61,6 +65,20 @@ async function Overview() {
         <Tile label="Cartes désactivées" value={byStatus("disabled")} />
         <Tile label="Cartes vierges (stock)" value={byStatus("pending")} />
       </div>
+
+      <section className="rounded-2xl border border-border bg-card p-6">
+        <h2 className="text-2xl">
+          Google Places : <em className="text-accent">quota gratuit</em> du mois
+        </h2>
+        <p className="mt-1 text-sm text-muted">
+          Insidy s&apos;arrête de lui-même avant les seuils gratuits de Google : coût 0 €. Au-delà, la recherche Google affiche un message et l&apos;ajout manuel
+          reste possible.
+        </p>
+        <div className="mt-4 grid gap-4 md:grid-cols-2">
+          <Tile label="Fiches Google (plafond Insidy 900 / gratuit Google 1 000)" value={`${usage("details")} / 900`} />
+          <Tile label="Suggestions de recherche (plafond Insidy 8 000)" value={`${usage("autocomplete")} / 8 000`} />
+        </div>
+      </section>
 
       <section className="rounded-2xl border border-border bg-card p-6">
         <h2 className="text-3xl">
