@@ -1,9 +1,9 @@
 import Link from "next/link";
+import { getSiteSettings } from "@/lib/site-settings";
 
 // Page d'accueil commerciale. PREMIÈRE VERSION : textes et prix à valider avec Thibault.
 // Règle : aucun faux chiffre, aucun faux témoignage ; on ne promet que ce qui existe (le reste est marqué « bientôt »).
 
-const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
 
 const STEPS = [
   { title: "Le client approche son téléphone", text: "De la carte NFC posée sur le comptoir, ou il scanne le QR code. Aucune application à installer." },
@@ -25,7 +25,9 @@ const FAQ = [
   { q: "Que se passe-t-il si je change de fiche Google ?", a: "Vous modifiez le lien dans votre espace : toutes vos cartes redirigent immédiatement vers la nouvelle fiche." },
 ];
 
-export default function Home() {
+export default async function Home() {
+  // Email de contact et bandeau réglés dans /admin/parametres (mis en cache).
+  const { contactEmail, homepageBanner } = await getSiteSettings();
   return (
     <div className="flex min-h-screen flex-col">
       {/* En-tête */}
@@ -41,6 +43,8 @@ export default function Home() {
           </Link>
         </nav>
       </header>
+
+      {homepageBanner && <p className="bg-lilas px-6 py-2.5 text-center text-sm font-medium">{homepageBanner}</p>}
 
       <main className="flex-1">
         {/* Accroche */}
@@ -138,8 +142,8 @@ export default function Home() {
             Restaurant, boutique, salon, enseigne avec plusieurs points de vente : nous vous aidons à choisir le nombre de cartes et leur emplacement.
           </p>
           <div className="mt-10 flex flex-wrap justify-center gap-4">
-            {CONTACT_EMAIL && (
-              <a href={`mailto:${CONTACT_EMAIL}`} className="rounded-full bg-accent px-7 py-3.5 font-medium text-background transition-colors hover:bg-accent-dark">
+            {contactEmail && (
+              <a href={`mailto:${contactEmail}`} className="rounded-full bg-accent px-7 py-3.5 font-medium text-background transition-colors hover:bg-accent-dark">
                 Nous écrire
               </a>
             )}

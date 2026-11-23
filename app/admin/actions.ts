@@ -1,8 +1,9 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { requireAdmin } from "@/lib/admin";
 import { generateCardCodes } from "@/lib/card-codes";
+import { findUserByEmail } from "@/lib/admin-users";
 import { UUID_PATTERN, readText } from "@/lib/validation";
 
 export type AdminFormState = { error?: string; success?: string; batch?: string } | undefined;
@@ -48,4 +49,84 @@ export async function adminDetachCard(_state: AdminFormState, formData: FormData
   if (error) return { error: "La carte n'a pas pu être retirée." };
   revalidatePath("/admin", "layout");
   return { success: "Carte retirée de son entreprise." };
+}
+
+const ADMIN_ERRORS: Record<string, string> = {
+  "already member": "Cet utilisateur appartient déjà à une entreprise.",
+  "last owner": "L'entreprise doit garder au moins un propriétaire.",
+  "member not found": "Ce membre n'existe plus.",
+  "organization not found": "Entreprise introuvable.",
+};
+const adminError = (message: string, fallback: string) => ({ error: Object.entries(ADMIN_ERRORS).find(([k]) => message.includes(k))?.[1] ?? fallback });
+
+export async function adminRenameOrganization(_state: AdminFormState, formData: FormData): Promise<AdminFormState> {
+  const { supabase } = await requireAdmin();
+  const orgId = readText(formData, "organization_id");
+  const name = readText(formData, "name");
+  if (!UUID_PATTERN.test(orgId) || name.length < 1 || name.length > 120) return { error: "Nom entre 1 et 120 caractères." };
+
+  const { error } = await supabase.rpc("admin_rename_organization", { p_org: orgId, p_name: name });
+  if (error) return adminError(error.message, "Modification impossible.");
+  revalidatePath("/admin", "layout");
+  return { success: "Entreprise renommée." };
+}
+
+export async function adminAddMember(_state: AdminFormState, formData: FormData): Promise<AdminFormState> {
+  const { supabase, db } = await requireAdmin();
+  const orgId = readText(formData, "organization_id");
+  const email = readText(formData, "email");
+  const role = readText(formData, "role");
+  if (!UUID_PATTERN.test(orgId) || (role !== "owner" && role !== "manager")) return { error: "Action impossible." };
+
+  const user = await findUserByEmail(db, email);
+  if (!user) return { error: "Aucun compte avec cet email. La personne doit d'abord s'inscrire sur /inscription." };
+
+  const { error } = await supabase.rpc("admin_add_member", { p_org: orgId, p_user: user.id, p_role: role });
+  if (error) return adminError(error.message, "Ajout impossible.");
+  revalidatePath("/admin", "layout");
+  return { success: `${user.email} ajouté(e) comme ${role === "owner" ? "propriétaire" : "gestionnaire"}.` };
+}
+
+export async function adminSetMemberRole(_state: AdminFormState, formData: FormData): Promise<AdminFormState> {
+  const { supabase } = await requireAdmin();
+  const orgId = readText(formData, "organization_id");
+  const userId = readText(formData, "user_id");
+  const role = readText(formData, "role");
+  if (!UUID_PATTERN.test(orgId) || !UUID_PATTERN.test(userId) || (role !== "owner" && role !== "manager")) return { error: "Action impossible." };
+
+  const { error } = await supabase.rpc("admin_set_member_role", { p_org: orgId, p_user: userId, p_role: role });
+  if (error) return adminError(error.message, "Modification impossible.");
+  revalidatePath("/admin", "layout");
+  return { success: "Rôle modifié." };
+}
+
+export async function adminRemoveMember(_state: AdminFormState, formData: FormData): Promise<AdminFormState> {
+  const { supabase } = await requireAdmin();
+  const orgId = readText(formData, "organization_id");
+  const userId = readText(formData, "user_id");
+  if (!UUID_PATTERN.test(orgId) || !UUID_PATTERN.test(userId)) return { error: "Action impossible." };
+
+  const { error } = await supabase.rpc("admin_remove_member", { p_org: orgId, p_user: userId });
+  if (error) return adminError(error.message, "Retrait impossible.");
+  revalidatePath("/admin", "layout");
+  return { success: "Membre retiré de l'entreprise." };
+}
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export async function adminSaveSettings(_state: AdminFormState, formData: FormData): Promise<AdminFormState> {
+  const { supabase } = await requireAdmin();
+  const contactEmail = readText(formData, "contact_email").toLowerCase();
+  const banner = readText(formData, "homepage_banner");
+  if (contactEmail && !EMAIL_PATTERN.test(contactEmail)) return { error: "Email de contact invalide." };
+  if (banner.length > 200) return { error: "Le bandeau fait 200 caractères maximum." };
+
+  for (const [key, value] of [["contact_email", contactEmail], ["homepage_banner", banner]] as const) {
+    const { error } = await supabase.rpc("admin_set_setting", { p_key: key, p_value: value });
+    if (error) return { error: "Enregistrement impossible." };
+  }
+  // Le site public relit les paramètres immédiatement.
+  updateTag("site-settings");
+  revalidatePath("/admin", "layout");
+  return { success: "Paramètres enregistrés. Ils sont visibles sur le site." };
 }

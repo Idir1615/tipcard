@@ -72,8 +72,15 @@ Chaque carte a un **code public aléatoire de 10 caractères** (pas NFC-001, NFC
 - **Paramètres** : nom de l'entreprise, changement de mot de passe.
 - **Expérience** : squelettes de chargement, messages de confirmation après chaque action, page d'erreur avec « Réessayer » en cas de coupure réseau.
 
-### Outils admin
-- Script de création de cartes vierges (voir plus bas).
+### Espace admin (`/admin`, réservé aux administrateurs Insidy)
+- Accès : se connecter avec son compte habituel, puis bouton **Admin** dans l'en-tête (ou `/admin`). Non-admin : page 404.
+- **Vue globale** : entreprises, utilisateurs, boutiques, scans, cartes par statut.
+- **Entreprises** : fiche détaillée (statistiques, membres, boutiques, cartes), renommer, ajouter / retirer un membre, changer son rôle.
+- **Utilisateurs** : comptes inscrits, email confirmé, dernière connexion, entreprise. Aucun mot de passe visible.
+- **Cartes et lots** : création de lots de cartes vierges, export CSV, QR codes, désactiver / retirer une carte.
+- **Paramètres du site** : email de contact et bandeau de la page d'accueil, sans redéployer.
+- **Journal** : toutes les actions admin (écrit par la base, non modifiable).
+- Ajouter un administrateur : à la main dans Supabase (voir la fin de la migration 0008).
 
 ---
 
@@ -126,6 +133,7 @@ Même stack que DecoFlow, la plateforme de Thibault en production : il sait la m
 7. `0007_strict_google_review_url.sql` : seuls les liens de collecte d'avis Google sont acceptés
 8. `0008_platform_admin.sql` : espace admin (administrateurs, journal, lots de cartes, paramètres du site)
 9. `0009_delete_account.sql` : suppression du compte par le commerçant (RGPD)
+10. `0010_admin_organizations.sql` : gestion des entreprises et de leurs membres par l'admin
 
 ---
 

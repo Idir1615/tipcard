@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { requireAdmin } from "@/lib/admin";
@@ -83,7 +84,11 @@ async function Overview() {
               <tbody>
                 {organizations.map((org) => (
                   <tr key={org.id} className="border-t border-border">
-                    <td className="py-2 font-medium">{org.name}</td>
+                    <td className="py-2 font-medium">
+                      <Link href={`/admin/entreprises/${org.id}`} className="underline hover:text-accent">
+                        {org.name}
+                      </Link>
+                    </td>
                     <td className="py-2 text-muted">{formatDate(org.created_at)}</td>
                     <td className="py-2 text-right tabular-nums">{count(members.data ?? [], org.id)}</td>
                     <td className="py-2 text-right tabular-nums">{count(stores.data ?? [], org.id)}</td>

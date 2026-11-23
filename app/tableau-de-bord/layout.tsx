@@ -36,11 +36,18 @@ export default function DashboardLayout({ children }: LayoutProps<"/tableau-de-b
 }
 
 async function Account() {
-  const { user } = await getSession();
+  const { supabase, user } = await getSession();
   if (!user) return null;
+  // Bouton « Admin » visible uniquement des administrateurs (rôle vérifié par la base).
+  const { data: isAdmin } = await supabase.rpc("is_platform_admin");
   return (
     <div className="flex min-w-0 items-center gap-3 text-sm">
       <span className="hidden truncate text-muted sm:inline">{user.email}</span>
+      {isAdmin && (
+        <Link href="/admin" className="rounded-full bg-foreground px-4 py-1.5 whitespace-nowrap text-background hover:opacity-90">
+          Admin
+        </Link>
+      )}
       <form action={signOut}>
         <button type="submit" className="rounded-full border border-border px-4 py-1.5 whitespace-nowrap hover:bg-subtle">
           Se déconnecter

@@ -5,10 +5,14 @@ import { usePathname } from "next/navigation";
 
 const LINKS = [
   { href: "/admin", label: "Vue globale" },
+  { href: "/admin/entreprises", label: "Entreprises" },
+  { href: "/admin/utilisateurs", label: "Utilisateurs" },
   { href: "/admin/cartes", label: "Cartes et lots" },
+  { href: "/admin/parametres", label: "Paramètres du site" },
+  { href: "/admin/journal", label: "Journal" },
 ];
 
-// Menu de l'espace admin (complété au fil des lots).
+// Menu de l'espace admin.
 export function AdminNav() {
   const pathname = usePathname();
   const isActive = (href: string) => (href === "/admin" ? pathname === href : pathname.startsWith(href));
