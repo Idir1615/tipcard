@@ -125,6 +125,7 @@ Même stack que DecoFlow, la plateforme de Thibault en production : il sait la m
 4. `0004_scan_stats.sql` : statistiques
 5. `0005_purge_old_scans.sql` : suppression automatique des scans de plus de 13 mois (pg_cron)
 6. `0006_detach_card.sql` : retrait d'une carte
+7. `0007_strict_google_review_url.sql` : seuls les liens de collecte d'avis Google sont acceptés
 
 ---
 
@@ -132,7 +133,7 @@ Même stack que DecoFlow, la plateforme de Thibault en production : il sait la m
 
 - **RLS (Row Level Security)** sur toutes les tables : chaque utilisateur ne voit et ne modifie que les données de son entreprise. C'est la base qui l'impose, même si on contourne le site.
 - **Droits par colonne** sur les cartes : seuls `name` et `status` sont modifiables par un commerçant.
-- **Lien Google contrôlé** deux fois (site + base) : uniquement des domaines Google en `https://`, paramètres `utm_` retirés. Impossible de rediriger une carte vers un site piégé.
+- **Lien Google contrôlé trois fois** (formulaire, base, puis juste avant chaque redirection) : uniquement les 3 formats de lien d'avis (`search.google.com/local/writereview?placeid=…`, `g.page/r/…/review`, `maps.app.goo.gl/…`), paramètres `utm_` retirés. Refusés : autres domaines, faux sous-domaines (`google.evil.com`), redirecteur de Google (`google.com/url?q=…`). Le domaine ne peut pas servir à rediriger vers un site frauduleux (testé).
 - **Messages neutres** : « Code inconnu ou carte déjà activée », « Email ou mot de passe incorrect ». On ne révèle ni les codes valides ni les emails inscrits.
 - **Clés** uniquement dans `.env.local` (ignoré par Git) et dans les variables d'environnement Vercel. La clé secrète n'est jamais exposée au navigateur.
 - **`proxy.ts`** protège `/tableau-de-bord` et ne s'applique pas aux routes `/n/` et `/q/`, qui restent instantanées.
@@ -172,7 +173,7 @@ Authentication → URL Configuration :
 npm test
 ```
 
-41 tests (≈ 2 s) : redirection, validations, et sécurité de la vraie base vue par un visiteur non connecté (lecture seule, ignorés sans `.env.local`).
+54 tests (≈ 2 s) : redirection, validations, et sécurité de la vraie base vue par un visiteur non connecté (lecture seule, ignorés sans `.env.local`).
 
 ### Préparer des cartes vierges (admin)
 

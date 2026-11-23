@@ -55,6 +55,15 @@ describe("redirection d'une carte", () => {
     expect(response.headers.get("location")).toMatch(/\/carte-indisponible$/);
   });
 
+  it.each(["https://www.google.com/url?q=https://evil.com", "https://evil.com/", "http://search.google.com/local/writereview?placeid=ABC"])(
+    "même si la base renvoie un lien piégé (%s), aucune redirection vers ce lien",
+    async (url) => {
+      mockRecordScan(url);
+      const response = await handleScan(request("/n/QXopA58jdZ"), "QXopA58jdZ", "nfc");
+      expect(response.headers.get("location")).toMatch(/\/carte-indisponible$/);
+    },
+  );
+
   it("refuse de rediriger vers une adresse non https", async () => {
     mockRecordScan("javascript:alert(1)");
     const response = await handleScan(request("/n/QXopA58jdZ"), "QXopA58jdZ", "nfc");

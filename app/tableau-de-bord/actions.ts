@@ -2,7 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { CARD_CODE_PATTERN, GOOGLE_REVIEW_URL_PATTERN, UUID_PATTERN, cleanGoogleUrl, readText } from "@/lib/validation";
+import { CARD_CODE_PATTERN, UUID_PATTERN, cleanGoogleUrl, isGoogleReviewUrl, readText } from "@/lib/validation";
+
+const GOOGLE_URL_ERROR =
+  "Ce lien n'est pas un lien d'avis Google. Utilisez le lien « Écrire un avis » de votre fiche (search.google.com/local/writereview…, g.page/r/…/review ou maps.app.goo.gl/…).";
 
 export type FormState = { error?: string; success?: string } | undefined;
 
@@ -22,8 +25,8 @@ export async function createStore(_state: FormState, formData: FormData): Promis
   const name = readText(formData, "name");
   const googleReviewUrl = cleanGoogleUrl(readText(formData, "google_review_url"));
   if (name.length < 1 || name.length > 120) return { error: "Le nom doit faire entre 1 et 120 caractères." };
-  if (!GOOGLE_REVIEW_URL_PATTERN.test(googleReviewUrl)) {
-    return { error: "Le lien doit être une adresse Google en https:// (page « Écrire un avis »)." };
+  if (!isGoogleReviewUrl(googleReviewUrl)) {
+    return { error: GOOGLE_URL_ERROR };
   }
 
   const supabase = await createClient();
@@ -73,8 +76,8 @@ export async function updateStore(_state: FormState, formData: FormData): Promis
   const googleReviewUrl = cleanGoogleUrl(readText(formData, "google_review_url"));
   if (!UUID_PATTERN.test(storeId)) return { error: "Boutique introuvable." };
   if (name.length < 1 || name.length > 120) return { error: "Le nom doit faire entre 1 et 120 caractères." };
-  if (!GOOGLE_REVIEW_URL_PATTERN.test(googleReviewUrl)) {
-    return { error: "Le lien doit être une adresse Google en https:// (page « Écrire un avis »)." };
+  if (!isGoogleReviewUrl(googleReviewUrl)) {
+    return { error: GOOGLE_URL_ERROR };
   }
 
   const supabase = await createClient();
