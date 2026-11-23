@@ -1,8 +1,8 @@
 import { cardUrl } from "@/lib/validation";
 import { formatEvolution } from "@/lib/stats";
-import { detachCard, setCardStatus } from "@/app/tableau-de-bord/actions";
 import { RenameCardForm } from "@/components/RenameCardForm";
 import { CopyLinkButton } from "@/components/CopyLinkButton";
+import { ConfirmAction } from "@/components/ConfirmAction";
 
 export type CardData = {
   id: string;
@@ -96,39 +96,26 @@ export function CardTile({
         <RenameCardForm card={card} />
 
         {/* Confirmation obligatoire avant de désactiver : la carte cessera de rediriger vers Google. */}
-        <details className="text-xs">
-          <summary className={`cursor-pointer ${isActive ? "text-muted hover:text-error" : "text-muted hover:text-foreground"}`}>
-            {isActive ? "Désactiver la carte" : "Réactiver la carte"}
-          </summary>
-          <form action={setCardStatus} className="mt-2 flex flex-wrap items-center gap-2">
-            <input type="hidden" name="card_id" value={card.id} />
-            <input type="hidden" name="status" value={isActive ? "disabled" : "active"} />
-            <span className="text-muted">
-              {isActive
-                ? "Les clients qui scanneront cette carte verront « carte indisponible » au lieu de Google."
-                : "La carte redirigera de nouveau vers votre page Google."}
-            </span>
-            <button
-              type="submit"
-              className={`rounded-full border px-3 py-1 ${isActive ? "border-error text-error hover:bg-error hover:text-background" : "border-border hover:bg-subtle"}`}
-            >
-              {isActive ? "Confirmer la désactivation" : "Confirmer la réactivation"}
-            </button>
-          </form>
-        </details>
-
-        <details className="text-xs">
-          <summary className="cursor-pointer text-muted hover:text-error">Retirer la carte</summary>
-          <form action={detachCard} className="mt-2 flex flex-wrap items-center gap-2">
-            <input type="hidden" name="card_id" value={card.id} />
-            <span className="text-muted">
-              Elle redeviendra « en attente » et pourra être réactivée avec son code. Les scans passés restent dans vos statistiques.
-            </span>
-            <button type="submit" className="rounded-full border border-error px-3 py-1 text-error hover:bg-error hover:text-background">
-              Confirmer le retrait
-            </button>
-          </form>
-        </details>
+        <ConfirmAction
+          action="setCardStatus"
+          fields={{ card_id: card.id, status: isActive ? "disabled" : "active" }}
+          summary={isActive ? "Désactiver la carte" : "Réactiver la carte"}
+          explanation={
+            isActive
+              ? "Les clients qui scanneront cette carte verront « carte indisponible » au lieu de Google."
+              : "La carte redirigera de nouveau vers votre page Google."
+          }
+          confirmLabel={isActive ? "Confirmer la désactivation" : "Confirmer la réactivation"}
+          danger={isActive}
+        />
+        <ConfirmAction
+          action="detachCard"
+          fields={{ card_id: card.id }}
+          summary="Retirer la carte"
+          explanation="Elle redeviendra « en attente » et pourra être réactivée avec son code. Les scans passés restent dans vos statistiques."
+          confirmLabel="Confirmer le retrait"
+          danger
+        />
       </div>
     </article>
   );

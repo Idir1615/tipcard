@@ -23,6 +23,7 @@ export function RenameCardForm({ card }: { card: { id: string; name: string | nu
           {pending ? "…" : "OK"}
         </button>
         {state?.error && <span className="w-full text-error">{state.error}</span>}
+        {state?.success && <span className="w-full text-success">✓ {state.success}</span>}
       </form>
     </details>
   );

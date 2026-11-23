@@ -63,16 +63,14 @@ Chaque carte a un **code public aléatoire de 10 caractères** (pas NFC-001, NFC
 - Aucune adresse IP ni donnée personnelle enregistrée.
 
 ### Espace commerçant (`/tableau-de-bord`)
-- **Inscription / connexion** par email et mot de passe, avec confirmation par email.
-- **Création de l'entreprise** au premier passage.
-- **Boutiques** : ajout et modification (nom, lien Google « Écrire un avis »).
-- **Cartes** : activation par code, renommage, désactivation / réactivation, retrait (retour « en attente »).
-- **QR codes** : téléchargement par carte en PNG (1024 px) ou SVG (imprimeur), pointant vers `/q/<code>`.
-- **Mot de passe oublié** : lien par email, puis choix d'un nouveau mot de passe.
-- **Statistiques de scans** sur 7 jours, 30 jours ou 12 mois :
-  - scans totaux, redirigés vers Google, NFC / QR, iPhone / Android ;
-  - graphique par jour (ou par mois sur 12 mois), avec infobulle et tableau ;
-  - classement par carte et par boutique.
+- **Inscription / connexion** par email et mot de passe, confirmation par email, **mot de passe oublié**.
+- **Menu** : Vue d'ensemble, Mes boutiques, Mes cartes, Statistiques, Paramètres (colonne sur ordinateur, onglets sur téléphone).
+- **Vue d'ensemble** : scans du jour et sur 30 jours (avec évolution), cartes actives, boutiques, top 3 des cartes, étapes guidées pour démarrer.
+- **Boutiques** : ajout, modification (nom, lien Google), cartes actives et scans sur 30 jours par boutique.
+- **Cartes** : fiche par carte (statut, scans sur 30 jours et évolution, identifiant, dates de création et d'activation), copier le lien, QR code PNG / SVG, aperçu de la page Google (sans compter de scan), renommage, désactivation et retrait avec confirmation. Filtres par boutique, statut et recherche ; pagination par 20.
+- **Statistiques** (7 jours / 30 jours / 12 mois) : scans, aujourd'hui, moyenne par jour, évolution vs période précédente, redirigés vers Google, carte et boutique les plus actives, NFC / QR, appareils (iPhone, Android, ordinateur, **non identifié**), graphique avec infobulle et tableau, définitions « scan », « redirigé », « non identifié ».
+- **Paramètres** : nom de l'entreprise, changement de mot de passe.
+- **Expérience** : squelettes de chargement, messages de confirmation après chaque action, page d'erreur avec « Réessayer » en cas de coupure réseau.
 
 ### Outils admin
 - Script de création de cartes vierges (voir plus bas).
@@ -203,7 +201,9 @@ app/
   connexion/  inscription/   Authentification (+ actions serveur)
   auth/confirm/route.ts      Lien de confirmation reçu par email
   tableau-de-bord/           Espace commerçant (+ actions serveur)
-components/                  Formulaires, statistiques, boutiques et cartes
+components/                  Formulaires, fiches cartes, statistiques, menu, squelettes
+lib/stats.ts                 Calculs des statistiques (testés)
+lib/session.ts               Utilisateur et entreprise de la requête
 lib/
   scan.ts                    Logique commune de redirection
   validation.ts              Validations côté serveur
@@ -248,6 +248,8 @@ Reprise d'Insidy (voir `docs/design-system.md`) :
 15. Retrait d'une carte.
 16. Tests automatiques (41 tests).
 17. Page 404 aux couleurs d'Insidy.
+18. Liste fermée des liens Google acceptés (correction de 2 failles de redirection).
+19. Statistiques enrichies, fiches cartes, navigation en 5 pages, filtres, pagination, chargement et erreurs.
 
 ---
 

@@ -60,14 +60,17 @@ export async function activateCard(_state: FormState, formData: FormData): Promi
   return { success: `Carte « ${name} » activée.` };
 }
 
-export async function setCardStatus(formData: FormData) {
+export async function setCardStatus(_state: FormState, formData: FormData): Promise<FormState> {
   const cardId = readText(formData, "card_id");
   const status = readText(formData, "status");
-  if (!UUID_PATTERN.test(cardId) || (status !== "active" && status !== "disabled")) return;
+  if (!UUID_PATTERN.test(cardId) || (status !== "active" && status !== "disabled")) return { error: "Action impossible." };
 
   const supabase = await createClient();
-  await supabase.from("cards").update({ status }).eq("id", cardId);
+  const { data, error } = await supabase.from("cards").update({ status }).eq("id", cardId).select("id");
+  if (error || !data?.length) return { error: "La carte n'a pas pu être modifiée. Vérifiez votre connexion et réessayez." };
+
   revalidatePath("/tableau-de-bord", "layout");
+  return { success: status === "active" ? "Carte réactivée." : "Carte désactivée." };
 }
 
 export async function updateStore(_state: FormState, formData: FormData): Promise<FormState> {
@@ -108,13 +111,16 @@ export async function renameCard(_state: FormState, formData: FormData): Promise
 }
 
 // Retire une carte de l'entreprise : elle redevient « en attente » et pourra être réactivée avec son code.
-export async function detachCard(formData: FormData) {
+export async function detachCard(_state: FormState, formData: FormData): Promise<FormState> {
   const cardId = readText(formData, "card_id");
-  if (!UUID_PATTERN.test(cardId)) return;
+  if (!UUID_PATTERN.test(cardId)) return { error: "Action impossible." };
 
   const supabase = await createClient();
-  await supabase.rpc("detach_card", { p_card_id: cardId });
+  const { error } = await supabase.rpc("detach_card", { p_card_id: cardId });
+  if (error) return { error: "La carte n'a pas pu être retirée. Vérifiez votre connexion et réessayez." };
+
   revalidatePath("/tableau-de-bord", "layout");
+  return { success: "Carte retirée." };
 }
 
 export async function renameOrganization(_state: FormState, formData: FormData): Promise<FormState> {
