@@ -269,6 +269,7 @@ Reprise d'Insidy (voir `docs/design-system.md`) :
 - [ ] Alertes (nouvel avis négatif…), **Stripe** et abonnements.
 
 ### À valider avec Thibault
+- [ ] **Destinations vers le site de l'entreprise** (en plus des avis Google) : voir [`docs/decisions/destinations-sites-entreprise.md`](docs/decisions/destinations-sites-entreprise.md)
 - [ ] **Verrouillage des cartes NFC** et **domaine définitif** des cartes : voir [`docs/decisions/verrouillage-cartes-nfc.md`](docs/decisions/verrouillage-cartes-nfc.md)
 - [ ] La stack (Next.js + Supabase + Vercel)
 - [ ] L'hébergement : le plan Vercel gratuit est interdit en usage commercial (Pro ou compte de Thibault)
