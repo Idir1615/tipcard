@@ -7,7 +7,7 @@ type DeviceType = "ios" | "android" | "desktop" | "other";
 
 const CODE_PATTERN = /^[a-zA-Z0-9]{10}$/;
 
-function detectDeviceType(userAgent: string | null): DeviceType {
+export function detectDeviceType(userAgent: string | null): DeviceType {
   if (!userAgent) return "other";
   if (/iPhone|iPad|iPod/i.test(userAgent)) return "ios";
   if (/Android/i.test(userAgent)) return "android";
