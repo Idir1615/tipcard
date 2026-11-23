@@ -1,7 +1,6 @@
 # Décision à prendre : rediriger les cartes vers le site de l'entreprise
 
-> **Statut : idée à valider par Thibault.** Notée le 23/11/2026 par Idir.
-> En attendant : seules les pages d'avis Google sont acceptées (liste fermée, migration 0007). Rien n'est codé.
+> **Statut : développé le 23/11/2026 à la demande d'Idir** (migration 0012), selon la proposition ci-dessous : destination par carte, domaines validés par un admin. Les questions en fin de note restent à trancher avec Thibault (offre commerciale, vérification DNS).
 
 ## Le besoin
 

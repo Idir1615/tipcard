@@ -35,3 +35,59 @@ export function cardUrl(code: string, source: "n" | "q" = "n"): string {
   const base = process.env.NEXT_PUBLIC_SITE_URL ?? "https://insidy-nfc.vercel.app";
   return `${base}/${source}/${code}`;
 }
+
+// ============================================================
+// Destinations « site de l'entreprise » (mêmes règles que la migration 0012)
+// ============================================================
+
+// Adresse de page acceptée : https, hôte classique (pas d'IP, pas d'identifiants, pas de port), 500 caractères max.
+export const WEBSITE_URL_PATTERN = /^https:\/\/([a-z0-9-]+\.)+[a-z]{2,24}(\/[^\s]*)?$/;
+const DOMAIN_PATTERN = /^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/;
+// Raccourcisseurs, redirecteurs, hébergements de pages libres et nos propres domaines : jamais acceptés.
+const BLOCKED_DOMAIN_PATTERN =
+  /(^|\.)(bit\.ly|tinyurl\.com|t\.co|goo\.gl|ow\.ly|is\.gd|buff\.ly|cutt\.ly|rebrand\.ly|shorturl\.at|linktr\.ee|lnk\.bio|google\.[a-z.]+|g\.page|vercel\.app|netlify\.app|github\.io|pages\.dev|web\.app|firebaseapp\.com|supabase\.co|ngrok\.io|ngrok-free\.app)$/;
+
+export function isBlockedDomain(domain: string): boolean {
+  return BLOCKED_DOMAIN_PATTERN.test(domain);
+}
+
+// « https://www.MbDesign.fr/menu » → « mbdesign.fr ». Renvoie null si ce n'est pas un domaine valide.
+export function normalizeDomain(input: string): string | null {
+  const raw = input.trim().toLowerCase();
+  let host = raw;
+  try {
+    host = new URL(raw.includes("://") ? raw : `https://${raw}`).hostname;
+  } catch {
+    return null;
+  }
+  host = host.replace(/^www\./, "");
+  return DOMAIN_PATTERN.test(host) && host.length <= 253 ? host : null;
+}
+
+// Nettoie une adresse de page saisie par le commerçant. Renvoie null si elle n'est pas acceptable.
+export function normalizeWebsiteUrl(input: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(input.trim());
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "https:" || url.username || url.password || url.port) return null;
+  [...url.searchParams.keys()].filter((k) => k.startsWith("utm_")).forEach((k) => url.searchParams.delete(k));
+  const result = `https://${url.hostname.toLowerCase()}${url.pathname === "/" && !url.search && !url.hash ? "" : url.pathname}${url.search}${url.hash}`;
+  return result.length <= 500 && WEBSITE_URL_PATTERN.test(result) && !isBlockedDomain(url.hostname.toLowerCase()) ? result : null;
+}
+
+// Hôte d'une adresse, sans « www. » (même logique que url_host en SQL).
+export function urlHost(url: string): string {
+  return (url.match(/^https:\/\/([^/?#]+)/)?.[1] ?? "").toLowerCase().replace(/^www\./, "");
+}
+
+// Dernier verrou avant une redirection : lien d'avis Google OU page de site au format accepté.
+// (L'appartenance du domaine à l'entreprise et sa validation sont vérifiées par la base à chaque scan.)
+export function isSafeRedirect(value: unknown): value is string {
+  return (
+    isGoogleReviewUrl(value) ||
+    (typeof value === "string" && value.length <= 500 && WEBSITE_URL_PATTERN.test(value) && !isBlockedDomain(urlHost(value)))
+  );
+}

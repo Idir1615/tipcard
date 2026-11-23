@@ -5,9 +5,16 @@ import { connection } from "next/server";
 import { getDashboardData } from "@/lib/dashboard-data";
 import { EditStoreForm } from "@/components/EditStoreForm";
 import { StoreForm } from "@/components/StoreForm";
+import { RequestDomainForm } from "@/components/DomainForms";
 import { PageSkeleton } from "@/components/Skeleton";
 
 export const metadata: Metadata = { title: "Mes boutiques — Insidy NFC" };
+
+const DOMAIN_STATUS = {
+  pending: { label: "En cours de vérification", className: "bg-subtle text-muted" },
+  approved: { label: "Validé", className: "bg-lilas" },
+  rejected: { label: "Refusé", className: "bg-subtle text-error" },
+} as const;
 
 export default function StoresPage() {
   return (
@@ -19,7 +26,7 @@ export default function StoresPage() {
 
 async function Stores() {
   await connection();
-  const { stores, cards, stats30 } = await getDashboardData(new Date());
+  const { stores, cards, domains, stats30 } = await getDashboardData(new Date());
   const scansByStore = new Map(stats30.byStore.map((s) => [s.id, s.scans]));
 
   return (
@@ -64,6 +71,27 @@ async function Stores() {
           })}
         </div>
       )}
+
+      <section className="rounded-2xl border border-border bg-card p-6">
+        <h2 className="text-2xl">
+          Sites de <em className="text-accent">l&apos;entreprise</em>
+        </h2>
+        <p className="mt-1 mb-4 text-sm text-muted">
+          Vos cartes peuvent aussi envoyer vers une page de votre site (menu, réservation, catalogue…). Pour la sécurité de vos clients, chaque site est
+          vérifié par Insidy avant de pouvoir être utilisé.
+        </p>
+        {domains.length > 0 && (
+          <ul className="mb-5 divide-y divide-border text-sm">
+            {domains.map((d) => (
+              <li key={d.id} className="flex items-center justify-between gap-3 py-2">
+                <span className="font-medium">{d.domain}</span>
+                <span className={`rounded-full px-3 py-1 text-xs font-medium ${DOMAIN_STATUS[d.status].className}`}>{DOMAIN_STATUS[d.status].label}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <RequestDomainForm />
+      </section>
 
       <section className="rounded-2xl border border-border bg-card p-6 md:max-w-xl">
         <h2 className="mb-4 text-2xl">Ajouter une boutique</h2>

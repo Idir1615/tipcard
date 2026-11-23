@@ -79,6 +79,7 @@ Chaque carte a un **code public aléatoire de 10 caractères** (pas NFC-001, NFC
 - **Utilisateurs** : comptes inscrits, email confirmé, dernière connexion, entreprise. Aucun mot de passe visible.
 - **Cartes et lots** : création de lots de cartes vierges, export CSV, QR codes, désactiver / retirer une carte.
 - **Paramètres du site** : email de contact et bandeau de la page d'accueil, sans redéployer.
+- **Sites à valider** : validation, refus ou révocation des sites déclarés par les entreprises (révoquer coupe immédiatement les cartes concernées).
 - **Journal** : toutes les actions admin (écrit par la base, non modifiable).
 - Ajouter un administrateur : à la main dans Supabase (voir la fin de la migration 0008).
 
@@ -134,6 +135,8 @@ Même stack que DecoFlow, la plateforme de Thibault en production : il sait la m
 8. `0008_platform_admin.sql` : espace admin (administrateurs, journal, lots de cartes, paramètres du site)
 9. `0009_delete_account.sql` : suppression du compte par le commerçant (RGPD)
 10. `0010_admin_organizations.sql` : gestion des entreprises et de leurs membres par l'admin
+11. `0011_realtime_scans.sql` : tableau de bord en temps réel
+12. `0012_website_destinations.sql` : cartes vers le site de l'entreprise (domaines validés par un admin)
 
 ---
 
@@ -281,7 +284,7 @@ Reprise d'Insidy (voir `docs/design-system.md`) :
 
 ### À valider avec Thibault
 - [ ] **Checklist avant de vendre** (légal, paiement, hébergement, domaine, emails) : voir [`docs/decisions/checklist-lancement-commercial.md`](docs/decisions/checklist-lancement-commercial.md)
-- [ ] **Destinations vers le site de l'entreprise** (en plus des avis Google) : voir [`docs/decisions/destinations-sites-entreprise.md`](docs/decisions/destinations-sites-entreprise.md)
+- [x] **Destinations vers le site de l'entreprise** : développé (offre commerciale à trancher) — voir [`docs/decisions/destinations-sites-entreprise.md`](docs/decisions/destinations-sites-entreprise.md)
 - [ ] **Verrouillage des cartes NFC** et **domaine définitif** des cartes : voir [`docs/decisions/verrouillage-cartes-nfc.md`](docs/decisions/verrouillage-cartes-nfc.md)
 - [ ] La stack (Next.js + Supabase + Vercel)
 - [ ] L'hébergement : le plan Vercel gratuit est interdit en usage commercial (Pro ou compte de Thibault)

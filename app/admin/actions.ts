@@ -130,3 +130,16 @@ export async function adminSaveSettings(_state: AdminFormState, formData: FormDa
   revalidatePath("/admin", "layout");
   return { success: "Paramètres enregistrés. Ils sont visibles sur le site." };
 }
+
+export async function adminReviewDomain(_state: AdminFormState, formData: FormData): Promise<AdminFormState> {
+  const { supabase } = await requireAdmin();
+  const domainId = readText(formData, "domain_id");
+  const status = readText(formData, "status");
+  if (!UUID_PATTERN.test(domainId) || (status !== "approved" && status !== "rejected")) return { error: "Action impossible." };
+
+  const { error } = await supabase.rpc("admin_review_domain", { p_domain_id: domainId, p_status: status });
+  if (error) return { error: "Action impossible." };
+  revalidatePath("/admin", "layout");
+  revalidatePath("/tableau-de-bord", "layout");
+  return { success: status === "approved" ? "Domaine validé." : "Domaine refusé : les cartes qui y pointaient n'y redirigent plus." };
+}

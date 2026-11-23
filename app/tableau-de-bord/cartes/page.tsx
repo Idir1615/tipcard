@@ -25,7 +25,8 @@ export default function CardsPage({ searchParams }: PageProps<"/tableau-de-bord/
 async function Cards({ searchParams }: { searchParams: PageProps<"/tableau-de-bord/cartes">["searchParams"] }) {
   await connection();
   const params = await searchParams;
-  const { stores, cards, stats30, scans30ByCard } = await getDashboardData(new Date());
+  const { stores, cards, domains, stats30, scans30ByCard } = await getDashboardData(new Date());
+  const approvedDomains = domains.filter((d) => d.status === "approved").map((d) => d.domain);
 
   // Filtres lus dans l'adresse (partageables, et le bouton « retour » du navigateur fonctionne).
   const storeFilter = typeof params.boutique === "string" && stores.some((s) => s.id === params.boutique) ? params.boutique : "";
@@ -123,6 +124,7 @@ async function Cards({ searchParams }: { searchParams: PageProps<"/tableau-de-bo
                 googleReviewUrl={store?.google_review_url ?? null}
                 scans30={scans30ByCard.get(card.id) ?? 0}
                 evolution30={evolution(scans30ByCard.get(card.id) ?? 0, stats30.previousByCard.get(card.id) ?? 0)}
+                approvedDomains={approvedDomains}
               />
             );
           })}

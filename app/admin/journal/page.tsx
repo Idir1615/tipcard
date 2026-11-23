@@ -15,6 +15,7 @@ const ACTIONS: Record<string, string> = {
   add_member: "Membre ajouté",
   set_member_role: "Rôle d'un membre modifié",
   remove_member: "Membre retiré",
+  review_domain: "Site d'entreprise validé / refusé",
 };
 const PAGE_SIZE = 100;
 

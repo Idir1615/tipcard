@@ -75,6 +75,15 @@ describe("statistiques sur 7 jours", () => {
     expect(stats.notRedirected).toBe(2);
   });
 
+  it("redirections par destination (anciens scans sans type = Google)", () => {
+    const mixed = computeStats(
+      [row("2026-11-23", 2), row("2026-11-23", 3, { destination_type: "website" }), row("2026-11-23", 1, { redirected: false })],
+      "7",
+      NOW,
+    );
+    expect(mixed.destinations).toEqual({ google: 2, website: 3 });
+  });
+
   it("carte et boutique les plus actives", () => {
     expect(stats.byCard[0]).toEqual({ id: "card-a", scans: 9 });
     expect(stats.byStore[0]).toEqual({ id: "store-a", scans: 9 });

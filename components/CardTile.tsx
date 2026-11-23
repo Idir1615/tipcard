@@ -3,6 +3,7 @@ import { formatEvolution } from "@/lib/stats";
 import { RenameCardForm } from "@/components/RenameCardForm";
 import { CopyLinkButton } from "@/components/CopyLinkButton";
 import { ConfirmAction } from "@/components/ConfirmAction";
+import { CardDestinationForm } from "@/components/DomainForms";
 
 export type CardData = {
   id: string;
@@ -12,6 +13,8 @@ export type CardData = {
   store_id: string | null;
   created_at: string;
   activated_at: string | null;
+  destination_type: "google_review" | "website";
+  destination_url: string | null;
 };
 
 const STATUS = {
@@ -32,15 +35,20 @@ export function CardTile({
   googleReviewUrl,
   scans30,
   evolution30,
+  approvedDomains,
 }: {
   card: CardData;
   storeName: string;
   googleReviewUrl: string | null;
   scans30: number;
   evolution30: number | null;
+  approvedDomains: string[];
 }) {
   const status = STATUS[card.status];
   const isActive = card.status === "active";
+  const isWebsite = card.destination_type === "website";
+  // Aperçu : ouvre directement la destination, SANS passer par la carte (aucun faux scan compté).
+  const previewUrl = isWebsite ? card.destination_url : googleReviewUrl;
 
   return (
     <article className="flex flex-col rounded-2xl border border-border bg-background p-5">
@@ -56,6 +64,12 @@ export function CardTile({
         <p className="text-4xl font-bold tabular-nums">{scans30}</p>
         <p className="text-xs text-muted">Scans sur 30 jours · {formatEvolution(evolution30)}</p>
       </div>
+
+      {/* Où la carte envoie le client */}
+      <p className="mt-5 rounded-lg bg-subtle px-3 py-2 text-xs">
+        <span className="text-muted">Destination : </span>
+        {isWebsite ? <span className="break-all">Site · {card.destination_url}</span> : "Avis Google de la boutique"}
+      </p>
 
       <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
         <div>
@@ -84,16 +98,16 @@ export function CardTile({
         <a href={`/tableau-de-bord/cartes/${card.id}/qr?format=svg`} download className={smallButton}>
           QR code (SVG)
         </a>
-        {/* Aperçu : ouvre directement la page Google, SANS passer par la carte (aucun faux scan compté). */}
-        {googleReviewUrl && (
-          <a href={googleReviewUrl} target="_blank" rel="noopener noreferrer" className={smallButton}>
-            Voir la page Google ↗
+        {previewUrl && (
+          <a href={previewUrl} target="_blank" rel="noopener noreferrer" className={smallButton}>
+            {isWebsite ? "Voir la page du site ↗" : "Voir la page Google ↗"}
           </a>
         )}
       </div>
 
       <div className="mt-4 flex flex-col gap-2 border-t border-border pt-4">
         <RenameCardForm card={card} />
+        <CardDestinationForm cardId={card.id} currentType={card.destination_type} currentUrl={card.destination_url} approvedDomains={approvedDomains} />
 
         {/* Confirmation obligatoire avant de désactiver : la carte cessera de rediriger vers Google. */}
         <ConfirmAction

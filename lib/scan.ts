@@ -1,4 +1,4 @@
-import { isGoogleReviewUrl } from "@/lib/validation";
+import { isSafeRedirect } from "@/lib/validation";
 
 // Logique commune aux routes /n/[code] (NFC) et /q/[code] (QR).
 // Carte trouvée et active → 302 immédiat vers Google. Sinon → page simple « carte indisponible ».
@@ -40,9 +40,9 @@ async function recordScan(code: string, source: ScanSource, deviceType: DeviceTy
       return null;
     }
     const googleUrl: unknown = await response.json();
-    // Dernier verrou avant la redirection : uniquement un lien d'avis Google au format attendu
-    // (déjà contrôlé à l'enregistrement et par la base). Empêche toute redirection vers un site frauduleux.
-    if (googleUrl !== null && !isGoogleReviewUrl(googleUrl)) {
+    // Dernier verrou avant la redirection : lien d'avis Google ou page d'un site au format accepté
+    // (domaine validé par un admin, revérifié par la base à chaque scan). Empêche toute redirection frauduleuse.
+    if (googleUrl !== null && !isSafeRedirect(googleUrl)) {
       console.error("record_scan: lien de destination refusé");
       return null;
     }

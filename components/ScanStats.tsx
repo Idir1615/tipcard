@@ -48,7 +48,7 @@ export async function ScanStats({ period, now }: { period: Period; now: Date }) 
         <Tile label={`Scans sur ${PERIODS[period]}`} value={total} hint={formatEvolution(stats.evolution)} />
         <Tile label="Aujourd'hui" value={stats.today} />
         <Tile label="Moyenne par jour" value={stats.dailyAverage.toLocaleString("fr-FR")} />
-        <Tile label="Redirigés vers Google" value={stats.redirected} hint={`${percent(stats.redirected, total)} des scans`} />
+        <Tile label="Redirections" value={stats.redirected} hint={`${stats.destinations.google} vers Google · ${stats.destinations.website} vers votre site`} />
         <Tile label="Carte la plus utilisée" value={byCard[0]?.name ?? "—"} hint={byCard[0] ? `${byCard[0].scans} scans` : undefined} small />
         <Tile label="Boutique la plus active" value={byStore[0]?.name ?? "—"} hint={byStore[0] ? `${byStore[0].scans} scans` : undefined} small />
         <Tile label="NFC / QR" value={`${stats.sources.nfc} / ${stats.sources.qr}`} hint={total ? `${percent(stats.sources.nfc, total)} NFC` : undefined} />
@@ -122,10 +122,10 @@ export async function ScanStats({ period, now }: { period: Period; now: Date }) 
           <dd>Un téléphone a ouvert le lien d&apos;une de vos cartes (NFC ou QR). Ce n&apos;est pas un avis.</dd>
         </div>
         <div>
-          <dt className="font-bold text-foreground">Redirigé vers Google</dt>
+          <dt className="font-bold text-foreground">Redirection</dt>
           <dd>
-            Le client a été envoyé sur votre page d&apos;avis. Les autres scans ({stats.notRedirected}) concernent une carte désactivée ou une boutique sans lien
-            Google.
+            Le client a été envoyé vers la destination de la carte : votre page d&apos;avis Google ou votre site. Les autres scans ({stats.notRedirected})
+            concernent une carte désactivée ou une destination indisponible.
           </dd>
         </div>
         <div>

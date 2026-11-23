@@ -8,6 +8,7 @@ export type ScanRow = {
   source: "nfc" | "qr";
   device_type: string | null;
   redirected: boolean;
+  destination_type?: "google_review" | "website" | null;
   scans: number;
 };
 
@@ -114,6 +115,11 @@ export function computeStats(allRows: ScanRow[], period: Period, now: Date) {
     dailyAverage: elapsedDays > 0 ? Math.round((total / elapsedDays) * 10) / 10 : 0,
     redirected: sum((r) => r.redirected),
     notRedirected: sum((r) => !r.redirected),
+    // Redirections par destination (anciens scans sans type = avis Google, seule destination possible à l'époque).
+    destinations: {
+      google: sum((r) => r.redirected && (r.destination_type ?? "google_review") === "google_review"),
+      website: sum((r) => r.redirected && r.destination_type === "website"),
+    },
     sources: { nfc: sum((r) => r.source === "nfc"), qr: sum((r) => r.source === "qr") },
     // Toutes les catégories, y compris les appareils non identifiés : la somme fait toujours le total.
     devices: {

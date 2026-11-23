@@ -4,7 +4,16 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient as createServiceClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
-import { CARD_CODE_PATTERN, UUID_PATTERN, cleanGoogleUrl, isGoogleReviewUrl, readText } from "@/lib/validation";
+import {
+  CARD_CODE_PATTERN,
+  UUID_PATTERN,
+  cleanGoogleUrl,
+  isBlockedDomain,
+  isGoogleReviewUrl,
+  normalizeDomain,
+  normalizeWebsiteUrl,
+  readText,
+} from "@/lib/validation";
 
 const GOOGLE_URL_ERROR =
   "Ce lien n'est pas un lien d'avis Google. Utilisez le lien « Écrire un avis » de votre fiche (search.google.com/local/writereview…, g.page/r/…/review ou maps.app.goo.gl/…).";
@@ -181,4 +190,43 @@ export async function deleteAccount(_state: FormState, formData: FormData): Prom
 
   await supabase.auth.signOut();
   redirect("/?compte=supprime");
+}
+
+// Déclare le site de l'entreprise (validé ensuite par un admin Insidy avant toute redirection).
+export async function requestDomain(_state: FormState, formData: FormData): Promise<FormState> {
+  const domain = normalizeDomain(readText(formData, "domain"));
+  if (!domain) return { error: "Adresse de site invalide (ex. : mbdesign.fr)." };
+  if (isBlockedDomain(domain)) return { error: "Ce type d'adresse n'est pas accepté (raccourcisseur de liens, redirecteur ou hébergement partagé)." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("request_domain", { p_domain: domain });
+  if (error) return { error: error.message.includes("too many") ? "10 sites maximum par entreprise." : "Demande impossible. Réessayez." };
+
+  revalidatePath("/tableau-de-bord", "layout");
+  return { success: `${domain} envoyé pour validation. Vous pourrez l'utiliser sur vos cartes dès qu'il sera validé.` };
+}
+
+// Choisit la destination d'une carte : avis Google de la boutique, ou page d'un site validé.
+export async function setCardDestination(_state: FormState, formData: FormData): Promise<FormState> {
+  const cardId = readText(formData, "card_id");
+  const type = readText(formData, "destination_type");
+  if (!UUID_PATTERN.test(cardId) || (type !== "google_review" && type !== "website")) return { error: "Action impossible." };
+
+  let url: string | null = null;
+  if (type === "website") {
+    url = normalizeWebsiteUrl(readText(formData, "destination_url"));
+    if (!url) return { error: "Adresse invalide : elle doit commencer par https:// (ex. : https://mbdesign.fr/menu)." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_card_destination", { p_card_id: cardId, p_type: type, p_url: url });
+  if (error) {
+    return {
+      error: error.message.includes("not approved")
+        ? "Ce site n'est pas (encore) validé pour votre entreprise. Déclarez-le dans « Mes boutiques »."
+        : "La destination n'a pas pu être modifiée.",
+    };
+  }
+  revalidatePath("/tableau-de-bord", "layout");
+  return { success: type === "website" ? "La carte envoie maintenant vers votre site." : "La carte envoie maintenant vers l'avis Google." };
 }

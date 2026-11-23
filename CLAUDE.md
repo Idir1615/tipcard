@@ -14,9 +14,10 @@ SaaS de cartes NFC / QR « Laissez-nous un avis Google ». Contexte complet (pro
 
 ## Produit — règles non négociables
 
-- **Tap → Google, toujours.** Jamais de page « Êtes-vous satisfait ? » ni de filtrage d'avis avant Google.
-- La route `/n/[code]` (NFC) et `/q/[code]` (QR) : trouver la carte → enregistrer le scan → **302 immédiat** vers Google. Aucune page intermédiaire. Carte inconnue ou désactivée : page simple, sans erreur technique.
-- La puce contient l'adresse du SaaS, jamais l'adresse Google.
+- **Tap → destination, toujours.** Jamais de page « Êtes-vous satisfait ? » ni de filtrage d'avis avant Google ; aucune page intermédiaire.
+- Destination d'une carte : l'avis Google de sa boutique (par défaut) ou une page du site de l'entreprise. **Un site doit être validé par un admin** (`organization_domains`) et cette validation est revérifiée à chaque scan.
+- La route `/n/[code]` (NFC) et `/q/[code]` (QR) : trouver la carte → enregistrer le scan → **302 immédiat** vers la destination. Aucune page intermédiaire. Carte inconnue ou désactivée : page simple, sans erreur technique.
+- La puce contient l'adresse du SaaS, jamais l'adresse de destination.
 - Une adresse par carte ; code public aléatoire et imprévisible.
 - Statuts de carte : `pending` (en attente d'activation), `active`, `disabled`.
 - **Tracking honnête** : un scan n'est jamais un avis. Distinguer scans NFC, scans QR, redirections et avis Google. Tout taux scan → avis est affiché comme « estimé ».

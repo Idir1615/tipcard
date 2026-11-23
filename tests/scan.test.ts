@@ -36,6 +36,12 @@ describe("redirection d'une carte", () => {
     expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ p_code: "QXopA58jdZ", p_source: "nfc", p_device_type: "ios" });
   });
 
+  it("carte vers le site de l'entreprise (domaine validé par la base) : 302 vers la page", async () => {
+    mockRecordScan("https://mbdesign.fr/menu");
+    const response = await handleScan(request("/n/QXopA58jdZ"), "QXopA58jdZ", "nfc");
+    expect(response.headers.get("location")).toBe("https://mbdesign.fr/menu");
+  });
+
   it("source QR transmise", async () => {
     const fetchMock = mockRecordScan(GOOGLE_URL);
     await handleScan(request("/q/QXopA58jdZ"), "QXopA58jdZ", "qr");
@@ -55,7 +61,14 @@ describe("redirection d'une carte", () => {
     expect(response.headers.get("location")).toMatch(/\/carte-indisponible$/);
   });
 
-  it.each(["https://www.google.com/url?q=https://evil.com", "https://evil.com/", "http://search.google.com/local/writereview?placeid=ABC"])(
+  it.each([
+    "https://www.google.com/url?q=https://evil.com",
+    "http://search.google.com/local/writereview?placeid=ABC",
+    "https://bit.ly/abc",
+    "https://192.168.1.1/",
+    "https://mbdesign.fr@evil.com/",
+    "javascript:alert(1)",
+  ])(
     "même si la base renvoie un lien piégé (%s), aucune redirection vers ce lien",
     async (url) => {
       mockRecordScan(url);
