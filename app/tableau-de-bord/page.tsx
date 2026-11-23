@@ -54,7 +54,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/tableau-d
             <div className="mt-10">
               <ScanStats period={period} now={new Date()} />
             </div>
-            <StoresAndCards />
+            <StoresAndCards now={new Date()} />
           </>
         ) : (
           <div className="mx-auto mt-10 max-w-sm rounded-2xl border border-border bg-card p-8">
