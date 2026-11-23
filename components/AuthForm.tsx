@@ -16,7 +16,16 @@ export function AuthForm({ mode }: { mode: Mode }) {
   const t = TEXTS[mode];
 
   return (
-    <main className="flex min-h-screen items-center justify-center p-6">
+    <main className="flex min-h-screen flex-col items-center justify-center gap-6 p-6">
+      {/* Retour au site : les pages de connexion ne doivent jamais être une impasse. */}
+      <div className="flex w-full max-w-sm items-center justify-between">
+        <Link href="/" className="font-display text-2xl">
+          Insidy <em className="text-accent">NFC</em>
+        </Link>
+        <Link href="/" className="text-sm text-muted underline hover:text-foreground">
+          ← Retour à l&apos;accueil
+        </Link>
+      </div>
       <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-8">
         <h1 className="text-4xl">
           {t.title} <em className="text-accent">{t.accent}</em>
