@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getSession } from "@/lib/session";
-import { ChangePasswordForm, OrganizationNameForm } from "@/components/SettingsForms";
+import { ChangePasswordForm, DeleteAccountForm, OrganizationNameForm } from "@/components/SettingsForms";
 import { PageSkeleton } from "@/components/Skeleton";
 
 export const metadata: Metadata = { title: "Paramètres — Insidy NFC" };
@@ -33,6 +33,25 @@ async function Settings() {
           Connecté avec <span className="font-medium text-foreground">{user?.email}</span>
         </p>
         <ChangePasswordForm />
+      </section>
+
+      <section className="rounded-2xl border border-border bg-card p-6 md:max-w-xl">
+        <h2 className="text-2xl">Mes données</h2>
+        <p className="mt-2 mb-4 text-sm text-muted">
+          Téléchargez toutes les données de votre entreprise : boutiques, cartes et scans par jour (fichier JSON).
+        </p>
+        <a href="/tableau-de-bord/parametres/export" download className="inline-block rounded-full border border-border px-5 py-2.5 text-sm font-medium hover:bg-subtle">
+          Exporter mes données
+        </a>
+      </section>
+
+      <section className="rounded-2xl border border-error/40 bg-card p-6 md:max-w-xl">
+        <h2 className="text-2xl">Supprimer mon compte</h2>
+        <p className="mt-2 mb-4 text-sm text-muted">
+          Supprime définitivement votre compte, votre entreprise, ses boutiques et ses statistiques. Vos cartes cessent de rediriger vers Google
+          (elles affichent « carte indisponible »). Cette action est irréversible : pensez à exporter vos données avant.
+        </p>
+        <DeleteAccountForm />
       </section>
     </div>
   );

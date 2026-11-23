@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { createClient as createServiceClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { CARD_CODE_PATTERN, UUID_PATTERN, cleanGoogleUrl, isGoogleReviewUrl, readText } from "@/lib/validation";
 
@@ -148,4 +150,35 @@ export async function changePassword(_state: FormState, formData: FormData): Pro
   const { error } = await supabase.auth.updateUser({ password });
   if (error) return { error: "Impossible de changer le mot de passe. Choisis-en un autre ou réessaie." };
   return { success: "Mot de passe modifié." };
+}
+
+// RGPD : suppression définitive du compte (après confirmation écrite « SUPPRIMER »).
+export async function deleteAccount(_state: FormState, formData: FormData): Promise<FormState> {
+  if (readText(formData, "confirmation") !== "SUPPRIMER") return { error: "Tapez SUPPRIMER en majuscules pour confirmer." };
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Session expirée. Reconnectez-vous." };
+
+  // 1. Données de l'entreprise (fonction SQL : cartes remises en stock, entreprise supprimée).
+  const { error } = await supabase.rpc("delete_my_account_data");
+  if (error) {
+    return {
+      error: error.message.includes("last owner")
+        ? "D'autres membres utilisent cette entreprise : désignez d'abord un autre propriétaire."
+        : "Suppression impossible. Réessayez ou contactez-nous.",
+    };
+  }
+
+  // 2. Compte de connexion : nécessite la clé secrète (serveur uniquement).
+  const admin = createServiceClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { error: authError } = await admin.auth.admin.deleteUser(user.id);
+  if (authError) return { error: "Vos données ont été supprimées, mais pas le compte de connexion. Contactez-nous." };
+
+  await supabase.auth.signOut();
+  redirect("/?compte=supprime");
 }
