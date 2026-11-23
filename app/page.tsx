@@ -153,7 +153,12 @@ export default function Home() {
       <footer className="border-t border-border">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-8 text-sm text-muted">
           <span>© Insidy</span>
-          <Link href="/connexion" className="hover:text-foreground">Espace commerçant</Link>
+          <nav className="flex flex-wrap gap-5">
+            <Link href="/mentions-legales" className="hover:text-foreground">Mentions légales</Link>
+            <Link href="/confidentialite" className="hover:text-foreground">Confidentialité</Link>
+            <Link href="/conditions" className="hover:text-foreground">Conditions générales</Link>
+            <Link href="/connexion" className="hover:text-foreground">Espace commerçant</Link>
+          </nav>
         </div>
       </footer>
     </div>

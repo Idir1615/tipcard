@@ -54,6 +54,19 @@ export function AuthForm({ mode }: { mode: Mode }) {
             </Link>
           )}
 
+          {mode === "signUp" && (
+            <p className="text-xs text-muted">
+              En créant un compte, vous acceptez les{" "}
+              <Link href="/conditions" className="underline">
+                conditions générales
+              </Link>{" "}
+              et la{" "}
+              <Link href="/confidentialite" className="underline">
+                politique de confidentialité
+              </Link>
+              .
+            </p>
+          )}
           {state?.error && <p className="text-sm text-error">{state.error}</p>}
           {state?.message && <p className="text-sm text-success">{state.message}</p>}
 
