@@ -18,27 +18,6 @@ const BENEFITS = [
   { title: "Données protégées", text: "Vos statistiques ne sont visibles que par vous. Nous n'enregistrons aucune donnée personnelle de vos clients." },
 ];
 
-const PLANS = [
-  {
-    name: "Essentiel",
-    price: "9,90 €",
-    period: "/ mois",
-    extra: "+ 29 € par carte",
-    features: ["Cartes NFC et QR codes", "Redirection directe vers Google", "Statistiques de scans", "Activation et désactivation des cartes", "Plusieurs boutiques"],
-    soon: [] as string[],
-    highlight: false,
-  },
-  {
-    name: "Pro",
-    price: "29 €",
-    period: "/ mois",
-    extra: "+ 29 € par carte",
-    features: ["Toute l'offre Essentiel"],
-    soon: ["Note et avis Google dans votre tableau de bord", "Analyse de vos avis", "Réponses aux avis suggérées par IA"],
-    highlight: true,
-  },
-];
-
 const FAQ = [
   { q: "Faut-il une application pour scanner la carte ?", a: "Non. Les iPhone et la plupart des Android lisent le NFC nativement. Le QR code s'ouvre avec l'appareil photo." },
   { q: "Pourquoi le client n'a-t-il pas de question avant Google ?", a: "Google interdit de filtrer les clients mécontents avant de les envoyer vers les avis. Nos cartes envoient tout le monde directement sur Google : c'est honnête et conforme." },
@@ -56,7 +35,6 @@ export default function Home() {
         </Link>
         <nav className="flex items-center gap-6 text-sm">
           <a href="#fonctionnement" className="hidden hover:text-accent sm:inline">Fonctionnement</a>
-          <a href="#tarifs" className="hidden hover:text-accent sm:inline">Tarifs</a>
           <a href="#contact" className="hidden hover:text-accent sm:inline">Contact</a>
           <Link href="/connexion" className="rounded-full border border-foreground px-4 py-2 font-medium hover:bg-foreground hover:text-background">
             Espace commerçant
@@ -128,47 +106,6 @@ export default function Home() {
               Pas de question « Êtes-vous satisfait ? » pour écarter les clients mécontents : c&apos;est interdit par Google et ça finit par se voir.
               Chaque client arrive directement sur Google, et un scan n&apos;est jamais compté comme un avis.
             </p>
-          </div>
-        </section>
-
-        {/* Tarifs */}
-        <section id="tarifs" className="mx-auto max-w-5xl scroll-mt-8 px-6 py-24">
-          <h2 className="text-center text-4xl sm:text-5xl">
-            Des tarifs <em className="text-accent">simples</em>
-          </h2>
-          <p className="mt-4 text-center text-muted">Sans engagement. Prix HT.</p>
-          <div className="mt-14 grid gap-6 md:grid-cols-2">
-            {PLANS.map((plan) => (
-              <div key={plan.name} className={`flex flex-col rounded-2xl p-8 ${plan.highlight ? "bg-lilas" : "border border-border bg-card"}`}>
-                <h3 className="text-lg font-bold">{plan.name}</h3>
-                <p className="mt-4">
-                  <span className="text-5xl font-bold">{plan.price}</span> <span className="text-muted">{plan.period}</span>
-                </p>
-                <p className="mt-1 text-sm text-muted">{plan.extra}</p>
-                <ul className="mt-8 flex flex-1 flex-col gap-3">
-                  {plan.features.map((feature) => (
-                    <li key={feature} className="flex gap-3">
-                      <span aria-hidden className="text-accent">✓</span>
-                      {feature}
-                    </li>
-                  ))}
-                  {plan.soon.map((feature) => (
-                    <li key={feature} className="flex gap-3">
-                      <span aria-hidden className="text-accent">✓</span>
-                      <span>
-                        {feature} <span className="ml-1 rounded-full bg-card px-2 py-0.5 text-xs font-medium">Bientôt</span>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-                <Link
-                  href="/inscription"
-                  className={`mt-8 rounded-full px-6 py-3 text-center font-medium transition-colors ${plan.highlight ? "bg-foreground text-background hover:opacity-90" : "bg-accent text-background hover:bg-accent-dark"}`}
-                >
-                  Commencer
-                </Link>
-              </div>
-            ))}
           </div>
         </section>
 

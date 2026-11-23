@@ -256,7 +256,7 @@ Reprise d'Insidy (voir `docs/design-system.md`) :
 - [x] Générer et télécharger les QR codes depuis le tableau de bord
 - [x] Mot de passe oublié
 - [x] Purge automatique des scans de plus de 13 mois (RGPD)
-- [x] Page d'accueil commerciale, première version (prix, textes et email de contact à valider)
+- [x] Page d'accueil commerciale, première version, sans prix (tarifs, textes et email de contact à valider)
 - [ ] Mentions légales et CGV
 - [ ] Gérer la suppression d'un compte (détacher les cartes avant de supprimer l'entreprise)
 
