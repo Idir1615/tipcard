@@ -73,7 +73,7 @@ export async function ScanStats({ period, now }: { period: Period; now: Date }) 
       const key = keyOf(r);
       if (key) totals.set(key, (totals.get(key) ?? 0) + Number(r.scans));
     });
-    return [...totals.entries()].map(([id, scans]) => ({ id, name: names.get(id) ?? "—", scans })).sort((a, b) => b.scans - a.scans);
+    return [...totals.entries()].map(([id, scans]) => ({ id, name: names.get(id) ?? "Carte retirée", scans })).sort((a, b) => b.scans - a.scans);
   };
   const byCard = rank((r) => r.card_id, cardNames);
   const byStore = rank((r) => r.store_id, storeNames);

@@ -103,3 +103,13 @@ export async function renameCard(_state: FormState, formData: FormData): Promise
   revalidatePath("/tableau-de-bord");
   return { success: "Carte renommée." };
 }
+
+// Retire une carte de l'entreprise : elle redevient « en attente » et pourra être réactivée avec son code.
+export async function detachCard(formData: FormData) {
+  const cardId = readText(formData, "card_id");
+  if (!UUID_PATTERN.test(cardId)) return;
+
+  const supabase = await createClient();
+  await supabase.rpc("detach_card", { p_card_id: cardId });
+  revalidatePath("/tableau-de-bord");
+}

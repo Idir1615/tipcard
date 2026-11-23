@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { cardUrl } from "@/lib/validation";
-import { setCardStatus } from "@/app/tableau-de-bord/actions";
+import { detachCard, setCardStatus } from "@/app/tableau-de-bord/actions";
 import { StoreForm } from "@/components/StoreForm";
 import { ActivateCardForm } from "@/components/ActivateCardForm";
 import { EditStoreForm } from "@/components/EditStoreForm";
@@ -60,6 +60,16 @@ export async function StoresAndCards() {
                             <a href={`/tableau-de-bord/cartes/${card.id}/qr`} download className="underline hover:text-accent">PNG</a>
                             <a href={`/tableau-de-bord/cartes/${card.id}/qr?format=svg`} download className="underline hover:text-accent">SVG (imprimeur)</a>
                           </p>
+                          <details className="mt-1 text-xs">
+                            <summary className="cursor-pointer text-muted hover:text-error">Retirer la carte</summary>
+                            <form action={detachCard} className="mt-2 flex flex-wrap items-center gap-2">
+                              <input type="hidden" name="card_id" value={card.id} />
+                              <span className="text-muted">Elle redeviendra « en attente » et pourra être réactivée avec son code. Les scans passés restent dans vos statistiques.</span>
+                              <button type="submit" className="rounded-full border border-error px-3 py-1 text-error hover:bg-error hover:text-background">
+                                Confirmer le retrait
+                              </button>
+                            </form>
+                          </details>
                         </div>
                         <div className="flex items-center gap-3">
                           <span className={`rounded-full px-3 py-1 text-xs font-medium ${card.status === "active" ? "bg-lilas" : "bg-subtle text-muted"}`}>
