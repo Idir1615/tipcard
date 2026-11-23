@@ -102,3 +102,4 @@ Projet créé le 20/11 avec `create-next-app@16.4.6` (Next 16.4.6, React 19.3.0,
 - Prix retirés de la page d'accueil à la demande d'Idir, en attendant la validation de Thibault (section récupérable dans l'historique Git, commit `af3d4f6`).
 - `@types/node` passé en ^24 (exigé par Vitest, Node local = 24).
 - En attente de Thibault : prix, textes commerciaux, email de contact, mentions légales / CGV, plan Vercel, API Google, transfert `vendome-house`, licence des polices.
+- Décision ouverte : verrouillage des cartes NFC (réinscriptible / mot de passe / définitif) et domaine définitif. Note pour Thibault : `docs/decisions/verrouillage-cartes-nfc.md`. En attendant, aucune carte verrouillée.

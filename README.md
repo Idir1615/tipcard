@@ -189,7 +189,7 @@ Cartes utilisées : NTAG215, application **NFC Tools**.
 1. Écrire → Ajouter un enregistrement → **URL / URI** (pas « Texte »).
 2. Coller l'adresse complète en `https://`.
 3. Écrire, puis poser la carte au dos du téléphone.
-4. **Ne jamais cocher « Protéger en écriture »** : la carte ne pourrait plus être réécrite.
+4. **Ne pas cocher « Protéger en écriture »** pour l'instant : décision en attente (voir [`docs/decisions/verrouillage-cartes-nfc.md`](docs/decisions/verrouillage-cartes-nfc.md)).
 
 ---
 
@@ -267,6 +267,7 @@ Reprise d'Insidy (voir `docs/design-system.md`) :
 - [ ] Alertes (nouvel avis négatif…), **Stripe** et abonnements.
 
 ### À valider avec Thibault
+- [ ] **Verrouillage des cartes NFC** et **domaine définitif** des cartes : voir [`docs/decisions/verrouillage-cartes-nfc.md`](docs/decisions/verrouillage-cartes-nfc.md)
 - [ ] La stack (Next.js + Supabase + Vercel)
 - [ ] L'hébergement : le plan Vercel gratuit est interdit en usage commercial (Pro ou compte de Thibault)
 - [ ] La licence des polices Queens / Suisse Intl pour ce site
