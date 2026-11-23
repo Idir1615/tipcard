@@ -5,6 +5,7 @@ import { getSession } from "@/lib/session";
 import { signOut } from "@/app/connexion/actions";
 import { CreateOrganizationForm } from "@/components/CreateOrganizationForm";
 import { DashboardNav } from "@/components/DashboardNav";
+import { LiveRefresh } from "@/components/LiveRefresh";
 import { PageSkeleton } from "@/components/Skeleton";
 
 // Mise en page commune à toutes les pages de l'espace commerçant.
@@ -81,6 +82,9 @@ async function Shell({ children }: { children: React.ReactNode }) {
     <div className="mx-auto flex max-w-6xl flex-col gap-6 p-4 md:flex-row md:gap-10 md:p-6">
       <aside className="md:w-52 md:shrink-0">
         <p className="mb-3 hidden truncate px-4 text-xs font-medium tracking-wide text-muted uppercase md:block">{organization.name}</p>
+        <div className="mb-3 hidden px-4 md:block">
+          <LiveRefresh />
+        </div>
         <DashboardNav />
       </aside>
       <main className="min-w-0 flex-1">{children}</main>
