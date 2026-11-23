@@ -1,7 +1,8 @@
 # Connexion avec Google — mise en service
 
 > Gratuite et sans limite (Supabase Auth + Google OAuth). **Aucune carte bancaire** n'est nécessaire côté Google.
-> Le code est en place : bouton « Continuer avec Google » sur `/connexion` et `/inscription`.
+> **Activée et testée le 23/11/2026** (projet Google Cloud « Insidy NFC », client « Insidy NFC Web »). Bouton « Continuer avec Google » sur `/connexion` et `/inscription`.
+> Si l'application Google est restée en mode « Test », seuls les utilisateurs tests (100 max) peuvent se connecter : la publier (Audience → Publier l'application) une fois le Branding complété ou le domaine définitif choisi.
 > Tant que les réglages ci-dessous ne sont pas faits, le bouton renvoie le message « La connexion avec Google n'a pas abouti ».
 
 ## 1. Google Cloud (identifiants OAuth)
