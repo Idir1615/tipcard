@@ -34,8 +34,17 @@ export async function createOrganization(_state: FormState, formData: FormData):
   revalidatePath("/tableau-de-bord", "layout");
 }
 
+// Adresse facultative saisie par le commerçant (sert à la carte Google Maps). Vide = null.
+function readAddress(formData: FormData): string | null | false {
+  const address = readText(formData, "address");
+  if (!address) return null;
+  return address.length <= 300 ? address : false;
+}
+
 export async function createStore(_state: FormState, formData: FormData): Promise<FormState> {
   const name = readText(formData, "name");
+  const address = readAddress(formData);
+  if (address === false) return { error: "L'adresse fait 300 caractères maximum." };
   const googleReviewUrl = cleanGoogleUrl(readText(formData, "google_review_url"));
   if (name.length < 1 || name.length > 120) return { error: "Le nom doit faire entre 1 et 120 caractères." };
   if (!isGoogleReviewUrl(googleReviewUrl)) {
@@ -49,7 +58,7 @@ export async function createStore(_state: FormState, formData: FormData): Promis
 
   const { error } = await supabase
     .from("stores")
-    .insert({ organization_id: organization.id, name, google_review_url: googleReviewUrl });
+    .insert({ organization_id: organization.id, name, address, google_review_url: googleReviewUrl });
   if (error) return { error: "Impossible d'ajouter la boutique. Réessaie." };
 
   revalidatePath("/tableau-de-bord", "layout");
@@ -89,6 +98,8 @@ export async function setCardStatus(_state: FormState, formData: FormData): Prom
 export async function updateStore(_state: FormState, formData: FormData): Promise<FormState> {
   const storeId = readText(formData, "store_id");
   const name = readText(formData, "name");
+  const address = readAddress(formData);
+  if (address === false) return { error: "L'adresse fait 300 caractères maximum." };
   const googleReviewUrl = cleanGoogleUrl(readText(formData, "google_review_url"));
   if (!UUID_PATTERN.test(storeId)) return { error: "Boutique introuvable." };
   if (name.length < 1 || name.length > 120) return { error: "Le nom doit faire entre 1 et 120 caractères." };
@@ -100,7 +111,7 @@ export async function updateStore(_state: FormState, formData: FormData): Promis
   // La RLS limite la mise à jour aux boutiques de l'organisation de l'utilisateur.
   const { data, error } = await supabase
     .from("stores")
-    .update({ name, google_review_url: googleReviewUrl })
+    .update({ name, address, google_review_url: googleReviewUrl })
     .eq("id", storeId)
     .select("id");
   if (error || !data?.length) return { error: "Impossible de modifier la boutique. Réessaie." };

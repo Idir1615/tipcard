@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { getDashboardData } from "@/lib/dashboard-data";
 import { evolution } from "@/lib/stats";
 import { CardTile } from "@/components/CardTile";
+import { StoreMapPanel } from "@/components/StoreMapPanel";
 import { ActivateCardForm } from "@/components/ActivateCardForm";
 import { PageSkeleton } from "@/components/Skeleton";
 
@@ -113,19 +114,22 @@ async function Cards({ searchParams }: { searchParams: PageProps<"/tableau-de-bo
             : "Aucune carte activée pour l'instant. Activez la première avec le code inscrit au dos de la carte."}
         </p>
       ) : (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="flex flex-col gap-6">
           {visible.map((card) => {
             const store = card.store_id ? storeById.get(card.store_id) : undefined;
             return (
-              <CardTile
-                key={card.id}
-                card={card}
-                storeName={store?.name ?? "—"}
-                googleReviewUrl={store?.google_review_url ?? null}
-                scans30={scans30ByCard.get(card.id) ?? 0}
-                evolution30={evolution(scans30ByCard.get(card.id) ?? 0, stats30.previousByCard.get(card.id) ?? 0)}
-                approvedDomains={approvedDomains}
-              />
+              // Carte NFC à gauche, carte Google Maps de sa boutique à droite.
+              <div key={card.id} className="grid gap-4 lg:grid-cols-2">
+                <CardTile
+                  card={card}
+                  storeName={store?.name ?? "—"}
+                  googleReviewUrl={store?.google_review_url ?? null}
+                  scans30={scans30ByCard.get(card.id) ?? 0}
+                  evolution30={evolution(scans30ByCard.get(card.id) ?? 0, stats30.previousByCard.get(card.id) ?? 0)}
+                  approvedDomains={approvedDomains}
+                />
+                {store && <StoreMapPanel store={store} />}
+              </div>
             );
           })}
         </div>

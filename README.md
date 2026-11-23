@@ -138,6 +138,7 @@ Même stack que DecoFlow, la plateforme de Thibault en production : il sait la m
 11. `0011_realtime_scans.sql` : tableau de bord en temps réel
 12. `0012_website_destinations.sql` : cartes vers le site de l'entreprise (domaines validés par un admin)
 13. `0013_google_places.sql` : boutiques reliées à Google (Place ID) et compteur du quota gratuit
+14. `0014_store_address.sql` : adresse des boutiques (carte Google Maps à côté des cartes)
 
 ---
 

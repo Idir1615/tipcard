@@ -5,7 +5,7 @@ import { updateStore, type FormState } from "@/app/tableau-de-bord/actions";
 
 const inputClass = "rounded-lg border border-border bg-subtle px-3 py-2.5 font-normal";
 
-export function EditStoreForm({ store }: { store: { id: string; name: string; google_review_url: string | null } }) {
+export function EditStoreForm({ store }: { store: { id: string; name: string; google_review_url: string | null; address?: string | null } }) {
   const [state, action, pending] = useActionState<FormState, FormData>(updateStore, undefined);
 
   return (
@@ -16,6 +16,10 @@ export function EditStoreForm({ store }: { store: { id: string; name: string; go
         <label className="flex flex-col gap-1.5 font-medium">
           Nom
           <input name="name" required maxLength={120} defaultValue={store.name} className={inputClass} />
+        </label>
+        <label className="flex flex-col gap-1.5 font-medium">
+          Adresse (pour la carte Google Maps)
+          <input name="address" maxLength={300} defaultValue={store.address ?? ""} autoComplete="street-address" className={inputClass} />
         </label>
         <label className="flex flex-col gap-1.5 font-medium">
           Lien Google « Écrire un avis »

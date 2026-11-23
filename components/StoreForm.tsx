@@ -15,6 +15,11 @@ export function StoreForm() {
         <input name="name" required maxLength={120} placeholder="Ex. : Marinade Paris 11" className={inputClass} />
       </label>
       <label className="flex flex-col gap-1.5 text-sm font-medium">
+        Adresse (facultatif)
+        <input name="address" maxLength={300} placeholder="Ex. : 12 rue de la Roquette, 75011 Paris" autoComplete="street-address" className={inputClass} />
+        <span className="text-xs font-normal text-muted">Affiche la carte Google Maps de la boutique à côté de ses cartes.</span>
+      </label>
+      <label className="flex flex-col gap-1.5 text-sm font-medium">
         Lien Google « Écrire un avis »
         <input name="google_review_url" type="url" required placeholder="https://search.google.com/local/writereview?placeid=…" className={inputClass} />
         <span className="text-xs font-normal text-muted">Google Maps → fiche de la boutique → Avis → Écrire un avis → copier l&apos;adresse.</span>
