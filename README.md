@@ -124,6 +124,8 @@ Même stack que DecoFlow, la plateforme de Thibault en production : il sait la m
 5. `0005_purge_old_scans.sql` : suppression automatique des scans de plus de 13 mois (pg_cron)
 6. `0006_detach_card.sql` : retrait d'une carte
 7. `0007_strict_google_review_url.sql` : seuls les liens de collecte d'avis Google sont acceptés
+8. `0008_platform_admin.sql` : espace admin (administrateurs, journal, lots de cartes, paramètres du site)
+9. `0009_delete_account.sql` : suppression du compte par le commerçant (RGPD)
 
 ---
 
@@ -260,7 +262,8 @@ Reprise d'Insidy (voir `docs/design-system.md`) :
 - [x] Mot de passe oublié
 - [x] Purge automatique des scans de plus de 13 mois (RGPD)
 - [x] Page d'accueil commerciale, première version, sans prix (tarifs, textes et email de contact à valider)
-- [ ] Mentions légales et CGV
+- [x] Mentions légales, confidentialité, conditions générales (brouillons, zones [À COMPLÉTER] à remplir)
+- [x] Export des données et suppression du compte (RGPD)
 - [ ] Gérer la suppression d'un compte (détacher les cartes avant de supprimer l'entreprise)
 
 ### Après le MVP
@@ -269,6 +272,7 @@ Reprise d'Insidy (voir `docs/design-system.md`) :
 - [ ] Alertes (nouvel avis négatif…), **Stripe** et abonnements.
 
 ### À valider avec Thibault
+- [ ] **Checklist avant de vendre** (légal, paiement, hébergement, domaine, emails) : voir [`docs/decisions/checklist-lancement-commercial.md`](docs/decisions/checklist-lancement-commercial.md)
 - [ ] **Destinations vers le site de l'entreprise** (en plus des avis Google) : voir [`docs/decisions/destinations-sites-entreprise.md`](docs/decisions/destinations-sites-entreprise.md)
 - [ ] **Verrouillage des cartes NFC** et **domaine définitif** des cartes : voir [`docs/decisions/verrouillage-cartes-nfc.md`](docs/decisions/verrouillage-cartes-nfc.md)
 - [ ] La stack (Next.js + Supabase + Vercel)
