@@ -1,5 +1,6 @@
 // Prépare des cartes vierges (statut « pending ») et affiche les adresses à écrire sur les puces.
 // Réservé à l'admin Insidy (clé secrète). Usage : node --env-file=.env.local scripts/create-cards.mjs 5
+// Préférer l'espace admin (/admin/cartes) : lots nommés, export CSV, journal des actions.
 
 import { randomInt } from "node:crypto";
 

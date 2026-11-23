@@ -16,7 +16,7 @@ const rest = (path: string, init?: RequestInit) => fetch(`${url}/rest/v1/${path}
 const rpc = (name: string, body: object) => rest(`rpc/${name}`, { method: "POST", body: JSON.stringify(body) });
 
 describe.skipIf(!url || !key)("sécurité de la base (visiteur non connecté)", () => {
-  it.each(["organizations", "organization_members", "stores", "cards", "scan_events"])("ne peut rien lire dans %s", async (table) => {
+  it.each(["organizations", "organization_members", "stores", "cards", "scan_events", "platform_admins", "admin_audit_log"])("ne peut rien lire dans %s", async (table) => {
     const response = await rest(`${table}?select=*&limit=1`);
     expect(await response.json()).toEqual([]);
   });
@@ -37,6 +37,10 @@ describe.skipIf(!url || !key)("sécurité de la base (visiteur non connecté)", 
     ["detach_card", { p_card_id: "00000000-0000-0000-0000-000000000000" }],
     ["scan_stats", { p_since: "2026-01-01T00:00:00Z" }],
     ["purge_old_scans", {}],
+    ["admin_create_cards", { p_codes: ["ZZZZZZZZZZ"], p_batch_label: "pirate" }],
+    ["admin_set_card_status", { p_card_id: "00000000-0000-0000-0000-000000000000", p_status: "disabled" }],
+    ["admin_detach_card", { p_card_id: "00000000-0000-0000-0000-000000000000" }],
+    ["admin_set_setting", { p_key: "contact_email", p_value: "pirate@evil.com" }],
   ])("ne peut pas appeler %s", async (name, body) => {
     const response = await rpc(name, body);
     expect(response.ok).toBe(false);

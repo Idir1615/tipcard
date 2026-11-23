@@ -41,5 +41,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/tableau-de-bord/:path*", "/connexion", "/inscription"],
+  // /admin : session rafraîchie ici, contrôle du rôle dans lib/admin.ts (404 si non admin).
+  matcher: ["/tableau-de-bord/:path*", "/admin/:path*", "/connexion", "/inscription"],
 };
