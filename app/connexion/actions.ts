@@ -82,3 +82,16 @@ export async function updatePassword(_state: AuthState, formData: FormData): Pro
 
   redirect("/tableau-de-bord");
 }
+
+// Connexion / inscription avec Google (Supabase Auth, gratuit). Google confirme l'email : pas d'email à envoyer.
+// Retour sur /auth/confirm, qui échange le code contre une session (même circuit que l'email).
+export async function signInWithGoogle(): Promise<void> {
+  const origin = (await headers()).get("origin") ?? "";
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: `${origin}/auth/confirm`, queryParams: { prompt: "select_account" } },
+  });
+  if (error || !data.url) redirect("/connexion?erreur=google");
+  redirect(data.url);
+}
