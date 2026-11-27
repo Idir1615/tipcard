@@ -1,9 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient as createServiceClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
+import { generateInvitationToken, hashInvitationToken } from "@/lib/invitations";
 import {
   CARD_CODE_PATTERN,
   PLACE_ID_PATTERN,
@@ -20,7 +22,7 @@ import {
 const GOOGLE_URL_ERROR =
   "Ce lien n'est pas un lien d'avis Google. Utilisez le lien « Écrire un avis » de votre fiche (search.google.com/local/writereview…, g.page/r/…/review ou maps.app.goo.gl/…).";
 
-export type FormState = { error?: string; success?: string } | undefined;
+export type FormState = { error?: string; success?: string; link?: string } | undefined;
 
 // Premier passage : le commerçant donne le nom de son entreprise.
 export async function createOrganization(_state: FormState, formData: FormData): Promise<FormState> {
@@ -265,4 +267,57 @@ export async function createStoreFromPlace(_state: FormState, formData: FormData
 
   revalidatePath("/tableau-de-bord", "layout");
   return { success: `Boutique « ${name} » ajoutée et reliée à Google. Vos cartes peuvent maintenant y être activées.` };
+}
+
+// ============================================================
+// Équipe : invitations (propriétaire uniquement, vérifié par la base)
+// ============================================================
+
+const TEAM_ERRORS: Record<string, string> = {
+  "not owner": "Seul un propriétaire de l'entreprise peut gérer l'équipe.",
+  "already member": "Cette personne fait déjà partie de votre équipe.",
+  "too many invitations": "20 invitations en attente maximum : annulez-en avant d'en créer d'autres.",
+  "last owner": "L'entreprise doit garder au moins un propriétaire.",
+  "member not found": "Ce membre n'existe plus.",
+  "invitation not found": "Cette invitation n'existe plus.",
+};
+const teamError = (message: string, fallback: string) => ({ error: Object.entries(TEAM_ERRORS).find(([k]) => message.includes(k))?.[1] ?? fallback });
+
+export async function createInvitation(_state: FormState, formData: FormData): Promise<FormState> {
+  const email = readText(formData, "email").toLowerCase();
+  const role = readText(formData, "role");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return { error: "Adresse email invalide." };
+  if (role !== "owner" && role !== "manager") return { error: "Rôle invalide." };
+
+  const token = generateInvitationToken();
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("create_invitation", { p_email: email, p_role: role, p_token_hash: hashInvitationToken(token) });
+  if (error) return teamError(error.message, "Invitation impossible. Réessayez.");
+
+  const origin = (await headers()).get("origin") ?? "";
+  revalidatePath("/tableau-de-bord", "layout");
+  return {
+    success: `Invitation créée pour ${email}. Envoyez-lui ce lien (valable 7 jours, à usage unique) :`,
+    link: `${origin}/invitation/${token}`,
+  };
+}
+
+export async function revokeInvitation(_state: FormState, formData: FormData): Promise<FormState> {
+  const id = readText(formData, "invitation_id");
+  if (!UUID_PATTERN.test(id)) return { error: "Action impossible." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("revoke_invitation", { p_invitation_id: id });
+  if (error) return teamError(error.message, "Annulation impossible.");
+  revalidatePath("/tableau-de-bord", "layout");
+  return { success: "Invitation annulée." };
+}
+
+export async function removeTeamMember(_state: FormState, formData: FormData): Promise<FormState> {
+  const userId = readText(formData, "user_id");
+  if (!UUID_PATTERN.test(userId)) return { error: "Action impossible." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("remove_team_member", { p_user_id: userId });
+  if (error) return teamError(error.message, "Retrait impossible.");
+  revalidatePath("/tableau-de-bord", "layout");
+  return { success: "Membre retiré de l'équipe." };
 }

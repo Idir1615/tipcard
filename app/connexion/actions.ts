@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { isSafeNextPath } from "@/lib/invitations";
 
 export type AuthState = { error?: string; message?: string } | undefined;
 
@@ -24,7 +25,9 @@ export async function signIn(_state: AuthState, formData: FormData): Promise<Aut
     // Message volontairement vague : ne pas révéler si l'email existe.
     return { error: error.code === "email_not_confirmed" ? "Confirme d'abord ton email (lien reçu par mail)." : "Email ou mot de passe incorrect." };
   }
-  redirect("/tableau-de-bord");
+  // Retour à la page d'origine (ex. : une invitation), uniquement vers une page autorisée.
+  const next = formData.get("next");
+  redirect(isSafeNextPath(next) ? next : "/tableau-de-bord");
 }
 
 export async function signUp(_state: AuthState, formData: FormData): Promise<AuthState> {
@@ -33,17 +36,20 @@ export async function signUp(_state: AuthState, formData: FormData): Promise<Aut
   if (password.length < 8) return { error: "Le mot de passe doit faire au moins 8 caractères." };
 
   const origin = (await headers()).get("origin") ?? "";
+  // Après le clic dans l'email de confirmation : retour à l'invitation si l'inscription vient d'une invitation.
+  const next = formData.get("next");
+  const confirmUrl = isSafeNextPath(next) ? `${origin}/auth/confirm?next=${encodeURIComponent(next)}` : `${origin}/auth/confirm`;
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { emailRedirectTo: `${origin}/auth/confirm` },
+    options: { emailRedirectTo: confirmUrl },
   });
   if (error) return { error: "Inscription impossible. Vérifie l'adresse ou réessaie plus tard." };
 
   // Confirmation par email activée : pas encore de session.
   if (!data.session) return { message: "Compte créé ! Clique sur le lien reçu par email pour l'activer." };
-  redirect("/tableau-de-bord");
+  redirect(isSafeNextPath(next) ? next : "/tableau-de-bord");
 }
 
 export async function signOut() {

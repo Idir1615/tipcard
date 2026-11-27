@@ -16,7 +16,10 @@ export function AuthForm({ mode }: { mode: Mode }) {
   const [state, action, pending] = useActionState<AuthState, FormData>(mode === "signIn" ? signIn : signUp, undefined);
   const t = TEXTS[mode];
   // Retour d'un lien expiré (/auth/confirm).
-  const returnError = useSearchParams().get("erreur");
+  const params = useSearchParams();
+  const returnError = params.get("erreur");
+  // Page où revenir après connexion (ex. : une invitation) ; revérifiée côté serveur.
+  const next = params.get("suite") ?? "";
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-6 p-6">
@@ -41,6 +44,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
         )}
 
         <form action={action} className="mt-8 flex flex-col gap-4">
+          {next && <input type="hidden" name="next" value={next} />}
           <label className="flex flex-col gap-1.5 text-sm font-medium">
             Email
             <input name="email" type="email" required autoComplete="email" className="rounded-lg border border-border bg-subtle px-3 py-2.5 font-normal" />
@@ -86,7 +90,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
 
         <p className="mt-6 text-center text-sm text-muted">
           {t.switchText}{" "}
-          <Link href={t.switchHref} className="font-medium text-foreground underline">
+          <Link href={next ? `${t.switchHref}?suite=${encodeURIComponent(next)}` : t.switchHref} className="font-medium text-foreground underline">
             {t.switchLink}
           </Link>
         </p>

@@ -69,7 +69,8 @@ Chaque carte a un **code public aléatoire de 10 caractères** (pas NFC-001, NFC
 - **Boutiques** : ajout, modification (nom, lien Google), cartes actives et scans sur 30 jours par boutique.
 - **Cartes** : fiche par carte (statut, scans sur 30 jours et évolution, identifiant, dates de création et d'activation), copier le lien, QR code PNG / SVG, aperçu de la page Google (sans compter de scan), renommage, désactivation et retrait avec confirmation. Filtres par boutique, statut et recherche ; pagination par 20.
 - **Statistiques** (7 jours / 30 jours / 12 mois) : scans, aujourd'hui, moyenne par jour, évolution vs période précédente, redirigés vers Google, carte et boutique les plus actives, NFC / QR, appareils (iPhone, Android, ordinateur, **non identifié**), graphique avec infobulle et tableau, définitions « scan », « redirigé », « non identifié ».
-- **Paramètres** : nom de l'entreprise, changement de mot de passe.
+- **Paramètres** : nom de l'entreprise, **équipe** (inviter un collègue par lien sécurisé, valable 7 jours, à usage unique ; retirer un membre), changement de mot de passe, export des données, suppression du compte.
+- **Guide de démarrage** dans la vue d'ensemble : 4 étapes cochées automatiquement.
 - **Expérience** : squelettes de chargement, messages de confirmation après chaque action, page d'erreur avec « Réessayer » en cas de coupure réseau.
 
 ### Espace admin (`/admin`, réservé aux administrateurs Insidy)
@@ -139,6 +140,7 @@ Même stack que DecoFlow, la plateforme de Thibault en production : il sait la m
 12. `0012_website_destinations.sql` : cartes vers le site de l'entreprise (domaines validés par un admin)
 13. `0013_google_places.sql` : boutiques reliées à Google (Place ID) et compteur du quota gratuit
 14. `0014_store_address.sql` : adresse des boutiques (carte Google Maps à côté des cartes)
+15. `0015_invitations.sql` : équipe et invitations de collègues par lien
 
 ---
 

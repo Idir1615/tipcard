@@ -72,6 +72,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
             Bienvenue <em className="text-accent">!</em>
           </h1>
           <p className="mt-3 text-muted">Pour commencer, indiquez le nom de votre entreprise.</p>
+          <p className="mt-2 text-xs text-muted">Un collègue vous a invité(e) ? Ouvrez plutôt le lien d&apos;invitation qu&apos;il vous a transmis.</p>
           <CreateOrganizationForm />
         </div>
       </main>

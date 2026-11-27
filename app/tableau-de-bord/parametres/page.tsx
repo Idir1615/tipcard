@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { getSession } from "@/lib/session";
 import { ChangePasswordForm, DeleteAccountForm, OrganizationNameForm } from "@/components/SettingsForms";
 import { PageSkeleton } from "@/components/Skeleton";
+import { TeamSection } from "@/components/TeamSection";
 
 export const metadata: Metadata = { title: "Paramètres — Insidy NFC" };
 
@@ -26,6 +27,8 @@ async function Settings() {
         <h2 className="mb-4 text-2xl">Entreprise</h2>
         <OrganizationNameForm name={organization?.name ?? ""} />
       </section>
+
+      <TeamSection />
 
       <section className="rounded-2xl border border-border bg-card p-6 md:max-w-xl">
         <h2 className="text-2xl">Compte</h2>
