@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { getSession } from "@/lib/session";
 import { getDashboardData } from "@/lib/dashboard-data";
 import { formatEvolution } from "@/lib/stats";
+import { getOnboardingSteps, type OnboardingStep } from "@/lib/onboarding";
 import { PageSkeleton } from "@/components/Skeleton";
 
 export const metadata: Metadata = { title: "Vue d'ensemble — Insidy NFC" };
@@ -27,6 +28,13 @@ async function Overview() {
     .map((c) => ({ ...c, scans: scans30ByCard.get(c.id) ?? 0 }))
     .sort((a, b) => b.scans - a.scans)
     .slice(0, 3);
+  // Guide de démarrage : masqué une fois toutes les étapes faites.
+  const steps = getOnboardingSteps({
+    storeCount: stores.length,
+    storesWithAddress: stores.filter((store) => store.address).length,
+    activeCardCount: activeCards,
+    scanCount: stats30.total,
+  });
 
   return (
     <div className="flex flex-col gap-8">
@@ -34,21 +42,7 @@ async function Overview() {
         Bonjour, <em className="text-accent">{organization?.name}</em>
       </h1>
 
-      {stores.length === 0 ? (
-        <Step
-          title="Ajoutez votre première boutique"
-          text="Indiquez son nom et son lien Google « Écrire un avis » (destination par défaut de vos cartes). Vous pourrez ensuite y activer vos cartes, et les faire pointer vers votre site si vous le souhaitez."
-          href="/tableau-de-bord/boutiques"
-          action="Ajouter une boutique"
-        />
-      ) : cards.length === 0 ? (
-        <Step
-          title="Activez votre première carte"
-          text="Saisissez le code inscrit au dos de la carte et choisissez la boutique."
-          href="/tableau-de-bord/cartes"
-          action="Activer une carte"
-        />
-      ) : null}
+      {steps.some((step) => !step.done) && <OnboardingGuide steps={steps} />}
 
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
         <Tile label="Scans aujourd'hui" value={stats30.today} />
@@ -89,16 +83,46 @@ async function Overview() {
   );
 }
 
-function Step({ title, text, href, action }: { title: string; text: string; href: string; action: string }) {
+function OnboardingGuide({ steps }: { steps: OnboardingStep[] }) {
+  const doneCount = steps.filter((step) => step.done).length;
+  const next = steps.find((step) => !step.done);
   return (
-    <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-lilas p-6">
-      <div className="max-w-lg">
-        <h2 className="text-2xl">{title}</h2>
-        <p className="mt-1 text-sm">{text}</p>
+    <section className="rounded-2xl bg-lilas p-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <h2 className="text-3xl">
+          Bien <em className="text-accent">démarrer</em>
+        </h2>
+        <p className="text-sm font-medium">
+          {doneCount} / {steps.length} étapes
+        </p>
       </div>
-      <Link href={href} className="rounded-full bg-foreground px-5 py-2.5 font-medium text-background hover:opacity-90">
-        {action}
-      </Link>
+      <div className="mt-3 h-2 rounded-full bg-card" aria-hidden>
+        <div className="h-2 rounded-full bg-foreground" style={{ width: `${(doneCount / steps.length) * 100}%` }} />
+      </div>
+      <ol className="mt-5 grid gap-3 md:grid-cols-2">
+        {steps.map((step, i) => (
+          <li key={step.key} className={`flex gap-3 rounded-xl bg-card p-4 ${step.done ? "opacity-60" : ""}`}>
+            <span
+              aria-hidden
+              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold ${step.done ? "bg-success text-background" : "border border-border"}`}
+            >
+              {step.done ? "✓" : i + 1}
+            </span>
+            <div className="min-w-0">
+              <p className="font-bold">
+                {step.title}
+                <span className="sr-only">{step.done ? " (fait)" : " (à faire)"}</span>
+              </p>
+              <p className="text-sm text-muted">{step.text}</p>
+              {step === next && (
+                <Link href={step.href} className="mt-2 inline-block rounded-full bg-foreground px-4 py-1.5 text-sm font-medium text-background hover:opacity-90">
+                  {step.action}
+                </Link>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }
