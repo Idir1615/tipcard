@@ -1,0 +1,33 @@
+# Surveillance gratuite du service : toutes les 30 minutes, GitHub vérifie que le site et la redirection
+# des cartes fonctionnent. En cas d'échec, GitHub envoie un email au propriétaire du dépôt.
+# Bonus : cette activité régulière évite la mise en pause du projet Supabase gratuit (inactivité).
+name: Surveillance
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch: # bouton « Run workflow » pour lancer une vérification à la main
+
+permissions: {}
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    env:
+      SITE: https://insidy-nfc.vercel.app
+    steps:
+      - name: La base et la fonction de redirection répondent
+        run: |
+          code=$(curl -s -o sante.json -w "%{http_code}" --max-time 15 "$SITE/sante")
+          cat sante.json
+          test "$code" = "200"
+
+      - name: Une carte inconnue redirige vers « carte indisponible »
+        run: |
+          location=$(curl -s -o /dev/null -w "%{redirect_url}" --max-time 15 "$SITE/n/ZZZZZZZZZZ")
+          echo "Redirection : $location"
+          case "$location" in */carte-indisponible) ;; *) exit 1 ;; esac
+
+      - name: La page d'accueil s'affiche
+        run: test "$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 "$SITE/")" = "200"
