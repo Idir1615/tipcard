@@ -187,10 +187,14 @@ Authentication → URL Configuration :
 ### Lancer les tests
 
 ```bash
-npm test
+npm test          # tests rapides (≈ 3 s) : redirection, validations, statistiques, sécurité de la base
+npm run test:e2e  # tests de bout en bout sur le site en ligne (lecture seule), ou E2E_BASE_URL=http://localhost:3000
 ```
 
-54 tests (≈ 2 s) : redirection, validations, et sécurité de la vraie base vue par un visiteur non connecté (lecture seule, ignorés sans `.env.local`).
+### Surveillance
+
+- `/sante` : vérifie la base et la fonction de redirection (200 = tout va bien).
+- `.github/workflows/surveillance.yml` : GitHub vérifie le site toutes les 30 minutes et envoie un email en cas d'échec. Cette activité évite aussi la mise en pause du projet Supabase gratuit.
 
 ### Préparer des cartes vierges (admin)
 
