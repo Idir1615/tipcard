@@ -16,13 +16,18 @@ const rest = (path: string, init?: RequestInit) => fetch(`${url}/rest/v1/${path}
 const rpc = (name: string, body: object) => rest(`rpc/${name}`, { method: "POST", body: JSON.stringify(body) });
 
 describe.skipIf(!url || !key)("sécurité de la base (visiteur non connecté)", () => {
-  it.each(["organizations", "organization_members", "stores", "cards", "scan_events", "platform_admins", "admin_audit_log", "organization_domains", "google_api_usage_monthly", "google_api_usage_daily", "invitations"])("ne peut rien lire dans %s", async (table) => {
+  it.each(["organizations", "organization_members", "stores", "cards", "scan_events", "platform_admins", "admin_audit_log", "organization_domains", "google_api_usage_monthly", "google_api_usage_daily", "invitations", "private_settings", "feedback"])("ne peut rien lire dans %s", async (table) => {
     const response = await rest(`${table}?select=*&limit=1`);
     expect(await response.json()).toEqual([]);
   });
 
   it("ne peut pas créer de boutique", async () => {
     const response = await rest("stores", { method: "POST", body: JSON.stringify({ name: "pirate", organization_id: "00000000-0000-0000-0000-000000000000" }) });
+    expect(response.ok).toBe(false);
+  });
+
+  it("ne peut pas envoyer de retour sans être connecté (anti-spam)", async () => {
+    const response = await rest("feedback", { method: "POST", body: JSON.stringify({ message: "spam spam spam" }) });
     expect(response.ok).toBe(false);
   });
 
@@ -38,6 +43,7 @@ describe.skipIf(!url || !key)("sécurité de la base (visiteur non connecté)", 
     ["scan_stats", { p_since: "2026-01-01T00:00:00Z" }],
     ["purge_old_scans", {}],
     ["delete_my_account_data", {}],
+    ["admin_set_private_setting", { p_key: "signup_code", p_value: "pirate" }],
     ["create_invitation", { p_email: "pirate@evil.com", p_role: "owner", p_token_hash: "0000000000000000000000000000000000000000000000000000000000000000" }],
     ["revoke_invitation", { p_invitation_id: "00000000-0000-0000-0000-000000000000" }],
     ["accept_invitation", { p_token_hash: "0000000000000000000000000000000000000000000000000000000000000000" }],

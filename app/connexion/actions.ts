@@ -3,7 +3,8 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { isSafeNextPath } from "@/lib/invitations";
+import { hashInvitationToken, isSafeNextPath } from "@/lib/invitations";
+import { isSignupCodeRequired, isValidSignupCode } from "@/lib/private-settings";
 
 export type AuthState = { error?: string; message?: string } | undefined;
 
@@ -34,6 +35,13 @@ export async function signUp(_state: AuthState, formData: FormData): Promise<Aut
   const { email, password } = readCredentials(formData);
   if (!EMAIL_PATTERN.test(email)) return { error: "Adresse email invalide." };
   if (password.length < 8) return { error: "Le mot de passe doit faire au moins 8 caractères." };
+
+  // Pilote : inscription réservée aux testeurs (code), sauf si la personne arrive avec une invitation valable.
+  if ((await isSignupCodeRequired()) && !(await hasValidInvitation(formData.get("next")))) {
+    if (!(await isValidSignupCode(String(formData.get("signup_code") ?? "")))) {
+      return { error: "Code d'accès incorrect. Le service est en bêta : demandez votre code à l'équipe Insidy." };
+    }
+  }
 
   const origin = (await headers()).get("origin") ?? "";
   // Après le clic dans l'email de confirmation : retour à l'invitation si l'inscription vient d'une invitation.
@@ -87,4 +95,12 @@ export async function updatePassword(_state: AuthState, formData: FormData): Pro
   if (error) return { error: "Impossible de changer le mot de passe. Choisis-en un autre ou réessaie." };
 
   redirect("/tableau-de-bord");
+}
+
+// Vrai si la page de retour est une invitation encore valable (elle dispense du code d'accès bêta).
+async function hasValidInvitation(next: FormDataEntryValue | null): Promise<boolean> {
+  if (!isSafeNextPath(next) || !next.startsWith("/invitation/")) return false;
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("get_invitation_preview", { p_token_hash: hashInvitationToken(next.slice("/invitation/".length)) });
+  return Boolean((data as { valid: boolean }[] | null)?.[0]?.valid);
 }

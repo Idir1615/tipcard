@@ -79,7 +79,8 @@ Chaque carte a un **code public aléatoire de 10 caractères** (pas NFC-001, NFC
 - **Entreprises** : fiche détaillée (statistiques, membres, boutiques, cartes), renommer, ajouter / retirer un membre, changer son rôle.
 - **Utilisateurs** : comptes inscrits, email confirmé, dernière connexion, entreprise. Aucun mot de passe visible.
 - **Cartes et lots** : création de lots de cartes vierges, export CSV, QR codes, désactiver / retirer une carte.
-- **Paramètres du site** : email de contact et bandeau de la page d'accueil, sans redéployer.
+- **Paramètres du site** : email de contact, bandeau de la page d'accueil, **mode bêta** (bandeau + « Donner mon avis ») et **code d'accès à l'inscription** pour un pilote gratuit, sans redéployer.
+- **Retours des testeurs** : messages envoyés depuis le bouton « Donner mon avis ».
 - **Sites à valider** : validation, refus ou révocation des sites déclarés par les entreprises (révoquer coupe immédiatement les cartes concernées).
 - **Journal** : toutes les actions admin (écrit par la base, non modifiable).
 - Ajouter un administrateur : à la main dans Supabase (voir la fin de la migration 0008).
@@ -141,6 +142,7 @@ Même stack que DecoFlow, la plateforme de Thibault en production : il sait la m
 13. `0013_google_places.sql` : boutiques reliées à Google (Place ID) et compteur du quota gratuit
 14. `0014_store_address.sql` : adresse des boutiques (carte Google Maps à côté des cartes)
 15. `0015_invitations.sql` : équipe et invitations de collègues par lien
+16. `0016_beta_mode.sql` : mode bêta (pilote gratuit) : code d'accès privé, retours des testeurs
 
 ---
 

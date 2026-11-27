@@ -321,3 +321,21 @@ export async function removeTeamMember(_state: FormState, formData: FormData): P
   revalidatePath("/tableau-de-bord", "layout");
   return { success: "Membre retiré de l'équipe." };
 }
+
+// Pilote : retour d'un testeur (lu par l'équipe Insidy dans l'admin).
+export async function sendFeedback(_state: FormState, formData: FormData): Promise<FormState> {
+  const message = readText(formData, "message");
+  const page = readText(formData, "page").slice(0, 200);
+  if (message.length < 3 || message.length > 2000) return { error: "Votre message doit faire entre 3 et 2 000 caractères." };
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Session expirée. Reconnectez-vous." };
+  const { data: organization } = await supabase.from("organizations").select("id").maybeSingle();
+
+  const { error } = await supabase.from("feedback").insert({ user_id: user.id, organization_id: organization?.id ?? null, message, page: page || null });
+  if (error) return { error: "Envoi impossible. Réessayez." };
+  return { success: "Merci ! Votre retour a bien été envoyé à l'équipe Insidy." };
+}

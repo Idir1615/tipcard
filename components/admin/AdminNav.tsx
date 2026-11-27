@@ -9,6 +9,7 @@ const LINKS = [
   { href: "/admin/utilisateurs", label: "Utilisateurs" },
   { href: "/admin/cartes", label: "Cartes et lots" },
   { href: "/admin/domaines", label: "Sites à valider" },
+  { href: "/admin/retours", label: "Retours des testeurs" },
   { href: "/admin/parametres", label: "Paramètres du site" },
   { href: "/admin/journal", label: "Journal" },
 ];

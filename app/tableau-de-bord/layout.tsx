@@ -6,6 +6,8 @@ import { signOut } from "@/app/connexion/actions";
 import { CreateOrganizationForm } from "@/components/CreateOrganizationForm";
 import { DashboardNav } from "@/components/DashboardNav";
 import { LiveRefresh } from "@/components/LiveRefresh";
+import { BetaBanner } from "@/components/BetaBanner";
+import { getSiteSettings } from "@/lib/site-settings";
 import { PageSkeleton } from "@/components/Skeleton";
 
 // Mise en page commune à toutes les pages de l'espace commerçant.
@@ -22,6 +24,9 @@ export default function DashboardLayout({ children }: LayoutProps<"/tableau-de-b
           </Suspense>
         </div>
       </header>
+      <Suspense>
+        <Beta />
+      </Suspense>
 
       <Suspense
         fallback={
@@ -34,6 +39,12 @@ export default function DashboardLayout({ children }: LayoutProps<"/tableau-de-b
       </Suspense>
     </div>
   );
+}
+
+// Bandeau du pilote, affiché si le mode bêta est activé dans l'admin (réglage en cache).
+async function Beta() {
+  const { betaMode } = await getSiteSettings();
+  return betaMode ? <BetaBanner /> : null;
 }
 
 async function Account() {

@@ -125,6 +125,17 @@ export async function adminSaveSettings(_state: AdminFormState, formData: FormDa
     const { error } = await supabase.rpc("admin_set_setting", { p_key: key, p_value: value });
     if (error) return { error: "Enregistrement impossible." };
   }
+  // Pilote : mode bêta (public) et code d'accès à l'inscription (privé, jamais lisible depuis le navigateur).
+  const betaMode = formData.get("beta_mode") === "on" ? "on" : "";
+  const { error: betaError } = await supabase.rpc("admin_set_setting", { p_key: "beta_mode", p_value: betaMode });
+  if (betaError) return { error: "Enregistrement impossible." };
+  const signupCode = readText(formData, "signup_code");
+  const removeCode = formData.get("remove_signup_code") === "on";
+  if (signupCode && (signupCode.length < 6 || signupCode.length > 64)) return { error: "Le code d'accès fait entre 6 et 64 caractères." };
+  if (signupCode || removeCode) {
+    const { error: codeError } = await supabase.rpc("admin_set_private_setting", { p_key: "signup_code", p_value: removeCode ? "" : signupCode });
+    if (codeError) return { error: "Enregistrement du code impossible (migration 0016 exécutée ?)." };
+  }
   // Le site public relit les paramètres immédiatement.
   updateTag("site-settings");
   revalidatePath("/admin", "layout");
