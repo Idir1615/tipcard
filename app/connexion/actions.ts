@@ -56,7 +56,14 @@ export async function signUp(_state: AuthState, formData: FormData): Promise<Aut
   if (error) return { error: "Inscription impossible. Vérifie l'adresse ou réessaie plus tard." };
 
   // Confirmation par email activée : pas encore de session.
-  if (!data.session) return { message: "Compte créé ! Clique sur le lien reçu par email pour l'activer." };
+  // Même message que l'adresse soit nouvelle ou déjà inscrite (Supabase n'envoie alors aucun email) :
+  // on ne révèle pas qui est inscrit, mais on explique quoi faire si l'email n'arrive pas.
+  if (!data.session) {
+    return {
+      message:
+        "C'est presque fini : cliquez sur le lien reçu par email pour activer votre compte. Rien reçu d'ici quelques minutes ? Regardez dans les spams. Si vous avez déjà un compte avec cette adresse, connectez-vous (ou utilisez « Mot de passe oublié »).",
+    };
+  }
   redirect(isSafeNextPath(next) ? next : "/tableau-de-bord");
 }
 
