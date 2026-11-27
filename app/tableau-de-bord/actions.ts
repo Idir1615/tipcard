@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { createClient as createServiceClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { generateInvitationToken, hashInvitationToken } from "@/lib/invitations";
+import { isRole } from "@/lib/roles";
 import {
   CARD_CODE_PATTERN,
   PLACE_ID_PATTERN,
@@ -274,7 +275,8 @@ export async function createStoreFromPlace(_state: FormState, formData: FormData
 // ============================================================
 
 const TEAM_ERRORS: Record<string, string> = {
-  "not owner": "Seul un propriétaire de l'entreprise peut gérer l'équipe.",
+  "not owner": "Vous n'avez pas les droits pour cette action.",
+  "invalid store": "Boutique invalide pour ce rôle.",
   "already member": "Cette personne fait déjà partie de votre équipe.",
   "too many invitations": "20 invitations en attente maximum : annulez-en avant d'en créer d'autres.",
   "last owner": "L'entreprise doit garder au moins un propriétaire.",
@@ -286,12 +288,19 @@ const teamError = (message: string, fallback: string) => ({ error: Object.entrie
 export async function createInvitation(_state: FormState, formData: FormData): Promise<FormState> {
   const email = readText(formData, "email").toLowerCase();
   const role = readText(formData, "role");
+  const storeId = readText(formData, "store_id");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return { error: "Adresse email invalide." };
-  if (role !== "owner" && role !== "manager") return { error: "Rôle invalide." };
+  if (!isRole(role)) return { error: "Rôle invalide." };
+  if (role !== "owner" && !UUID_PATTERN.test(storeId)) return { error: "Choisissez la boutique de ce membre." };
 
   const token = generateInvitationToken();
   const supabase = await createClient();
-  const { error } = await supabase.rpc("create_invitation", { p_email: email, p_role: role, p_token_hash: hashInvitationToken(token) });
+  const { error } = await supabase.rpc("create_invitation", {
+    p_email: email,
+    p_role: role,
+    p_store_id: role === "owner" ? null : storeId,
+    p_token_hash: hashInvitationToken(token),
+  });
   if (error) return teamError(error.message, "Invitation impossible. Réessayez.");
 
   const origin = (await headers()).get("origin") ?? "";
@@ -338,4 +347,32 @@ export async function sendFeedback(_state: FormState, formData: FormData): Promi
   const { error } = await supabase.from("feedback").insert({ user_id: user.id, organization_id: organization?.id ?? null, message, page: page || null });
   if (error) return { error: "Envoi impossible. Réessayez." };
   return { success: "Merci ! Votre retour a bien été envoyé à l'équipe Insidy." };
+}
+
+// Rôles par magasin (migration 0017)
+
+export async function assignCard(_state: FormState, formData: FormData): Promise<FormState> {
+  const cardId = readText(formData, "card_id");
+  const userId = readText(formData, "user_id");
+  if (!UUID_PATTERN.test(cardId) || (userId && !UUID_PATTERN.test(userId))) return { error: "Action impossible." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("assign_card", { p_card_id: cardId, p_user_id: userId || null });
+  if (error) return { error: error.message.includes("not in store") ? "Ce collaborateur n'appartient pas à la boutique de la carte." : "Attribution impossible." };
+  revalidatePath("/tableau-de-bord", "layout");
+  return { success: userId ? "Carte attribuée." : "La carte n'est plus attribuée." };
+}
+
+export async function setMemberRole(_state: FormState, formData: FormData): Promise<FormState> {
+  const userId = readText(formData, "user_id");
+  const role = readText(formData, "role");
+  const storeId = readText(formData, "store_id");
+  if (!UUID_PATTERN.test(userId) || !isRole(role)) return { error: "Action impossible." };
+  if (role !== "owner" && !UUID_PATTERN.test(storeId)) return { error: "Choisissez la boutique de ce membre." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_member_role", { p_user_id: userId, p_role: role, p_store_id: role === "owner" ? null : storeId });
+  if (error) return teamError(error.message, "Modification impossible.");
+  revalidatePath("/tableau-de-bord", "layout");
+  return { success: "Rôle mis à jour." };
 }

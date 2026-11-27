@@ -63,6 +63,13 @@ Chaque carte a un **code public aléatoire de 10 caractères** (pas NFC-001, NFC
 - Aucune adresse IP ni donnée personnelle enregistrée.
 
 ### Espace commerçant (`/tableau-de-bord`)
+- **Rôles** (appliqués par la base, RLS) :
+  | Rôle | Voit | Peut |
+  |---|---|---|
+  | Super admin (Insidy) | Toute la plateforme (`/admin`) | Tout |
+  | Admin de l'organisation | Toutes les boutiques, cartes, statistiques | Tout gérer, inviter tous les rôles |
+  | Responsable de magasin | Sa boutique (une seule), ses cartes, les stats de chaque collaborateur | Gérer les cartes de sa boutique, inviter et retirer ses collaborateurs |
+  | Collaborateur | Sa ou ses cartes attribuées et leurs stats | Consulter seulement |
 - **Inscription / connexion** par email et mot de passe (confirmation par email, **mot de passe oublié**).
 - **Menu** : Vue d'ensemble, Mes boutiques, Mes cartes, Statistiques, Paramètres (colonne sur ordinateur, onglets sur téléphone).
 - **Vue d'ensemble** : scans du jour et sur 30 jours (avec évolution), cartes actives, boutiques, top 3 des cartes, étapes guidées pour démarrer.
@@ -143,6 +150,7 @@ Même stack que DecoFlow, la plateforme de Thibault en production : il sait la m
 14. `0014_store_address.sql` : adresse des boutiques (carte Google Maps à côté des cartes)
 15. `0015_invitations.sql` : équipe et invitations de collègues par lien
 16. `0016_beta_mode.sql` : mode bêta (pilote gratuit) : code d'accès privé, retours des testeurs
+17. `0017_store_roles.sql` : rôles par magasin (admin d'organisation, responsable de magasin, collaborateur), cartes attribuées aux collaborateurs
 
 ---
 

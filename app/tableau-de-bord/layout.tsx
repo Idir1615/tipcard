@@ -8,6 +8,7 @@ import { DashboardNav } from "@/components/DashboardNav";
 import { LiveRefresh } from "@/components/LiveRefresh";
 import { BetaBanner } from "@/components/BetaBanner";
 import { getSiteSettings } from "@/lib/site-settings";
+import { ROLE_LABELS } from "@/lib/roles";
 import { PageSkeleton } from "@/components/Skeleton";
 
 // Mise en page commune à toutes les pages de l'espace commerçant.
@@ -70,7 +71,7 @@ async function Account() {
 }
 
 async function Shell({ children }: { children: React.ReactNode }) {
-  const { user, organization } = await getSession();
+  const { user, organization, membership } = await getSession();
   // Double vérification côté serveur (le proxy ne suffit pas à lui seul).
   if (!user) redirect("/connexion");
 
@@ -94,10 +95,11 @@ async function Shell({ children }: { children: React.ReactNode }) {
     <div className="mx-auto flex max-w-6xl flex-col gap-6 p-4 md:flex-row md:gap-10 md:p-6">
       <aside className="md:w-52 md:shrink-0">
         <p className="mb-3 hidden truncate px-4 text-xs font-medium tracking-wide text-muted uppercase md:block">{organization.name}</p>
+        {membership && <p className="mb-3 hidden px-4 text-xs text-muted md:block">{ROLE_LABELS[membership.role]}</p>}
         <div className="mb-3 md:px-4">
           <LiveRefresh />
         </div>
-        <DashboardNav />
+        <DashboardNav role={membership?.role ?? null} />
       </aside>
       <main className="min-w-0 flex-1">{children}</main>
     </div>

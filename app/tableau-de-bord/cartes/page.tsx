@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { getDashboardData } from "@/lib/dashboard-data";
+import { getSession } from "@/lib/session";
+import { can } from "@/lib/roles";
 import { evolution } from "@/lib/stats";
 import { CardTile } from "@/components/CardTile";
 import { StoreMapPanel } from "@/components/StoreMapPanel";
@@ -26,7 +28,13 @@ export default function CardsPage({ searchParams }: PageProps<"/tableau-de-bord/
 async function Cards({ searchParams }: { searchParams: PageProps<"/tableau-de-bord/cartes">["searchParams"] }) {
   await connection();
   const params = await searchParams;
-  const { stores, cards, domains, stats30, scans30ByCard } = await getDashboardData(new Date());
+  const [{ stores, cards, domains, team, stats30, scans30ByCard }, { membership }] = await Promise.all([getDashboardData(new Date()), getSession()]);
+  const role = membership?.role ?? null;
+  const readOnly = !can.manageCards(role);
+  const emailOf = new Map(team.map((m) => [m.user_id, m.email]));
+  // Collaborateurs de chaque boutique (pour attribuer une carte).
+  const collaboratorsOf = (storeId: string | null) =>
+    team.filter((m) => m.role === "collaborator" && m.store_id === storeId).map(({ user_id, email }) => ({ user_id, email }));
   const approvedDomains = domains.filter((d) => d.status === "approved").map((d) => d.domain);
 
   // Filtres lus dans l'adresse (partageables, et le bouton « retour » du navigateur fonctionne).
@@ -62,10 +70,11 @@ async function Cards({ searchParams }: { searchParams: PageProps<"/tableau-de-bo
   return (
     <div className="flex flex-col gap-8">
       <h1 className="text-5xl">
-        Mes <em className="text-accent">cartes</em>
+        {role === "collaborator" ? "Ma" : "Mes"} <em className="text-accent">{role === "collaborator" ? "carte" : "cartes"}</em>
       </h1>
 
-      {/* Filtres : formulaire GET classique, fonctionne même sans JavaScript */}
+      {/* Filtres : formulaire GET classique, fonctionne même sans JavaScript (inutiles pour un collaborateur). */}
+      {!readOnly && (
       <form className="flex flex-wrap items-end gap-3 rounded-2xl border border-border bg-card p-4 text-sm">
         <label className="flex flex-col gap-1 font-medium">
           Boutique
@@ -101,6 +110,7 @@ async function Cards({ searchParams }: { searchParams: PageProps<"/tableau-de-bo
           </Link>
         )}
       </form>
+      )}
 
       <p className="text-sm text-muted">
         {filtered.length} carte{filtered.length > 1 ? "s" : ""}
@@ -111,7 +121,9 @@ async function Cards({ searchParams }: { searchParams: PageProps<"/tableau-de-bo
         <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted">
           {cards.some((c) => c.status !== "pending")
             ? "Aucune carte ne correspond à ces filtres."
-            : "Aucune carte activée pour l'instant. Activez la première avec le code inscrit au dos de la carte."}
+            : readOnly
+              ? "Aucune carte ne vous est attribuée pour l'instant. Demandez à votre responsable de vous en attribuer une."
+              : "Aucune carte activée pour l'instant. Activez la première avec le code inscrit au dos de la carte."}
         </p>
       ) : (
         <div className="flex flex-col gap-6">
@@ -127,6 +139,9 @@ async function Cards({ searchParams }: { searchParams: PageProps<"/tableau-de-bo
                   scans30={scans30ByCard.get(card.id) ?? 0}
                   evolution30={evolution(scans30ByCard.get(card.id) ?? 0, stats30.previousByCard.get(card.id) ?? 0)}
                   approvedDomains={approvedDomains}
+                  readOnly={readOnly}
+                  collaborators={collaboratorsOf(card.store_id)}
+                  assigneeEmail={card.assigned_user_id ? (emailOf.get(card.assigned_user_id) ?? null) : null}
                 />
                 {store && <StoreMapPanel store={store} />}
               </div>
@@ -153,6 +168,7 @@ async function Cards({ searchParams }: { searchParams: PageProps<"/tableau-de-bo
         </nav>
       )}
 
+      {!readOnly && (
       <section className="rounded-2xl border border-border bg-card p-6 md:max-w-xl">
         <h2 className="mb-4 text-2xl">Activer une carte</h2>
         {stores.length === 0 ? (
@@ -167,6 +183,7 @@ async function Cards({ searchParams }: { searchParams: PageProps<"/tableau-de-bo
           <ActivateCardForm stores={stores.map(({ id, name }) => ({ id, name }))} />
         )}
       </section>
+      )}
     </div>
   );
 }

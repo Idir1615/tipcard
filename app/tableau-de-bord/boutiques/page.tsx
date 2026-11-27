@@ -3,6 +3,9 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { getDashboardData } from "@/lib/dashboard-data";
+import { getSession } from "@/lib/session";
+import { can } from "@/lib/roles";
+import { redirect } from "next/navigation";
 import { EditStoreForm } from "@/components/EditStoreForm";
 import { StoreForm } from "@/components/StoreForm";
 import { RequestDomainForm } from "@/components/DomainForms";
@@ -29,14 +32,18 @@ export default function StoresPage() {
 
 async function Stores() {
   await connection();
-  const { stores, cards, domains, stats30 } = await getDashboardData(new Date());
+  const [{ stores, cards, domains, stats30 }, { membership }] = await Promise.all([getDashboardData(new Date()), getSession()]);
+  const role = membership?.role ?? null;
+  // Le collaborateur n'a pas de page boutiques (il consulte ses cartes).
+  if (role === "collaborator") redirect("/tableau-de-bord/cartes");
+  const isOwner = can.manageStores(role);
   const scansByStore = new Map(stats30.byStore.map((s) => [s.id, s.scans]));
   const googleEnabled = isGooglePlacesEnabled();
 
   return (
     <div className="flex flex-col gap-8">
       <h1 className="text-5xl">
-        Mes <em className="text-accent">boutiques</em>
+        {isOwner ? "Mes" : "Ma"} <em className="text-accent">{isOwner ? "boutiques" : "boutique"}</em>
       </h1>
 
       {stores.length === 0 ? (
@@ -78,6 +85,9 @@ async function Stores() {
         </div>
       )}
 
+      {/* Sites de l'entreprise et création de boutiques : admin de l'organisation uniquement. */}
+      {isOwner && (
+      <>
       <section className="rounded-2xl border border-border bg-card p-6">
         <h2 className="text-2xl">
           Sites de <em className="text-accent">l&apos;entreprise</em>
@@ -118,6 +128,8 @@ async function Stores() {
           </div>
         )}
       </section>
+      </>
+      )}
     </div>
   );
 }

@@ -25,6 +25,7 @@ SaaS de cartes NFC / QR « Laissez-nous un avis Google ». Contexte complet (pro
 ## Sécurité
 
 - Isolation stricte entre organisations via la RLS Supabase, dès la première table.
+- Rôles dans une entreprise : `owner` (admin de l'organisation), `manager` (responsable d'UNE boutique), `collaborator` (sa/ses cartes, lecture seule). Toute nouvelle table ou fonction respecte ces règles côté base (`is_org_owner`, `is_store_manager`, `can_read_store`), pas seulement à l'affichage.
 - Clés uniquement dans `.env.local` (jamais dans le code, un commit ou le chat). `.env.example` liste les noms, sans valeurs.
 - Aucune clé secrète dans une variable `NEXT_PUBLIC_`.
 - Toute entrée validée côté serveur. Tokens OAuth Google protégés.

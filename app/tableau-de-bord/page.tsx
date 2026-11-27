@@ -21,7 +21,8 @@ export default function OverviewPage() {
 async function Overview() {
   await connection();
   const now = new Date();
-  const [{ organization }, { stores, cards, stats30, scans30ByCard }] = await Promise.all([getSession(), getDashboardData(now)]);
+  const [{ organization, membership }, { stores, cards, stats30, scans30ByCard }] = await Promise.all([getSession(), getDashboardData(now)]);
+  const role = membership?.role ?? null;
   const activeCards = cards.filter((c) => c.status === "active").length;
   const topCards = cards
     .filter((c) => c.status !== "pending")
@@ -42,13 +43,20 @@ async function Overview() {
         Bonjour, <em className="text-accent">{organization?.name}</em>
       </h1>
 
-      {steps.some((step) => !step.done) && <OnboardingGuide steps={steps} />}
+      {/* Guide de démarrage : pour l'admin (le responsable et le collaborateur n'installent pas l'entreprise). */}
+      {role === "owner" && steps.some((step) => !step.done) && <OnboardingGuide steps={steps} />}
+      {role === "manager" && !membership?.store_id && (
+        <p className="rounded-2xl bg-lilas p-6 text-sm">Aucune boutique ne vous est encore attribuée. Demandez à l&apos;admin de votre entreprise de vous en attribuer une (Paramètres → Équipe).</p>
+      )}
+      {role === "collaborator" && cards.length === 0 && (
+        <p className="rounded-2xl bg-lilas p-6 text-sm">Aucune carte ne vous est encore attribuée. Demandez à votre responsable de magasin de vous en attribuer une.</p>
+      )}
 
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
         <Tile label="Scans aujourd'hui" value={stats30.today} />
         <Tile label="Scans sur 30 jours" value={stats30.total} hint={formatEvolution(stats30.evolution)} />
-        <Tile label="Cartes actives" value={`${activeCards} / ${cards.length}`} />
-        <Tile label="Boutiques" value={stores.length} />
+        <Tile label={role === "collaborator" ? "Mes cartes actives" : "Cartes actives"} value={`${activeCards} / ${cards.length}`} />
+        <Tile label={role === "owner" ? "Boutiques" : "Boutique"} value={role === "owner" ? stores.length : (stores[0]?.name ?? "—")} />
       </div>
 
       <section className="rounded-2xl border border-border bg-card p-6">

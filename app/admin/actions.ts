@@ -76,7 +76,7 @@ export async function adminAddMember(_state: AdminFormState, formData: FormData)
   const orgId = readText(formData, "organization_id");
   const email = readText(formData, "email");
   const role = readText(formData, "role");
-  if (!UUID_PATTERN.test(orgId) || (role !== "owner" && role !== "manager")) return { error: "Action impossible." };
+  if (!UUID_PATTERN.test(orgId) || !["owner", "manager", "collaborator"].includes(role)) return { error: "Action impossible." };
 
   const user = await findUserByEmail(db, email);
   if (!user) return { error: "Aucun compte avec cet email. La personne doit d'abord s'inscrire sur /inscription." };
@@ -84,7 +84,7 @@ export async function adminAddMember(_state: AdminFormState, formData: FormData)
   const { error } = await supabase.rpc("admin_add_member", { p_org: orgId, p_user: user.id, p_role: role });
   if (error) return adminError(error.message, "Ajout impossible.");
   revalidatePath("/admin", "layout");
-  return { success: `${user.email} ajouté(e) comme ${role === "owner" ? "propriétaire" : "gestionnaire"}.` };
+  return { success: `${user.email} ajouté(e). Son admin d'organisation peut lui attribuer une boutique (Paramètres → Équipe).` };
 }
 
 export async function adminSetMemberRole(_state: AdminFormState, formData: FormData): Promise<AdminFormState> {

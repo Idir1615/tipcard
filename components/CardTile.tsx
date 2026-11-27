@@ -4,6 +4,7 @@ import { RenameCardForm } from "@/components/RenameCardForm";
 import { CopyLinkButton } from "@/components/CopyLinkButton";
 import { ConfirmAction } from "@/components/ConfirmAction";
 import { CardDestinationForm } from "@/components/DomainForms";
+import { AssignCardForm } from "@/components/AssignCardForm";
 
 export type CardData = {
   id: string;
@@ -15,6 +16,7 @@ export type CardData = {
   activated_at: string | null;
   destination_type: "google_review" | "website";
   destination_url: string | null;
+  assigned_user_id?: string | null;
 };
 
 const STATUS = {
@@ -36,6 +38,9 @@ export function CardTile({
   scans30,
   evolution30,
   approvedDomains,
+  readOnly = false,
+  collaborators = [],
+  assigneeEmail = null,
 }: {
   card: CardData;
   storeName: string;
@@ -43,6 +48,9 @@ export function CardTile({
   scans30: number;
   evolution30: number | null;
   approvedDomains: string[];
+  readOnly?: boolean; // collaborateur : consultation seulement
+  collaborators?: { user_id: string; email: string }[]; // collaborateurs de la boutique de la carte
+  assigneeEmail?: string | null;
 }) {
   const status = STATUS[card.status];
   const isActive = card.status === "active";
@@ -88,6 +96,10 @@ export function CardTile({
           <dt className="text-muted">Activée le</dt>
           <dd>{formatDate(card.activated_at)}</dd>
         </div>
+        <div className="col-span-2">
+          <dt className="text-muted">Collaborateur</dt>
+          <dd className="truncate">{assigneeEmail ?? "Carte de la boutique (non attribuée)"}</dd>
+        </div>
       </dl>
 
       <div className="mt-5 flex flex-wrap gap-2">
@@ -105,7 +117,10 @@ export function CardTile({
         )}
       </div>
 
+      {/* Actions : admin et responsable uniquement (le collaborateur consulte). La base applique la même règle. */}
+      {!readOnly && (
       <div className="mt-4 flex flex-col gap-2 border-t border-border pt-4">
+        <AssignCardForm cardId={card.id} currentUserId={card.assigned_user_id ?? null} collaborators={collaborators} />
         <RenameCardForm card={card} />
         <CardDestinationForm cardId={card.id} currentType={card.destination_type} currentUrl={card.destination_url} approvedDomains={approvedDomains} />
 
@@ -131,6 +146,7 @@ export function CardTile({
           danger
         />
       </div>
+      )}
     </article>
   );
 }

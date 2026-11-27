@@ -7,11 +7,14 @@ export { PERIODS, type Period };
 // Statistiques des SCANS (jamais présentés comme des avis). Aucune donnée manquante n'est masquée.
 export async function ScanStats({ period, now }: { period: Period; now: Date }) {
   const supabase = await createClient();
-  const [{ data: rows }, { data: cards }, { data: stores }] = await Promise.all([
+  const [{ data: rows }, cardsResult, { data: stores }, { data: team }] = await Promise.all([
     supabase.rpc("scan_stats", { p_since: querySince(period, now) }),
-    supabase.from("cards").select("id, name"),
+    supabase.from("cards").select("id, name, assigned_user_id"),
     supabase.from("stores").select("id, name"),
+    supabase.rpc("list_team_members"),
   ]);
+  // Repli tant que la migration 0017 (colonne assigned_user_id) n'est pas exécutée.
+  const cards = cardsResult.error ? (await supabase.from("cards").select("id, name")).data : cardsResult.data;
   const stats = computeStats((rows ?? []) as ScanRow[], period, now);
   const cardNames = new Map((cards ?? []).map((c) => [c.id as string, (c.name as string | null) ?? "Sans nom"]));
   const storeNames = new Map((stores ?? []).map((s) => [s.id as string, s.name as string]));
@@ -19,6 +22,18 @@ export async function ScanStats({ period, now }: { period: Period; now: Date }) 
     items.map((item) => ({ ...item, name: names.get(item.id) ?? fallback }));
   const byCard = named(stats.byCard, cardNames, "Carte retirée");
   const byStore = named(stats.byStore, storeNames, "Boutique supprimée");
+
+  // Scans par collaborateur : somme des scans des cartes qui lui sont attribuées.
+  const assigneeOf = new Map((cards ?? []).map((c) => [c.id as string, (c as { assigned_user_id?: string | null }).assigned_user_id ?? null]));
+  const emailOf = new Map(((team ?? []) as { user_id: string; email: string }[]).map((m) => [m.user_id, m.email]));
+  const collaboratorTotals = new Map<string, number>();
+  stats.byCard.forEach(({ id, scans }) => {
+    const user = assigneeOf.get(id);
+    if (user) collaboratorTotals.set(user, (collaboratorTotals.get(user) ?? 0) + scans);
+  });
+  const byCollaborator = [...collaboratorTotals.entries()]
+    .map(([id, scans]) => ({ id, scans, name: emailOf.get(id) ?? "Collaborateur" }))
+    .sort((a, b) => b.scans - a.scans);
   const { total, devices } = stats;
   const unit = period === "365" ? "par mois" : "par jour";
 
@@ -112,6 +127,11 @@ export async function ScanStats({ period, now }: { period: Period; now: Date }) 
             <Ranking title="Par carte" items={byCard} total={total} />
             <Ranking title="Par boutique" items={byStore} total={total} />
           </div>
+          {byCollaborator.length > 0 && (
+            <div className="mt-8 md:w-1/2 md:pr-4">
+              <Ranking title="Par collaborateur" items={byCollaborator} total={total} />
+            </div>
+          )}
         </>
       )}
 

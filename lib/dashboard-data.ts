@@ -1,8 +1,12 @@
 import { getSession } from "@/lib/session";
 import { computeStats, querySince, type ScanRow } from "@/lib/stats";
 import type { CardData } from "@/components/CardTile";
+import type { Role } from "@/lib/roles";
+
+const CARD_FIELDS = "id, code, name, status, store_id, created_at, activated_at, destination_type, destination_url";
 
 export type Store = { id: string; name: string; google_review_url: string | null; google_place_id: string | null; address: string | null };
+export type TeamMember = { user_id: string; email: string; role: Role; store_id?: string | null; joined_at: string };
 export type Domain = { id: string; domain: string; status: "pending" | "approved" | "rejected"; requested_at: string };
 
 // Boutiques, cartes et statistiques des 30 derniers jours (avec la période précédente pour l'évolution).
@@ -11,15 +15,23 @@ export async function getDashboardData(now: Date) {
   const { supabase } = await getSession();
   const [{ data: stores }, { data: cards }, { data: rows }, { data: domains }] = await Promise.all([
     supabase.from("stores").select("id, name, google_review_url, google_place_id, address").order("created_at"),
-    supabase.from("cards").select("id, code, name, status, store_id, created_at, activated_at, destination_type, destination_url").order("created_at"),
+    supabase.from("cards").select(`${CARD_FIELDS}, assigned_user_id`).order("created_at"),
     supabase.rpc("scan_stats", { p_since: querySince("30", now) }),
     supabase.from("organization_domains").select("id, domain, status, requested_at").order("requested_at"),
   ]);
 
+  // Repli tant que la migration 0017 (colonne assigned_user_id) n'est pas exécutée.
+  let cardRows: unknown[] | null = cards;
+  if (!cardRows) cardRows = (await supabase.from("cards").select(CARD_FIELDS).order("created_at")).data;
+
+  // Équipe visible selon le rôle (admin : tous ; responsable : sa boutique ; collaborateur : lui-même).
+  const { data: team } = await supabase.rpc("list_team_members");
+
   const stats30 = computeStats((rows ?? []) as ScanRow[], "30", now);
   return {
     stores: (stores ?? []) as Store[],
-    cards: (cards ?? []) as CardData[],
+    cards: (cardRows ?? []) as CardData[],
+    team: (team ?? []) as TeamMember[],
     domains: (domains ?? []) as Domain[],
     stats30,
     scans30ByCard: new Map(stats30.byCard.map((c) => [c.id, c.scans])),

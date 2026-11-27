@@ -16,17 +16,20 @@ export default function SettingsPage() {
 }
 
 async function Settings() {
-  const { user, organization } = await getSession();
+  const { user, organization, membership } = await getSession();
   return (
     <div className="flex flex-col gap-8">
       <h1 className="text-5xl">
         <em className="text-accent">Paramètres</em>
       </h1>
 
-      <section className="rounded-2xl border border-border bg-card p-6 md:max-w-xl">
-        <h2 className="mb-4 text-2xl">Entreprise</h2>
-        <OrganizationNameForm name={organization?.name ?? ""} />
-      </section>
+      {/* Nom de l'entreprise : modifiable par l'admin de l'organisation uniquement (règle aussi appliquée par la base). */}
+      {membership?.role === "owner" && (
+        <section className="rounded-2xl border border-border bg-card p-6 md:max-w-xl">
+          <h2 className="mb-4 text-2xl">Entreprise</h2>
+          <OrganizationNameForm name={organization?.name ?? ""} />
+        </section>
+      )}
 
       <TeamSection />
 

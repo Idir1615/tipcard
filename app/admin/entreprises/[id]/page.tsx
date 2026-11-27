@@ -11,7 +11,7 @@ import { AdminForm } from "@/components/admin/AdminForm";
 import { adminInput, adminLabel, formatDate } from "@/components/admin/ui";
 import { PageSkeleton } from "@/components/Skeleton";
 
-const ROLES = { owner: "Propriétaire", manager: "Gestionnaire" } as const;
+const ROLES = { owner: "Admin de l'organisation", manager: "Responsable de magasin", collaborator: "Collaborateur" } as const;
 const STATUS = { pending: "Vierge", active: "Active", disabled: "Désactivée" } as const;
 
 export default function AdminOrganizationPage({ params }: PageProps<"/admin/entreprises/[id]">) {
@@ -93,7 +93,7 @@ async function Organization({ params }: { params: PageProps<"/admin/entreprises/
                 </p>
               </div>
               <div className="flex flex-wrap gap-4">
-                <AdminForm action={adminSetMemberRole} submitLabel={m.role === "owner" ? "Passer gestionnaire" : "Passer propriétaire"}>
+                <AdminForm action={adminSetMemberRole} submitLabel={m.role === "owner" ? "Passer responsable" : "Passer admin"}>
                   <input type="hidden" name="organization_id" value={org.id} />
                   <input type="hidden" name="user_id" value={m.user_id} />
                   <input type="hidden" name="role" value={m.role === "owner" ? "manager" : "owner"} />
@@ -117,8 +117,9 @@ async function Organization({ params }: { params: PageProps<"/admin/entreprises/
           <label className={adminLabel}>
             Rôle
             <select name="role" defaultValue="manager" className={adminInput}>
-              <option value="manager">Gestionnaire</option>
-              <option value="owner">Propriétaire</option>
+              <option value="manager">Responsable de magasin</option>
+              <option value="collaborator">Collaborateur</option>
+              <option value="owner">Admin de l&apos;organisation</option>
             </select>
           </label>
         </AdminForm>

@@ -7,7 +7,7 @@ import { AcceptInvitationForm } from "@/components/AcceptInvitationForm";
 
 export const metadata: Metadata = { title: "Invitation — Insidy NFC", robots: { index: false, follow: false } };
 
-const ROLES = { owner: "propriétaire", manager: "gestionnaire" } as const;
+const ROLES = { owner: "admin de l'organisation", manager: "responsable de magasin", collaborator: "collaborateur" } as const;
 
 // Lien d'invitation reçu d'un collègue : rejoindre son entreprise dans Insidy NFC.
 export default function InvitationPage({ params }: PageProps<"/invitation/[token]">) {
@@ -34,7 +34,7 @@ async function Invitation({ params }: { params: PageProps<"/invitation/[token]">
   const { data } = INVITATION_TOKEN_PATTERN.test(token)
     ? await supabase.rpc("get_invitation_preview", { p_token_hash: hashInvitationToken(token) })
     : { data: null };
-  const invitation = (data as { organization_name: string; email: string; role: keyof typeof ROLES; valid: boolean }[] | null)?.[0];
+  const invitation = (data as { organization_name: string; email: string; role: keyof typeof ROLES; store_name?: string | null; valid: boolean }[] | null)?.[0];
 
   if (!invitation || !invitation.valid) {
     return (
@@ -54,7 +54,8 @@ async function Invitation({ params }: { params: PageProps<"/invitation/[token]">
         Rejoindre <em className="text-accent">{invitation.organization_name}</em>
       </h1>
       <p className="mt-4 text-muted">
-        Vous êtes invité(e) comme {ROLES[invitation.role]} de l&apos;espace Insidy NFC de {invitation.organization_name}, avec l&apos;adresse{" "}
+        Vous êtes invité(e) comme {ROLES[invitation.role]}
+        {invitation.store_name ? ` de la boutique « ${invitation.store_name} »` : ""} dans l&apos;espace Insidy NFC de {invitation.organization_name}, avec l&apos;adresse{" "}
         <strong className="text-foreground">{invitation.email}</strong>.
       </p>
 
