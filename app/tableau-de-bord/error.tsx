@@ -14,7 +14,7 @@ export default function DashboardError({ retry }: { error: Error & { digest?: st
       <button
         type="button"
         onClick={() => retry()}
-        className="mt-6 rounded-full bg-accent px-6 py-3 font-medium text-background transition-colors hover:bg-accent-dark"
+        className="mt-6 rounded-full bg-accent px-6 py-3 font-medium text-foreground transition-colors hover:bg-accent-dark"
       >
         Réessayer
       </button>

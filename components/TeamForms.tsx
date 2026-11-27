@@ -22,7 +22,7 @@ export function InviteForm() {
             <option value="owner">Propriétaire</option>
           </select>
         </label>
-        <button type="submit" disabled={pending} className="rounded-full bg-accent px-5 py-2 text-sm font-medium text-background hover:bg-accent-dark disabled:opacity-60">
+        <button type="submit" disabled={pending} className="rounded-full bg-accent px-5 py-2 text-sm font-medium text-foreground hover:bg-accent-dark disabled:opacity-60">
           {pending ? "Création…" : "Créer l'invitation"}
         </button>
       </form>

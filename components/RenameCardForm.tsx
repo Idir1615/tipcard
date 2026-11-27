@@ -19,7 +19,7 @@ export function RenameCardForm({ card }: { card: { id: string; name: string | nu
           aria-label="Nouveau nom de la carte"
           className="rounded-lg border border-border bg-subtle px-2 py-1.5 text-sm"
         />
-        <button type="submit" disabled={pending} className="rounded-full bg-accent px-3 py-1.5 font-medium text-background hover:bg-accent-dark disabled:opacity-60">
+        <button type="submit" disabled={pending} className="rounded-full bg-accent px-3 py-1.5 font-medium text-foreground hover:bg-accent-dark disabled:opacity-60">
           {pending ? "…" : "OK"}
         </button>
         {state?.error && <span className="w-full text-error">{state.error}</span>}

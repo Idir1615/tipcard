@@ -18,7 +18,7 @@ export function CreateBatchForm() {
         Nombre
         <input name="count" type="number" required min={1} max={500} defaultValue={10} className={inputClass} />
       </label>
-      <button type="submit" disabled={pending} className="rounded-full bg-accent px-5 py-2.5 font-medium text-background hover:bg-accent-dark disabled:opacity-60">
+      <button type="submit" disabled={pending} className="rounded-full bg-accent px-5 py-2.5 font-medium text-foreground hover:bg-accent-dark disabled:opacity-60">
         {pending ? "Création…" : "Créer les cartes"}
       </button>
       <p aria-live="polite" className="w-full text-sm">

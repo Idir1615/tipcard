@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { changePassword, deleteAccount, renameOrganization, type FormState } from "@/app/tableau-de-bord/actions";
 
 const inputClass = "rounded-lg border border-border bg-subtle px-3 py-2.5 font-normal";
-const buttonClass = "self-start rounded-full bg-accent px-5 py-2.5 font-medium text-background transition-colors hover:bg-accent-dark disabled:opacity-60";
+const buttonClass = "self-start rounded-full bg-accent px-5 py-2.5 font-medium text-foreground transition-colors hover:bg-accent-dark disabled:opacity-60";
 
 function Messages({ state }: { state: FormState }) {
   return (

@@ -30,7 +30,7 @@ export function ActivateCardForm({ stores }: { stores: { id: string; name: strin
       </label>
       {state?.error && <p className="text-sm text-error">{state.error}</p>}
       {state?.success && <p className="text-sm text-success">{state.success}</p>}
-      <button type="submit" disabled={pending} className="self-start rounded-full bg-accent px-5 py-2.5 font-medium text-background transition-colors hover:bg-accent-dark disabled:opacity-60">
+      <button type="submit" disabled={pending} className="self-start rounded-full bg-accent px-5 py-2.5 font-medium text-foreground transition-colors hover:bg-accent-dark disabled:opacity-60">
         {pending ? "Patientez…" : "Activer la carte"}
       </button>
     </form>

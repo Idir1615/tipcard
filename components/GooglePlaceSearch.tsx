@@ -93,7 +93,7 @@ export function GooglePlaceSearch() {
             </label>
             {state?.error && <p className="text-sm text-error">{state.error}</p>}
             <div className="flex flex-wrap gap-3">
-              <button type="submit" disabled={pending} className="rounded-full bg-accent px-5 py-2.5 font-medium text-background hover:bg-accent-dark disabled:opacity-60">
+              <button type="submit" disabled={pending} className="rounded-full bg-accent px-5 py-2.5 font-medium text-foreground hover:bg-accent-dark disabled:opacity-60">
                 {pending ? "Patientez…" : "Associer cet établissement"}
               </button>
               <button type="button" onClick={reset} className="rounded-full border border-border px-5 py-2.5 hover:bg-subtle">

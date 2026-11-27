@@ -23,7 +23,7 @@ export function RequestDomainForm() {
           Adresse du site
           <input name="domain" required maxLength={253} placeholder="Ex. : mbdesign.fr" className={inputClass} />
         </label>
-        <button type="submit" disabled={pending} className="rounded-full bg-accent px-5 py-2 text-sm font-medium text-background hover:bg-accent-dark disabled:opacity-60">
+        <button type="submit" disabled={pending} className="rounded-full bg-accent px-5 py-2 text-sm font-medium text-foreground hover:bg-accent-dark disabled:opacity-60">
           {pending ? "Envoi…" : "Envoyer pour validation"}
         </button>
       </div>

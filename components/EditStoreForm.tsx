@@ -27,7 +27,7 @@ export function EditStoreForm({ store }: { store: { id: string; name: string; go
         </label>
         {state?.error && <p className="text-error">{state.error}</p>}
         {state?.success && <p className="text-success">{state.success}</p>}
-        <button type="submit" disabled={pending} className="self-start rounded-full bg-accent px-4 py-2 font-medium text-background transition-colors hover:bg-accent-dark disabled:opacity-60">
+        <button type="submit" disabled={pending} className="self-start rounded-full bg-accent px-4 py-2 font-medium text-foreground transition-colors hover:bg-accent-dark disabled:opacity-60">
           {pending ? "Patientez…" : "Enregistrer"}
         </button>
       </form>

@@ -60,7 +60,7 @@ async function Invitation({ params }: { params: PageProps<"/invitation/[token]">
 
       {!user ? (
         <div className="mt-6 flex flex-col gap-3">
-          <Link href={`/inscription?suite=${next}`} className="rounded-full bg-accent px-5 py-3 text-center font-medium text-background hover:bg-accent-dark">
+          <Link href={`/inscription?suite=${next}`} className="rounded-full bg-accent px-5 py-3 text-center font-medium text-foreground hover:bg-accent-dark">
             Créer mon compte avec {invitation.email}
           </Link>
           <Link href={`/connexion?suite=${next}`} className="rounded-full border border-border px-5 py-3 text-center hover:bg-subtle">

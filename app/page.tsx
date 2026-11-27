@@ -59,7 +59,7 @@ export default async function Home() {
             votre espace.
           </p>
           <div className="mt-10 flex flex-wrap justify-center gap-4">
-            <Link href="/inscription" className="rounded-full bg-accent px-7 py-3.5 font-medium text-background transition-colors hover:bg-accent-dark">
+            <Link href="/inscription" className="rounded-full bg-accent px-7 py-3.5 font-medium text-foreground transition-colors hover:bg-accent-dark">
               Créer mon compte
             </Link>
             <a href="#fonctionnement" className="rounded-full border border-border bg-card px-7 py-3.5 font-medium hover:bg-subtle">
@@ -144,7 +144,7 @@ export default async function Home() {
           </p>
           <div className="mt-10 flex flex-wrap justify-center gap-4">
             {contactEmail && (
-              <a href={`mailto:${contactEmail}`} className="rounded-full bg-accent px-7 py-3.5 font-medium text-background transition-colors hover:bg-accent-dark">
+              <a href={`mailto:${contactEmail}`} className="rounded-full bg-accent px-7 py-3.5 font-medium text-foreground transition-colors hover:bg-accent-dark">
                 Nous écrire
               </a>
             )}

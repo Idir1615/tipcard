@@ -293,6 +293,7 @@ Reprise d'Insidy (voir `docs/design-system.md`) :
 - [ ] Alertes (nouvel avis négatif…), **Stripe** et abonnements.
 
 ### À valider avec Thibault
+- [ ] **Lisibilité des couleurs** (orange des titres, gris secondaire) : voir [`docs/decisions/accessibilite-couleurs.md`](docs/decisions/accessibilite-couleurs.md)
 - [ ] **Intégration Google Places** : développée en mode gratuit, **il manque le compte Google Cloud et la clé** — voir [`docs/decisions/integration-google-places.md`](docs/decisions/integration-google-places.md) — nécessite un projet Google Cloud avec facturation
 - [ ] **Checklist avant de vendre** (légal, paiement, hébergement, domaine, emails) : voir [`docs/decisions/checklist-lancement-commercial.md`](docs/decisions/checklist-lancement-commercial.md)
 - [x] **Destinations vers le site de l'entreprise** : développé (offre commerciale à trancher) — voir [`docs/decisions/destinations-sites-entreprise.md`](docs/decisions/destinations-sites-entreprise.md)

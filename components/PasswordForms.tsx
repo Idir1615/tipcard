@@ -5,7 +5,7 @@ import { useActionState } from "react";
 import { requestPasswordReset, updatePassword, type AuthState } from "@/app/connexion/actions";
 
 const inputClass = "rounded-lg border border-border bg-subtle px-3 py-2.5 font-normal";
-const buttonClass = "mt-2 rounded-full bg-accent px-5 py-3 font-medium text-background transition-colors hover:bg-accent-dark disabled:opacity-60";
+const buttonClass = "mt-2 rounded-full bg-accent px-5 py-3 font-medium text-foreground transition-colors hover:bg-accent-dark disabled:opacity-60";
 
 function Card({ title, accent, children }: { title: string; accent: string; children: React.ReactNode }) {
   return (

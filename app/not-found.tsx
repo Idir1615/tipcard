@@ -11,7 +11,7 @@ export default function NotFound() {
         </h1>
         <p className="mt-4 text-muted">L&apos;adresse est peut-être mal tapée, ou la page a été déplacée.</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link href="/" className="rounded-full bg-accent px-6 py-3 font-medium text-background transition-colors hover:bg-accent-dark">
+          <Link href="/" className="rounded-full bg-accent px-6 py-3 font-medium text-foreground transition-colors hover:bg-accent-dark">
             Retour à l&apos;accueil
           </Link>
           <Link href="/tableau-de-bord" className="rounded-full border border-border bg-card px-6 py-3 font-medium hover:bg-subtle">
