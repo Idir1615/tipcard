@@ -3,6 +3,8 @@
 Supabase envoie les emails de connexion **en anglais par défaut**. Ces modèles les remplacent par des emails en français, aux couleurs d'Insidy.
 Ils ne sont pas lus par le site : il faut les coller **à la main** dans Supabase.
 
+> ⚠️ **Prérequis** : Supabase ne permet de modifier les emails qu'après avoir configuré un **SMTP personnalisé** (Authentication → Emails → « Set up SMTP »). Options gratuites : un compte Gmail dédié avec « mot de passe d'application » (pilote, environ 500 emails par jour), ou un service comme Brevo ou Resend une fois le domaine définitif choisi (expéditeur `contact@…`). Le SMTP supprime aussi la limite d'envoi par défaut de Supabase.
+
 ## Où les coller
 
 Supabase → **Authentication → Emails** (ou « Email Templates ») → pour chaque modèle : remplacer le **Subject** et le **Message body** (onglet « Source » / HTML), puis **Save**.
