@@ -1,14 +1,16 @@
 import { createClient } from "@/lib/supabase/server";
 import { isGooglePlacesEnabled } from "@/lib/google-places";
 import { StoreGoogleButton } from "@/components/StoreGoogleButton";
+import { StoreMapPanel } from "@/components/StoreMapPanel";
 
 // Avis Google des boutiques, À CÔTÉ des scans (jamais mélangés : un scan n'est pas un avis).
-// Règles Google : la note et le nombre d'avis ne peuvent pas être stockés, donc pas d'historique.
-// Ils sont lus en direct, au clic, dans la limite du quota gratuit.
+// - Avec la clé Places : fiche détaillée au clic (note, nombre d'avis, 5 avis), dans le quota gratuit.
+// - Sans clé (gratuit, sans carte bancaire) : carte Google Maps intégrée, dont l'encadré affiche la note et le nombre d'avis.
+// Règles Google : ces chiffres ne sont jamais stockés, donc pas d'historique.
 export async function GoogleReviewsSection() {
-  if (!isGooglePlacesEnabled()) return null;
+  const placesEnabled = isGooglePlacesEnabled();
   const supabase = await createClient();
-  const { data: stores } = await supabase.from("stores").select("id, name, google_place_id").not("google_place_id", "is", null).order("name");
+  const { data: stores } = await supabase.from("stores").select("id, name, address, google_place_id, google_review_url").order("name");
   if (!stores?.length) return null;
 
   return (
@@ -17,16 +19,20 @@ export async function GoogleReviewsSection() {
         Vos <em className="text-accent">avis Google</em>
       </h2>
       <p className="mt-2 text-sm text-muted">
-        Note et nombre d&apos;avis actuels, lus en direct sur Google. Ce sont de vrais avis, à ne pas confondre avec les scans ci-dessus.
+        Note et nombre d&apos;avis actuels, affichés par Google. Ce sont de vrais avis, à ne pas confondre avec les scans ci-dessus.
       </p>
-      <ul className="mt-4 flex flex-col gap-4">
-        {stores.map((store) => (
-          <li key={store.id} className="border-t border-border pt-4">
-            <p className="font-bold">{store.name}</p>
-            <StoreGoogleButton placeId={store.google_place_id as string} />
-          </li>
-        ))}
-      </ul>
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        {stores.map((store) =>
+          placesEnabled && store.google_place_id ? (
+            <div key={store.id} className="rounded-2xl border border-border p-4">
+              <p className="font-bold">{store.name}</p>
+              <StoreGoogleButton placeId={store.google_place_id} />
+            </div>
+          ) : (
+            <StoreMapPanel key={store.id} store={store} />
+          ),
+        )}
+      </div>
       <p className="mt-4 text-xs text-muted">
         Astuce : notez le nombre d&apos;avis le jour où vous posez vos cartes, puis comparez chaque mois. Google ne nous autorise pas à conserver ces chiffres pour vous.
       </p>
