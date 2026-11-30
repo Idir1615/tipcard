@@ -21,5 +21,5 @@ Le site n'utilise pas « Invite user » (les invitations de collègues passent p
 ## À savoir
 
 - `{{ .ConfirmationURL }}` est remplacé par Supabase : ne pas le modifier.
-- Les emails partent toujours de l'adresse de Supabase, avec sa limite d'envoi (quelques emails par heure). Pour un expéditeur à notre nom (`contact@…`) et sans limite : configurer un SMTP personnalisé (Authentication → SMTP Settings) une fois le domaine choisi.
+- **État (30/11)** : SMTP Brevo configuré (gratuit, 300 emails/jour), expéditeur « Insidy NFC » `insidy.nfc@gmail.com`, les 4 modèles sont collés dans Supabase. Prochaine étape : authentifier `insidy.com` dans Brevo (Paramètres → Expéditeurs, domaines) et passer l'expéditeur à `contact@insidy.com`, pour éviter les spams.
 - Styles écrits « en ligne » : les messageries (Gmail, Outlook) ignorent les feuilles de style.
