@@ -110,6 +110,18 @@ export function CardTile({
         <a href={`/tableau-de-bord/cartes/${card.id}/qr?format=svg`} download className={smallButton}>
           QR code (SVG)
         </a>
+        <details className="w-full text-xs">
+          <summary className="cursor-pointer text-muted hover:text-foreground">QR code avec votre logo</summary>
+          <form action={`/tableau-de-bord/cartes/${card.id}/qr`} method="post" encType="multipart/form-data" className="mt-2 flex flex-wrap items-center gap-2">
+            <input type="file" name="logo" accept="image/png,image/jpeg" required aria-label="Logo (PNG ou JPEG, 1 Mo max)" className="max-w-full text-xs" />
+            <select name="format" aria-label="Format" className="rounded-full border border-border bg-background px-2 py-1">
+              <option value="png">PNG</option>
+              <option value="svg">SVG</option>
+            </select>
+            <button type="submit" className={smallButton}>Télécharger</button>
+          </form>
+          <p className="mt-1 text-muted">PNG ou JPEG, 1 Mo maximum. Le logo n&apos;est pas conservé.</p>
+        </details>
         {previewUrl && (
           <a href={previewUrl} target="_blank" rel="noopener noreferrer" className={smallButton}>
             {isWebsite ? "Voir la page du site ↗" : "Voir la page Google ↗"}
