@@ -15,17 +15,42 @@ export async function ScanStats({ period, now }: { period: Period; now: Date }) 
   ]);
   // Repli tant que la migration 0017 (colonne assigned_user_id) n'est pas exécutée.
   const cards = cardsResult.error ? (await supabase.from("cards").select("id, name")).data : cardsResult.data;
-  const stats = computeStats((rows ?? []) as ScanRow[], period, now);
-  const cardNames = new Map((cards ?? []).map((c) => [c.id as string, (c.name as string | null) ?? "Sans nom"]));
-  const storeNames = new Map((stores ?? []).map((s) => [s.id as string, s.name as string]));
+  const scanRows = (rows ?? []) as ScanRow[];
+  return (
+    <ScanStatsView
+      period={period}
+      now={now}
+      rows={scanRows}
+      cards={(cards ?? []) as { id: string; name: string | null; assigned_user_id?: string | null }[]}
+      stores={(stores ?? []) as { id: string; name: string }[]}
+      team={(team ?? []) as { user_id: string; email: string }[]}
+    />
+  );
+}
+
+type ViewProps = {
+  period: Period;
+  now: Date;
+  rows: ScanRow[];
+  cards: { id: string; name: string | null; assigned_user_id?: string | null }[];
+  stores: { id: string; name: string }[];
+  team: { user_id: string; email: string }[];
+  basePath?: string; // liens de période (ex. « /demo »)
+};
+
+// Affichage seul (sans accès à la base) : utilisé par le tableau de bord et par la page démo.
+export function ScanStatsView({ period, now, rows, cards, stores, team, basePath = "" }: ViewProps) {
+  const stats = computeStats(rows, period, now);
+  const cardNames = new Map(cards.map((c) => [c.id as string, (c.name as string | null) ?? "Sans nom"]));
+  const storeNames = new Map(stores.map((s) => [s.id as string, s.name as string]));
   const named = (items: { id: string; scans: number }[], names: Map<string, string>, fallback: string) =>
     items.map((item) => ({ ...item, name: names.get(item.id) ?? fallback }));
   const byCard = named(stats.byCard, cardNames, "Carte retirée");
   const byStore = named(stats.byStore, storeNames, "Boutique supprimée");
 
   // Scans par collaborateur : somme des scans des cartes qui lui sont attribuées.
-  const assigneeOf = new Map((cards ?? []).map((c) => [c.id as string, (c as { assigned_user_id?: string | null }).assigned_user_id ?? null]));
-  const emailOf = new Map(((team ?? []) as { user_id: string; email: string }[]).map((m) => [m.user_id, m.email]));
+  const assigneeOf = new Map(cards.map((c) => [c.id as string, c.assigned_user_id ?? null]));
+  const emailOf = new Map(team.map((m) => [m.user_id, m.email]));
   const collaboratorTotals = new Map<string, number>();
   stats.byCard.forEach(({ id, scans }) => {
     const user = assigneeOf.get(id);
@@ -47,7 +72,7 @@ export async function ScanStats({ period, now }: { period: Period; now: Date }) 
           {(Object.keys(PERIODS) as Period[]).map((p) => (
             <Link
               key={p}
-              href={`?periode=${p}`}
+              href={`${basePath}?periode=${p}`}
               scroll={false}
               aria-current={p === period ? "page" : undefined}
               className={`rounded-full px-3 py-1 ${p === period ? "bg-card font-medium shadow-sm" : "text-muted hover:text-foreground"}`}

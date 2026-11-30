@@ -38,6 +38,7 @@ export default async function Home() {
         </Link>
         <nav className="flex items-center gap-6 text-sm">
           <a href="#fonctionnement" className="hidden hover:text-accent sm:inline">Fonctionnement</a>
+          <Link href="/demo" className="hidden hover:text-accent sm:inline">Démo</Link>
           <a href="#contact" className="hidden hover:text-accent sm:inline">Contact</a>
           <Link href="/connexion" className="rounded-full border border-foreground px-4 py-2 font-medium hover:bg-foreground hover:text-background">
             Espace commerçant
@@ -61,6 +62,9 @@ export default async function Home() {
           <div className="mt-10 flex flex-wrap justify-center gap-4">
             <Link href="/inscription" className="rounded-full bg-accent px-7 py-3.5 font-medium text-foreground transition-colors hover:bg-accent-dark">
               Créer mon compte
+            </Link>
+            <Link href="/demo" className="rounded-full border border-border bg-card px-7 py-3.5 font-medium hover:bg-subtle">
+              Voir la démo
             </Link>
             <a href="#fonctionnement" className="rounded-full border border-border bg-card px-7 py-3.5 font-medium hover:bg-subtle">
               Comment ça marche
