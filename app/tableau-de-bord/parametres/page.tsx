@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getSession } from "@/lib/session";
-import { ChangePasswordForm, DeleteAccountForm, OrganizationNameForm } from "@/components/SettingsForms";
+import { ChangePasswordForm, DeleteAccountForm, MonthlyReportForm, OrganizationNameForm } from "@/components/SettingsForms";
 import { PageSkeleton } from "@/components/Skeleton";
 import { TeamSection } from "@/components/TeamSection";
 
@@ -16,7 +16,13 @@ export default function SettingsPage() {
 }
 
 async function Settings() {
-  const { user, organization, membership } = await getSession();
+  const { supabase, user, organization, membership } = await getSession();
+  // Bilan mensuel (migration 0018) : absent tant que la colonne n'existe pas, et réservé aux admins et responsables.
+  const report =
+    user && (membership?.role === "owner" || membership?.role === "manager")
+      ? await supabase.from("organization_members").select("monthly_report").eq("user_id", user.id).maybeSingle()
+      : null;
+  const reportEnabled = report && !report.error ? (report.data?.monthly_report as boolean | undefined) : undefined;
   return (
     <div className="flex flex-col gap-8">
       <h1 className="text-5xl">
@@ -32,6 +38,17 @@ async function Settings() {
       )}
 
       <TeamSection />
+
+      {reportEnabled !== undefined && (
+        <section className="rounded-2xl border border-border bg-card p-6 md:max-w-xl">
+          <h2 className="text-2xl">Bilan mensuel par email</h2>
+          <p className="mt-2 mb-4 text-sm text-muted">
+            Le 1er de chaque mois : nombre de scans du mois écoulé, évolution et cartes les plus utilisées
+            {membership?.role === "manager" ? " (votre boutique)" : ""}.
+          </p>
+          <MonthlyReportForm enabled={reportEnabled} />
+        </section>
+      )}
 
       <section className="rounded-2xl border border-border bg-card p-6 md:max-w-xl">
         <h2 className="text-2xl">Compte</h2>

@@ -376,3 +376,13 @@ export async function setMemberRole(_state: FormState, formData: FormData): Prom
   revalidatePath("/tableau-de-bord", "layout");
   return { success: "Rôle mis à jour." };
 }
+
+// Rapport mensuel par email : activer / désactiver pour soi (migration 0018).
+export async function setMonthlyReport(_state: FormState, formData: FormData): Promise<FormState> {
+  const enabled = readText(formData, "enabled") === "true";
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_monthly_report", { p_enabled: enabled });
+  if (error) return { error: "Réglage impossible pour le moment." };
+  revalidatePath("/tableau-de-bord/parametres");
+  return { success: enabled ? "Bilan mensuel activé." : "Bilan mensuel désactivé." };
+}

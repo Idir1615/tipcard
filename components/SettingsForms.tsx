@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { changePassword, deleteAccount, renameOrganization, type FormState } from "@/app/tableau-de-bord/actions";
+import { changePassword, deleteAccount, renameOrganization, setMonthlyReport, type FormState } from "@/app/tableau-de-bord/actions";
 
 const inputClass = "rounded-lg border border-border bg-subtle px-3 py-2.5 font-normal";
 const buttonClass = "self-start rounded-full bg-accent px-5 py-2.5 font-medium text-foreground transition-colors hover:bg-accent-dark disabled:opacity-60";
@@ -66,6 +66,22 @@ export function DeleteAccountForm() {
         className="self-start rounded-full border border-error px-5 py-2.5 font-medium text-error hover:bg-error hover:text-background disabled:opacity-60"
       >
         {pending ? "Suppression…" : "Supprimer définitivement mon compte"}
+      </button>
+    </form>
+  );
+}
+
+export function MonthlyReportForm({ enabled }: { enabled: boolean }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(setMonthlyReport, undefined);
+  return (
+    <form action={action} className="flex flex-col gap-3">
+      <p className="text-sm">
+        Statut : <strong>{enabled ? "activé" : "désactivé"}</strong>
+      </p>
+      <input type="hidden" name="enabled" value={enabled ? "false" : "true"} />
+      <Messages state={state} />
+      <button type="submit" disabled={pending} className={buttonClass}>
+        {pending ? "Patientez…" : enabled ? "Désactiver le bilan" : "Activer le bilan"}
       </button>
     </form>
   );
