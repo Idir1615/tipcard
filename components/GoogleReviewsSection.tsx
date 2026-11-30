@@ -5,7 +5,8 @@ import { StoreMapPanel } from "@/components/StoreMapPanel";
 
 // Avis Google des boutiques, À CÔTÉ des scans (jamais mélangés : un scan n'est pas un avis).
 // - Avec la clé Places : fiche détaillée au clic (note, nombre d'avis, 5 avis), dans le quota gratuit.
-// - Sans clé (gratuit, sans carte bancaire) : carte Google Maps intégrée, dont l'encadré affiche la note et le nombre d'avis.
+// - Sans clé (gratuit, sans carte bancaire) : carte Google Maps intégrée ; la note et les avis s'ouvrent dans Google Maps.
+//   (La carte sans clé n'affiche pas la note : vérifié le 30/11.)
 // Règles Google : ces chiffres ne sont jamais stockés, donc pas d'historique.
 export async function GoogleReviewsSection() {
   const placesEnabled = isGooglePlacesEnabled();
@@ -19,7 +20,10 @@ export async function GoogleReviewsSection() {
         Vos <em className="text-accent">avis Google</em>
       </h2>
       <p className="mt-2 text-sm text-muted">
-        Note et nombre d&apos;avis actuels, affichés par Google. Ce sont de vrais avis, à ne pas confondre avec les scans ci-dessus.
+        {placesEnabled
+          ? "Note et nombre d'avis actuels, lus en direct sur Google."
+          : "Cliquez sur « Ouvrir dans Google Maps » pour voir votre note et vos avis."}{" "}
+        Ce sont de vrais avis, à ne pas confondre avec les scans ci-dessus.
       </p>
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         {stores.map((store) =>
