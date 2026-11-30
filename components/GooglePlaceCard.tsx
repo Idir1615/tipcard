@@ -13,7 +13,8 @@ function Stars({ value }: { value: number }) {
   );
 }
 
-export function GooglePlaceCard({ place }: { place: PlaceDetails }) {
+// demo : page démo publique, données FICTIVES clairement signalées (jamais présentées comme de vrais avis Google).
+export function GooglePlaceCard({ place, demo = false }: { place: PlaceDetails; demo?: boolean }) {
   return (
     <article className="rounded-2xl border border-border bg-background p-5 text-sm">
       <header>
@@ -26,7 +27,7 @@ export function GooglePlaceCard({ place }: { place: PlaceDetails }) {
           <p className="flex items-center gap-2">
             <span className="text-3xl font-bold tabular-nums">{place.rating.toLocaleString("fr-FR", { minimumFractionDigits: 1 })}</span>
             <Stars value={place.rating} />
-            <span className="text-muted">({place.ratingCount.toLocaleString("fr-FR")} avis Google)</span>
+            <span className="text-muted">({place.ratingCount.toLocaleString("fr-FR")} avis{demo ? "" : " Google"})</span>
           </p>
         ) : (
           <p className="text-muted">Pas encore d&apos;avis sur Google.</p>
@@ -67,7 +68,7 @@ export function GooglePlaceCard({ place }: { place: PlaceDetails }) {
       {place.reviews.length > 0 && (
         <section className="mt-5 border-t border-border pt-4">
           <h4 className="font-bold">Avis récents</h4>
-          <p className="text-xs text-muted">Sélection de Google (5 avis au maximum, triés par pertinence).</p>
+          <p className="text-xs text-muted">{demo ? "Avis fictifs d'exemple." : "Sélection de Google (5 avis au maximum, triés par pertinence)."}</p>
           <ul className="mt-3 flex flex-col gap-4">
             {place.reviews.map((review, i) => (
               <li key={`${review.author.name}-${i}`} className="flex gap-3">
@@ -100,7 +101,7 @@ export function GooglePlaceCard({ place }: { place: PlaceDetails }) {
       )}
 
       <footer className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-xs text-muted">
-        <span>Source : Google Maps</span>
+        <span>{demo ? "Exemple fictif. Dans votre espace, ces informations viennent de Google Maps." : "Source : Google Maps"}</span>
         {place.googleMapsUri && (
           <a href={place.googleMapsUri} target="_blank" rel="noopener noreferrer" className="underline">
             Voir sur Google Maps ↗

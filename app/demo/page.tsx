@@ -4,7 +4,8 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { ScanStatsView, PERIODS, type Period } from "@/components/ScanStats";
 import { PageSkeleton } from "@/components/Skeleton";
-import { DEMO_CARDS, DEMO_STORES, DEMO_TEAM, demoScanRows } from "@/lib/demo-data";
+import { DEMO_CARDS, DEMO_PLACE, DEMO_STORES, DEMO_TEAM, demoScanRows } from "@/lib/demo-data";
+import { GooglePlaceCard } from "@/components/GooglePlaceCard";
 
 export const metadata: Metadata = {
   title: "Démo — Insidy NFC",
@@ -39,5 +40,19 @@ async function Demo({ searchParams }: { searchParams: PageProps<"/demo">["search
   const { periode } = await searchParams;
   const period: Period = typeof periode === "string" && periode in PERIODS ? (periode as Period) : "30";
   const now = new Date();
-  return <ScanStatsView period={period} now={now} rows={demoScanRows(now)} cards={DEMO_CARDS} stores={DEMO_STORES} team={DEMO_TEAM} basePath="/demo" />;
+  return (
+    <>
+      <ScanStatsView period={period} now={now} rows={demoScanRows(now)} cards={DEMO_CARDS} stores={DEMO_STORES} team={DEMO_TEAM} basePath="/demo" />
+      <section className="rounded-2xl border border-border bg-card p-6">
+        <h2 className="text-3xl">
+          Vos <em className="text-accent">avis Google</em>
+        </h2>
+        <p className="mt-2 mb-4 text-sm text-muted">
+          Dans votre espace, la note, le nombre d&apos;avis et les derniers avis de votre fiche Google s&apos;affichent ici, à côté des scans.
+          Ci-dessous : un exemple fictif.
+        </p>
+        <GooglePlaceCard place={DEMO_PLACE} demo />
+      </section>
+    </>
+  );
 }

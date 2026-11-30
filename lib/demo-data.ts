@@ -1,4 +1,5 @@
 import { parisDay, type ScanRow } from "@/lib/stats";
+import type { PlaceDetails } from "@/lib/google-places";
 
 // Données FICTIVES de la page démo (aucune lecture en base). Générateur déterministe :
 // mêmes chiffres à chaque affichage pour un même jour.
@@ -56,3 +57,30 @@ export function demoScanRows(now: Date, days = 730): ScanRow[] {
   }
   return rows;
 }
+
+// Fiche d'établissement FICTIVE (affichée avec la mention « Exemple fictif », jamais comme de vrais avis Google).
+const review = (name: string, rating: number, relativeTime: string, text: string) => ({
+  rating,
+  text,
+  relativeTime,
+  publishTime: null,
+  author: { name, uri: null, photoUri: null },
+});
+export const DEMO_PLACE: PlaceDetails = {
+  placeId: "demo-place",
+  name: "Boulangerie du Marché — Centre",
+  address: "12 place du Marché, 69000 Lyon (adresse fictive)",
+  rating: 4.7,
+  ratingCount: 238,
+  reviews: [
+    review("Camille D.", 5, "il y a 2 jours", "Le meilleur pain du quartier, et l'équipe est adorable. J'ai scanné la carte au comptoir pour laisser mon avis, c'était immédiat."),
+    review("Thomas R.", 5, "il y a 1 semaine", "Croissants excellents, accueil souriant. Je reviens tous les week-ends."),
+    review("Nadia B.", 4, "il y a 2 semaines", "Très bonnes viennoiseries. Un peu d'attente le dimanche matin, mais ça vaut le coup."),
+    review("Julien M.", 5, "il y a 3 semaines", "Tarte aux fraises incroyable. Merci à Léa pour ses conseils !"),
+    review("Sophie L.", 4, "il y a 1 mois", "Bon rapport qualité-prix, pain de campagne au top."),
+  ],
+  website: null,
+  phone: null,
+  openingHours: ["lundi: 07:00 – 19:30", "mardi: 07:00 – 19:30", "mercredi: 07:00 – 19:30", "jeudi: 07:00 – 19:30", "vendredi: 07:00 – 19:30", "samedi: 07:00 – 19:00", "dimanche: 07:00 – 13:00"],
+  googleMapsUri: null,
+};
