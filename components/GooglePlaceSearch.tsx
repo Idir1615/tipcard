@@ -1,23 +1,24 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
-import { createStoreFromPlace, type FormState } from "@/app/tableau-de-bord/actions";
+import { createStoreFromPlace, linkStoreToPlace, type FormState } from "@/app/tableau-de-bord/actions";
 import type { PlaceDetails, PlaceSuggestion } from "@/lib/google-places";
 import { GooglePlaceCard } from "@/components/GooglePlaceCard";
 
 const inputClass = "w-full rounded-lg border border-border bg-subtle px-3 py-2.5 text-sm";
 
-// Recherche d'un établissement Google, puis association à une nouvelle boutique.
+// Recherche d'un établissement Google, puis association à une nouvelle boutique
+// (ou, avec storeId, à une boutique existante ajoutée à la main).
 // Économie (gratuité) : 3 caractères minimum, 400 ms d'attente entre les frappes, un jeton de session par recherche
 // (les suggestions deviennent gratuites quand la recherche se termine par la fiche).
-export function GooglePlaceSearch() {
+export function GooglePlaceSearch({ storeId }: { storeId?: string } = {}) {
   const [query, setQuery] = useState("");
   const [suggestions, setSuggestions] = useState<PlaceSuggestion[]>([]);
   const [place, setPlace] = useState<PlaceDetails | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const session = useRef<string>("");
-  const [state, action, pending] = useActionState<FormState, FormData>(createStoreFromPlace, undefined);
+  const [state, action, pending] = useActionState<FormState, FormData>(storeId ? linkStoreToPlace : createStoreFromPlace, undefined);
 
   // Nouvelle recherche = nouveau jeton de session (un jeton ne sert qu'une fois).
   const newSession = () => {
@@ -80,21 +81,27 @@ export function GooglePlaceSearch() {
         {state?.success ? (
           <div className="flex flex-wrap items-center gap-3 text-sm">
             <p className="text-success">✓ {state.success}</p>
-            <button type="button" onClick={reset} className="underline">
-              Ajouter une autre boutique
-            </button>
+            {!storeId && (
+              <button type="button" onClick={reset} className="underline">
+                Ajouter une autre boutique
+              </button>
+            )}
           </div>
         ) : (
           <form action={action} className="flex flex-col gap-3">
             <input type="hidden" name="place_id" value={place.placeId} />
-            <label className="flex flex-col gap-1.5 text-sm font-medium">
-              Nom de la boutique dans Insidy (vous pouvez le modifier)
-              <input name="name" required maxLength={120} defaultValue={place.name} className={inputClass} />
-            </label>
+            {storeId ? (
+              <input type="hidden" name="store_id" value={storeId} />
+            ) : (
+              <label className="flex flex-col gap-1.5 text-sm font-medium">
+                Nom de la boutique dans Insidy (vous pouvez le modifier)
+                <input name="name" required maxLength={120} defaultValue={place.name} className={inputClass} />
+              </label>
+            )}
             {state?.error && <p className="text-sm text-error">{state.error}</p>}
             <div className="flex flex-wrap gap-3">
               <button type="submit" disabled={pending} className="rounded-full bg-accent px-5 py-2.5 font-medium text-foreground hover:bg-accent-dark disabled:opacity-60">
-                {pending ? "Patientez…" : "Associer cet établissement"}
+                {pending ? "Patientez…" : storeId ? "Relier ma boutique à cet établissement" : "Associer cet établissement"}
               </button>
               <button type="button" onClick={reset} className="rounded-full border border-border px-5 py-2.5 hover:bg-subtle">
                 Ce n&apos;est pas le bon

@@ -270,6 +270,29 @@ export async function createStoreFromPlace(_state: FormState, formData: FormData
   return { success: `Boutique « ${name} » ajoutée et reliée à Google. Vos cartes peuvent maintenant y être activées.` };
 }
 
+// Relier une boutique EXISTANTE (ajoutée à la main) à sa fiche Google : Place ID + lien d'avis officiel généré.
+// La base vérifie le droit (admin de l'organisation ou responsable de cette boutique, RLS).
+export async function linkStoreToPlace(_state: FormState, formData: FormData): Promise<FormState> {
+  const storeId = readText(formData, "store_id");
+  const placeId = readText(formData, "place_id");
+  if (!UUID_PATTERN.test(storeId)) return { error: "Boutique introuvable." };
+  if (!PLACE_ID_PATTERN.test(placeId)) return { error: "Établissement Google invalide. Recommencez la recherche." };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("stores")
+    .update({ google_place_id: placeId, google_review_url: buildGoogleReviewUrl(placeId) })
+    .eq("id", storeId)
+    .select("id");
+  if (error) {
+    return { error: error.code === "23505" ? "Cet établissement est déjà relié à une autre de vos boutiques." : "Impossible de relier la boutique. Réessayez." };
+  }
+  if (!data?.length) return { error: "Vous n'avez pas les droits sur cette boutique." };
+
+  revalidatePath("/tableau-de-bord", "layout");
+  return { success: "Boutique reliée à Google. Ses avis sont visibles dans Statistiques." };
+}
+
 // ============================================================
 // Équipe : invitations (propriétaire uniquement, vérifié par la base)
 // ============================================================
