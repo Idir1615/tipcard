@@ -151,6 +151,7 @@ Même stack que DecoFlow, la plateforme de Thibault en production : il sait la m
 15. `0015_invitations.sql` : équipe et invitations de collègues par lien
 16. `0016_beta_mode.sql` : mode bêta (pilote gratuit) : code d'accès privé, retours des testeurs
 17. `0017_store_roles.sql` : rôles par magasin (admin d'organisation, responsable de magasin, collaborateur), cartes attribuées aux collaborateurs
+18. `0018_monthly_report.sql` : bilan mensuel par email (préférence par membre). Envoi : `/taches/rapport-mensuel` (Vercel Cron, `vercel.json`), variables `BREVO_API_KEY`, `EMAIL_SENDER`, `CRON_SECRET`
 
 ---
 

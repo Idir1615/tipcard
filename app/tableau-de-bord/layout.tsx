@@ -15,7 +15,7 @@ import { PageSkeleton } from "@/components/Skeleton";
 export default function DashboardLayout({ children }: LayoutProps<"/tableau-de-bord">) {
   return (
     <div className="min-h-screen">
-      <header className="border-b border-border">
+      <header className="border-b border-border print:hidden">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 md:px-6">
           <Link href="/tableau-de-bord" className="font-display text-2xl">
             Insidy <em className="text-accent">NFC</em>
@@ -93,7 +93,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6 p-4 md:flex-row md:gap-10 md:p-6">
-      <aside className="md:w-52 md:shrink-0">
+      <aside className="md:w-52 md:shrink-0 print:hidden">
         <p className="mb-3 hidden truncate px-4 text-xs font-medium tracking-wide text-muted uppercase md:block">{organization.name}</p>
         {membership && <p className="mb-3 hidden px-4 text-xs text-muted md:block">{ROLE_LABELS[membership.role]}</p>}
         <div className="mb-3 md:px-4">
