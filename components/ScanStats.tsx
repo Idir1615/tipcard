@@ -153,7 +153,7 @@ export async function ScanStats({ period, now }: { period: Period; now: Date }) 
           <dd>Appareil que le navigateur n&apos;a pas permis de reconnaître. Il est compté dans le total, pas masqué.</dd>
         </div>
       </dl>
-      <p className="mt-3 text-xs text-muted">Le nombre d&apos;avis réellement publiés sera récupéré depuis Google dans une prochaine version.</p>
+      <p className="mt-3 text-xs text-muted">Les avis réellement publiés sont affichés à part, dans « Vos avis Google » (boutiques reliées à Google).</p>
     </section>
   );
 }

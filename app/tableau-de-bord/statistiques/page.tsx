@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { ScanStats, PERIODS, type Period } from "@/components/ScanStats";
 import { PageSkeleton } from "@/components/Skeleton";
+import { GoogleReviewsSection } from "@/components/GoogleReviewsSection";
 
 export const metadata: Metadata = { title: "Statistiques — Insidy NFC" };
 
@@ -24,6 +25,7 @@ async function Stats({ searchParams }: { searchParams: PageProps<"/tableau-de-bo
         <em className="text-accent">Statistiques</em>
       </h1>
       <ScanStats period={period} now={new Date()} />
+      <GoogleReviewsSection />
     </div>
   );
 }
