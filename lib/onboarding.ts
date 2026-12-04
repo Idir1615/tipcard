@@ -20,7 +20,7 @@ export function getOnboardingSteps(input: {
     {
       key: "card",
       title: "Relier une carte",
-      text: "Connectez-vous d’abord à votre espace sur votre téléphone. Approchez-le ensuite de la carte neuve, puis touchez « Relier cette carte à ma boutique ».",
+      text: "Sur votre téléphone, ouvrez d’abord le site Insidy NFC dans votre navigateur et connectez-vous à votre compte. Approchez ensuite le téléphone de la carte neuve, puis touchez « Relier cette carte à ma boutique ».",
       done: input.activeCardCount > 0,
       href: "/tableau-de-bord/cartes",
       action: "Relier une carte",
