@@ -79,10 +79,10 @@ export async function activateCard(_state: FormState, formData: FormData): Promi
   const supabase = await createClient();
   const { error } = await supabase.rpc("activate_card", { p_code: code, p_store_id: storeId, p_name: name });
   // Même message que la carte existe ou non : on ne révèle pas les codes valides.
-  if (error) return { error: "Code inconnu ou carte déjà activée." };
+  if (error) return { error: "Code inconnu ou carte déjà reliée." };
 
   revalidatePath("/tableau-de-bord", "layout");
-  return { success: `Carte « ${name} » activée.` };
+  return { success: `Carte « ${name} » reliée à votre boutique.` };
 }
 
 export async function setCardStatus(_state: FormState, formData: FormData): Promise<FormState> {
@@ -267,7 +267,7 @@ export async function createStoreFromPlace(_state: FormState, formData: FormData
   }
 
   revalidatePath("/tableau-de-bord", "layout");
-  return { success: `Boutique « ${name} » ajoutée et reliée à Google. Vos cartes peuvent maintenant y être activées.` };
+  return { success: `Boutique « ${name} » ajoutée et reliée à Google. Vos cartes peuvent maintenant y être reliées.` };
 }
 
 // Relier une boutique EXISTANTE (ajoutée à la main) à sa fiche Google : Place ID + lien d'avis officiel généré.

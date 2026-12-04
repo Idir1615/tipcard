@@ -93,7 +93,7 @@ export function CardTile({
           <dd>{formatDate(card.created_at)}</dd>
         </div>
         <div>
-          <dt className="text-muted">Activée le</dt>
+          <dt className="text-muted">Reliée le</dt>
           <dd>{formatDate(card.activated_at)}</dd>
         </div>
         <div className="col-span-2">

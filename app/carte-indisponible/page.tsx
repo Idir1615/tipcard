@@ -22,7 +22,7 @@ export default function UnavailableCardPage({
           Cette carte n&apos;est <em className="text-accent">pas disponible</em>
         </h1>
         <p className="mt-4 text-muted">
-          Elle n&apos;est pas encore activée ou a été désactivée. Merci de vous
+          Elle n&apos;est pas encore reliée à un établissement ou a été désactivée. Merci de vous
           adresser à l&apos;établissement.
         </p>
         <Suspense fallback={null}>
@@ -51,7 +51,7 @@ async function ActivateLink({
         href={`/tableau-de-bord/cartes?activer=${validCode}`}
         className="mt-3 inline-block rounded-full bg-accent px-5 py-2.5 font-medium text-foreground hover:bg-accent-dark"
       >
-        Activer cette carte
+        Relier cette carte à ma boutique
       </Link>
     </div>
   );

@@ -172,7 +172,7 @@ async function Cards({ searchParams }: { searchParams: PageProps<"/tableau-de-bo
 
       {!readOnly && (
       <section id="activer" className={`rounded-2xl border bg-card p-6 md:max-w-xl ${activateCode ? "order-first border-accent" : "border-border"}`}>
-        <h2 className="mb-4 text-2xl">Activer une carte</h2>
+        <h2 className="mb-4 text-2xl">Relier une carte</h2>
         {activateCode && <p className="mb-4 text-sm text-muted">Carte scannée : choisissez sa boutique et donnez-lui un nom.</p>}
         {stores.length === 0 ? (
           <p className="text-sm text-muted">
