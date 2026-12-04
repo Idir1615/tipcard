@@ -5,6 +5,8 @@ import { requireAdmin } from "@/lib/admin";
 import { CreateBatchForm } from "@/components/admin/CreateBatchForm";
 import { AdminCardAction } from "@/components/admin/AdminCardAction";
 import { PageSkeleton } from "@/components/Skeleton";
+import { CopyLinkButton } from "@/components/CopyLinkButton";
+import { cardUrl } from "@/lib/validation";
 
 const PAGE_SIZE = 50;
 const STATUS = { pending: "Vierge", active: "Active", disabled: "Désactivée" } as const;
@@ -108,6 +110,7 @@ async function Cards({ searchParams }: { searchParams: PageProps<"/admin/cartes"
               <th className="p-3 font-normal">Lot</th>
               <th className="p-3 font-normal">Entreprise / boutique</th>
               <th className="p-3 font-normal">Nom</th>
+              <th className="p-3 font-normal">Lien de la puce</th>
               <th className="p-3 font-normal">QR</th>
               <th className="p-3 font-normal">Actions</th>
             </tr>
@@ -123,6 +126,10 @@ async function Cards({ searchParams }: { searchParams: PageProps<"/admin/cartes"
                   <td className="p-3 text-muted">{card.batch_label ?? "—"}</td>
                   <td className="p-3">{org ? `${org.name} / ${store?.name ?? "—"}` : <span className="text-muted">Stock</span>}</td>
                   <td className="p-3">{card.name ?? "—"}</td>
+                  {/* Lien à écrire dans la puce NFC (ex. avec l'appli NFC Tools). */}
+                  <td className="p-3">
+                    <CopyLinkButton url={cardUrl(card.code)} label="Copier le lien NFC" />
+                  </td>
                   <td className="p-3 whitespace-nowrap">
                     <a href={`/admin/cartes/${card.id}/qr`} download className="underline">
                       PNG

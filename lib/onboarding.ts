@@ -20,7 +20,7 @@ export function getOnboardingSteps(input: {
     {
       key: "card",
       title: "Activer une carte",
-      text: "Saisissez le code inscrit au dos de la carte et choisissez la boutique.",
+      text: "Approchez votre téléphone de la carte neuve, puis touchez « Activer cette carte ». Pas de téléphone NFC ? Scannez son QR code.",
       done: input.activeCardCount > 0,
       href: "/tableau-de-bord/cartes",
       action: "Activer une carte",
