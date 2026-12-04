@@ -27,7 +27,7 @@ export async function TeamSection() {
   const where = (storeId?: string | null) => (storeId ? ` · ${storeName.get(storeId) ?? "boutique"}` : "");
 
   return (
-    <section className="rounded-2xl border border-border bg-card p-6 md:max-w-3xl">
+    <section id="equipe" className="scroll-mt-6 rounded-2xl border border-border bg-card p-6 md:max-w-3xl">
       <h2 className="text-2xl">Équipe</h2>
       <ul className="mt-2 grid gap-1 text-xs text-muted">
         {(Object.keys(ROLE_LABELS) as Role[]).map((r) => (

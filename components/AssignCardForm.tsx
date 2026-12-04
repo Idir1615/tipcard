@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { assignCard, type FormState } from "@/app/tableau-de-bord/actions";
 
@@ -18,7 +19,12 @@ export function AssignCardForm({
     <details className="text-xs">
       <summary className="cursor-pointer text-muted hover:text-foreground">Attribuer à un collaborateur</summary>
       {collaborators.length === 0 ? (
-        <p className="mt-2 text-muted">Aucun collaborateur dans cette boutique. Invitez-en un dans Paramètres → Équipe.</p>
+        <div className="mt-2 flex flex-wrap items-center gap-3">
+          <p className="text-muted">Aucun collaborateur dans cette boutique.</p>
+          <Link href="/tableau-de-bord/parametres#equipe" className="rounded-full border border-border px-3 py-1.5 text-xs hover:bg-subtle">
+            Inviter un collaborateur →
+          </Link>
+        </div>
       ) : (
         <form action={action} className="mt-2 flex flex-wrap items-center gap-2">
           <input type="hidden" name="card_id" value={cardId} />
