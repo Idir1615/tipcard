@@ -64,6 +64,9 @@ export async function handleScan(request: Request, code: string, source: ScanSou
 
   const deviceType = detectDeviceType(request.headers.get("user-agent"));
   const googleUrl = await recordScan(code, source, deviceType);
+  // Le code (format déjà vérifié) suit vers la page « carte indisponible » : si c'est une carte neuve,
+  // le commerçant peut l'activer en 2 clics. Le client, lui, ne voit qu'un message simple.
+  unavailable.searchParams.set("code", code);
 
   return new Response(null, {
     status: 302,

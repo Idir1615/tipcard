@@ -39,6 +39,7 @@ export default async function Home() {
         <nav className="flex items-center gap-6 text-sm">
           <a href="#fonctionnement" className="hidden hover:text-accent sm:inline">Fonctionnement</a>
           <Link href="/demo" className="hidden hover:text-accent sm:inline">Démo</Link>
+          <Link href="/tarifs" className="hidden hover:text-accent sm:inline">Tarifs</Link>
           <a href="#contact" className="hidden hover:text-accent sm:inline">Contact</a>
           <Link href="/connexion" className="rounded-full border border-foreground px-4 py-2 font-medium hover:bg-foreground hover:text-background">
             Espace commerçant

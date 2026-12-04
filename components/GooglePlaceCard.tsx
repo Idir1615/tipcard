@@ -1,4 +1,5 @@
 import type { PlaceDetails } from "@/lib/google-places";
+import { DemoReviewReply } from "@/components/DemoReviewReply";
 
 // Fiche Google d'un établissement, avec les attributions exigées par Google :
 // auteur de chaque avis (nom, photo, lien) et mention « Google Maps ». Ces avis viennent de Google :
@@ -68,7 +69,7 @@ export function GooglePlaceCard({ place, demo = false }: { place: PlaceDetails; 
       {place.reviews.length > 0 && (
         <section className="mt-5 border-t border-border pt-4">
           <h4 className="font-bold">Avis récents</h4>
-          <p className="text-xs text-muted">{demo ? "Avis fictifs d'exemple." : "Sélection de Google (5 avis au maximum, triés par pertinence)."}</p>
+          <p className="text-xs text-muted">{demo ? "Avis fictifs d'exemple. Essayez « Répondre » : bientôt, vous répondrez à vos avis Google sans quitter votre espace." : "Sélection de Google (5 avis au maximum, triés par pertinence)."}</p>
           <ul className="mt-3 flex flex-col gap-4">
             {place.reviews.map((review, i) => (
               <li key={`${review.author.name}-${i}`} className="flex gap-3">
@@ -93,6 +94,7 @@ export function GooglePlaceCard({ place, demo = false }: { place: PlaceDetails; 
                     {review.rating !== null && <Stars value={review.rating} />} <span className="text-xs text-muted">{review.relativeTime}</span>
                   </p>
                   {review.text && <p className="mt-1 whitespace-pre-line text-muted">{review.text}</p>}
+                  {demo && <DemoReviewReply authorName={review.author.name} />}
                 </div>
               </li>
             ))}

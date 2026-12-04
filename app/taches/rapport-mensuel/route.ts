@@ -29,7 +29,7 @@ export async function GET(request: Request) {
     db.from("organization_members").select("organization_id, user_id, role, store_id").eq("monthly_report", true).in("role", ["owner", "manager"]),
     db.from("organizations").select("id, name"),
     db.from("stores").select("id, name"),
-    db.from("cards").select("id, name"),
+    db.from("cards").select("id, name, status, organization_id, store_id"),
   ]);
   const orgName = new Map((orgs ?? []).map((o) => [o.id as string, o.name as string]));
   const storeName = new Map((stores ?? []).map((s) => [s.id as string, s.name as string]));
@@ -62,8 +62,11 @@ export async function GET(request: Request) {
     if (!email) continue;
     const orgScans = scansByOrg.get(member.organization_id) ?? [];
     const scans = member.role === "manager" ? orgScans.filter((s) => s.store_id === member.store_id) : orgScans;
-    const data = summarize(scans, months, cardNames);
-    if (data.total === 0 && data.previousTotal === 0) continue; // pas d'email vide
+    const activeCards = (cards ?? [])
+      .filter((c) => c.status === "active" && c.organization_id === member.organization_id && (member.role !== "manager" || c.store_id === member.store_id))
+      .map((c) => ({ id: c.id as string, name: (c.name as string | null) ?? "Sans nom" }));
+    const data = summarize(scans, months, cardNames, activeCards);
+    if (data.total === 0 && data.previousTotal === 0 && activeCards.length === 0) continue; // pas d'email vide
     const scopeName = member.role === "manager" ? (storeName.get(member.store_id!) ?? "Votre boutique") : (orgName.get(member.organization_id) ?? "Votre entreprise");
     if (await sendEmail(email, buildReportEmail({ scopeName, monthLabel: months.label, data, siteUrl }))) sent++;
   }

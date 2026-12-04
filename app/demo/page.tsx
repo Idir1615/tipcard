@@ -20,9 +20,12 @@ export default function DemoPage({ searchParams }: PageProps<"/demo">) {
         <Link href="/" className="font-display text-3xl">
           Insidy <em className="text-accent">NFC</em>
         </Link>
-        <Link href="/inscription" className="rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-foreground hover:bg-accent-dark">
-          Créer mon espace
-        </Link>
+        <nav className="flex items-center gap-6 text-sm">
+          <Link href="/tarifs" className="hover:text-accent">Tarifs</Link>
+          <Link href="/inscription" className="rounded-full bg-accent px-5 py-2.5 font-medium text-foreground hover:bg-accent-dark">
+            Créer mon espace
+          </Link>
+        </nav>
       </header>
       <p role="note" className="rounded-xl border border-dashed border-border bg-subtle p-4 text-sm">
         <strong>Démonstration</strong> : chiffres fictifs d&apos;une boulangerie avec 2 boutiques et 5 cartes. Voici ce que vous verrez

@@ -18,7 +18,7 @@ describe("jetons d'invitation", () => {
 });
 
 describe("retour après connexion (liste fermée)", () => {
-  it.each(["/tableau-de-bord", `/invitation/${"a".repeat(43)}`])("accepte %s", (path) => expect(isSafeNextPath(path)).toBe(true));
+  it.each(["/tableau-de-bord", "/tableau-de-bord/cartes?activer=QXopA58jdZ", `/invitation/${"a".repeat(43)}`])("accepte %s", (path) => expect(isSafeNextPath(path)).toBe(true));
   it.each(["https://evil.com", "//evil.com", "/admin", `/invitation/${"a".repeat(42)}`, "/invitation/../admin", null, ""])("refuse %s", (path) =>
     expect(isSafeNextPath(path)).toBe(false),
   );

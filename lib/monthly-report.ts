@@ -22,9 +22,16 @@ export type ReportData = {
   nfc: number;
   qr: number;
   topCards: { name: string; scans: number }[];
+  // Cartes actives sans aucun scan dans le mois : peut-être perdues, cachées ou mal placées.
+  inactiveCards: string[];
 };
 
-export function summarize(scans: ReportScan[], months: ReturnType<typeof reportMonths>, cardNames: Map<string, string>): ReportData {
+export function summarize(
+  scans: ReportScan[],
+  months: ReturnType<typeof reportMonths>,
+  cardNames: Map<string, string>,
+  activeCards: { id: string; name: string }[] = [],
+): ReportData {
   const inMonth = scans.filter((s) => Date.parse(s.created_at) >= months.start.getTime() && Date.parse(s.created_at) < months.end.getTime());
   const previous = scans.filter((s) => Date.parse(s.created_at) >= months.previousStart.getTime() && Date.parse(s.created_at) < months.start.getTime());
   const perCard = new Map<string, number>();
@@ -39,6 +46,7 @@ export function summarize(scans: ReportScan[], months: ReturnType<typeof reportM
       .map(([id, n]) => ({ name: cardNames.get(id) ?? "Carte retirée", scans: n }))
       .sort((a, b) => b.scans - a.scans)
       .slice(0, 3),
+    inactiveCards: activeCards.filter((c) => !perCard.has(c.id)).map((c) => c.name).sort((a, b) => a.localeCompare(b, "fr")),
   };
 }
 
@@ -55,6 +63,8 @@ export function buildReportEmail(input: { scopeName: string; monthLabel: string;
   const scope = escapeHtml(scopeName);
   const subject = `Votre bilan de ${monthLabel} : ${data.total} scan${data.total > 1 ? "s" : ""} — Insidy NFC`;
   const evo = evolutionText(data);
+  const inactive = data.inactiveCards.slice(0, 10).map((n) => `<li>${escapeHtml(n)}</li>`).join("");
+  const inactiveMore = data.inactiveCards.length > 10 ? `<li>et ${data.inactiveCards.length - 10} autre(s)</li>` : "";
   const top = data.topCards.map((c) => `<li>${escapeHtml(c.name)} : <strong>${c.scans}</strong></li>`).join("");
   const html = `<!doctype html><html lang="fr"><body style="margin:0;padding:0;background:#f6f1eb;font-family:Arial,Helvetica,sans-serif;color:#1a1814;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f1eb;padding:32px 16px;"><tr><td align="center">
@@ -65,6 +75,7 @@ export function buildReportEmail(input: { scopeName: string; monthLabel: string;
 <tr><td style="padding:24px 32px 0;"><span style="font-size:44px;font-weight:bold;">${data.total}</span> <span style="font-size:15px;">scans de vos cartes</span><br><span style="font-size:13px;color:#7a746b;">${evo}</span></td></tr>
 <tr><td style="padding:16px 32px 0;font-size:15px;line-height:1.7;">${data.redirected} redirections vers votre page d'avis Google ou votre site<br>${data.nfc} scans NFC · ${data.qr} scans QR</td></tr>
 ${top ? `<tr><td style="padding:16px 32px 0;font-size:15px;line-height:1.7;"><strong>Cartes les plus utilisées</strong><ul style="margin:4px 0 0;padding-left:20px;">${top}</ul></td></tr>` : ""}
+${inactive ? `<tr><td style="padding:16px 32px 0;font-size:15px;line-height:1.7;"><strong>À vérifier : aucun scan ce mois-ci</strong><ul style="margin:4px 0 0;padding-left:20px;">${inactive}${inactiveMore}</ul><span style="font-size:13px;color:#7a746b;">Ces cartes sont peut-être perdues, cachées ou mal placées.</span></td></tr>` : ""}
 <tr><td style="padding:24px 32px;"><a href="${siteUrl}/tableau-de-bord/statistiques" style="display:inline-block;background:#1a1814;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:14px 28px;border-radius:999px;">Voir mes statistiques</a></td></tr>
 <tr><td style="padding:16px 32px 32px;border-top:1px solid #d8d2c8;font-size:12px;color:#7a746b;">Un scan est l'ouverture d'une carte par un téléphone : ce n'est pas un avis. Vous recevez ce bilan chaque mois ; désactivez-le dans Paramètres de votre espace.</td></tr>
 </table></td></tr></table></body></html>`;
@@ -73,6 +84,7 @@ ${top ? `<tr><td style="padding:16px 32px 0;font-size:15px;line-height:1.7;"><st
     `${data.total} scans de vos cartes. ${evo}`,
     `${data.redirected} redirections · ${data.nfc} NFC · ${data.qr} QR`,
     ...data.topCards.map((c) => `- ${c.name} : ${c.scans}`),
+    ...(data.inactiveCards.length ? [`À vérifier, aucun scan ce mois-ci : ${data.inactiveCards.join(", ")}`] : []),
     `Voir mes statistiques : ${siteUrl}/tableau-de-bord/statistiques`,
     "Un scan n'est pas un avis. Désactivez ce bilan dans Paramètres.",
   ].join("\n");

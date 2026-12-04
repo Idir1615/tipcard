@@ -31,7 +31,13 @@ export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
 
   if (!user && path.startsWith("/tableau-de-bord")) {
-    return NextResponse.redirect(new URL("/connexion", request.url));
+    // Activation d'une carte neuve : on garde la destination pour y revenir après la connexion.
+    const login = new URL("/connexion", request.url);
+    const activate = request.nextUrl.searchParams.get("activer");
+    if (path === "/tableau-de-bord/cartes" && activate && /^[A-Za-z0-9]{10}$/.test(activate)) {
+      login.searchParams.set("suite", `/tableau-de-bord/cartes?activer=${activate}`);
+    }
+    return NextResponse.redirect(login);
   }
   // Espace admin : vraie 404 (rien n'est affiché) si l'utilisateur n'est pas admin.
   // 2e verrou dans chaque page et action /admin (lib/admin.ts).

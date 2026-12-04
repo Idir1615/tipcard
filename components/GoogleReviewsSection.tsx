@@ -25,6 +25,16 @@ export async function GoogleReviewsSection() {
           : "Cliquez sur « Ouvrir dans Google Maps » pour voir votre note et vos avis."}{" "}
         Ce sont de vrais avis, à ne pas confondre avec les scans ci-dessus.
       </p>
+      {/* Répondre aux avis : se fait sur Google (compte Google de la fiche). Lien direct, sans clé ni accès à l'API. */}
+      <a
+        href="https://business.google.com/reviews"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-4 inline-block rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background hover:opacity-90"
+      >
+        Répondre à mes avis sur Google ↗
+      </a>
+      <p className="mt-2 text-xs text-muted">Connectez-vous avec le compte Google qui gère votre fiche. Répondre à chaque avis améliore votre visibilité.</p>
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         {stores.map((store) =>
           placesEnabled && store.google_place_id ? (

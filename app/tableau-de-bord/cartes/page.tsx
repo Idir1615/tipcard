@@ -42,6 +42,8 @@ async function Cards({ searchParams }: { searchParams: PageProps<"/tableau-de-bo
   const statusFilter: StatusFilter = typeof params.statut === "string" && params.statut in STATUS_FILTERS ? (params.statut as StatusFilter) : "toutes";
   const search = typeof params.q === "string" ? params.q.trim().slice(0, 60) : "";
   const page = Math.max(1, Number(params.page) || 1);
+  // Arrivée depuis le scan d'une carte neuve (/carte-indisponible) : code prérempli.
+  const activateCode = typeof params.activer === "string" && /^[A-Za-z0-9]{10}$/.test(params.activer) ? params.activer : "";
 
   const storeById = new Map(stores.map((s) => [s.id, s]));
   const filtered = cards.filter(
@@ -169,8 +171,9 @@ async function Cards({ searchParams }: { searchParams: PageProps<"/tableau-de-bo
       )}
 
       {!readOnly && (
-      <section className="rounded-2xl border border-border bg-card p-6 md:max-w-xl">
+      <section id="activer" className={`rounded-2xl border bg-card p-6 md:max-w-xl ${activateCode ? "order-first border-accent" : "border-border"}`}>
         <h2 className="mb-4 text-2xl">Activer une carte</h2>
+        {activateCode && <p className="mb-4 text-sm text-muted">Carte scannée : choisissez sa boutique et donnez-lui un nom.</p>}
         {stores.length === 0 ? (
           <p className="text-sm text-muted">
             Ajoutez d&apos;abord une boutique dans{" "}
@@ -180,7 +183,7 @@ async function Cards({ searchParams }: { searchParams: PageProps<"/tableau-de-bo
             .
           </p>
         ) : (
-          <ActivateCardForm stores={stores.map(({ id, name }) => ({ id, name }))} />
+          <ActivateCardForm stores={stores.map(({ id, name }) => ({ id, name }))} initialCode={activateCode} />
         )}
       </section>
       )}

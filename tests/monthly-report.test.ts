@@ -27,4 +27,20 @@ describe("rapport mensuel", () => {
     expect(email.html).toContain("ce n'est pas un avis");
     expect(email.subject).toContain("1 scan ");
   });
+
+  it("signale les cartes actives sans scan dans le mois", () => {
+    const active = [{ id: "c1", name: "Comptoir" }, { id: "c3", name: "Terrasse" }, { id: "c4", name: "<i>Bar</i>" }];
+    const data = summarize([scan("2026-11-03T10:00:00Z"), scan("2026-10-03T10:00:00Z", { card_id: "c3" })], reportMonths(now), new Map(), active);
+    expect(data.inactiveCards).toEqual(["<i>Bar</i>", "Terrasse"]);
+    const email = buildReportEmail({ scopeName: "Café", monthLabel: "novembre 2026", data, siteUrl: "https://exemple.fr" });
+    expect(email.html).toContain("aucun scan ce mois-ci");
+    expect(email.html).toContain("&lt;i&gt;Bar&lt;/i&gt;");
+    expect(email.text).toContain("Terrasse");
+  });
+
+  it("aucune alerte si toutes les cartes ont servi", () => {
+    const data = summarize([scan("2026-11-03T10:00:00Z")], reportMonths(now), new Map(), [{ id: "c1", name: "Comptoir" }]);
+    expect(data.inactiveCards).toEqual([]);
+    expect(buildReportEmail({ scopeName: "Café", monthLabel: "novembre 2026", data, siteUrl: "https://exemple.fr" }).html).not.toContain("À vérifier");
+  });
 });

@@ -51,14 +51,14 @@ describe("redirection d'une carte", () => {
   it("carte inconnue, en attente ou désactivée : page « carte indisponible »", async () => {
     mockRecordScan(null);
     const response = await handleScan(request("/n/Inconnu123"), "Inconnu123", "nfc");
-    expect(response.headers.get("location")).toBe("https://insidy-nfc.vercel.app/carte-indisponible");
+    expect(response.headers.get("location")).toBe("https://insidy-nfc.vercel.app/carte-indisponible?code=Inconnu123");
   });
 
   it("code invalide : aucune requête à la base", async () => {
     const fetchMock = mockRecordScan(GOOGLE_URL);
     const response = await handleScan(request("/n/bad"), "bad'code", "nfc");
     expect(fetchMock).not.toHaveBeenCalled();
-    expect(response.headers.get("location")).toMatch(/\/carte-indisponible$/);
+    expect(response.headers.get("location")).toMatch(/\/carte-indisponible(\?code=[A-Za-z0-9]{10})?$/);
   });
 
   it.each([
@@ -73,27 +73,27 @@ describe("redirection d'une carte", () => {
     async (url) => {
       mockRecordScan(url);
       const response = await handleScan(request("/n/QXopA58jdZ"), "QXopA58jdZ", "nfc");
-      expect(response.headers.get("location")).toMatch(/\/carte-indisponible$/);
+      expect(response.headers.get("location")).toMatch(/\/carte-indisponible(\?code=[A-Za-z0-9]{10})?$/);
     },
   );
 
   it("refuse de rediriger vers une adresse non https", async () => {
     mockRecordScan("javascript:alert(1)");
     const response = await handleScan(request("/n/QXopA58jdZ"), "QXopA58jdZ", "nfc");
-    expect(response.headers.get("location")).toMatch(/\/carte-indisponible$/);
+    expect(response.headers.get("location")).toMatch(/\/carte-indisponible(\?code=[A-Za-z0-9]{10})?$/);
   });
 
   it("base en panne : page « carte indisponible », jamais d'erreur technique", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("network down")));
     const response = await handleScan(request("/n/QXopA58jdZ"), "QXopA58jdZ", "nfc");
     expect(response.status).toBe(302);
-    expect(response.headers.get("location")).toMatch(/\/carte-indisponible$/);
+    expect(response.headers.get("location")).toMatch(/\/carte-indisponible(\?code=[A-Za-z0-9]{10})?$/);
   });
 
   it("erreur HTTP de la base : page « carte indisponible »", async () => {
     mockRecordScan({ message: "boom" }, 500);
     const response = await handleScan(request("/n/QXopA58jdZ"), "QXopA58jdZ", "nfc");
-    expect(response.headers.get("location")).toMatch(/\/carte-indisponible$/);
+    expect(response.headers.get("location")).toMatch(/\/carte-indisponible(\?code=[A-Za-z0-9]{10})?$/);
   });
 });
 

@@ -14,5 +14,5 @@ export function hashInvitationToken(token: string): string {
 
 // Pages vers lesquelles on peut revenir après connexion ou inscription (liste fermée : jamais un site extérieur).
 export function isSafeNextPath(path: unknown): path is string {
-  return typeof path === "string" && (/^\/invitation\/[A-Za-z0-9_-]{43}$/.test(path) || path === "/tableau-de-bord");
+  return typeof path === "string" && (/^\/invitation\/[A-Za-z0-9_-]{43}$/.test(path) || path === "/tableau-de-bord" || /^\/tableau-de-bord\/cartes\?activer=[A-Za-z0-9]{10}$/.test(path));
 }
