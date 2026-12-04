@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { changePassword, deleteAccount, renameOrganization, setMonthlyReport, type FormState } from "@/app/tableau-de-bord/actions";
+import { PasswordInput } from "@/components/PasswordInput";
 
 const inputClass = "rounded-lg border border-border bg-subtle px-3 py-2.5 font-normal";
 const buttonClass = "self-start rounded-full bg-accent px-5 py-2.5 font-medium text-foreground transition-colors hover:bg-accent-dark disabled:opacity-60";
@@ -37,11 +38,11 @@ export function ChangePasswordForm() {
     <form action={action} className="flex flex-col gap-3">
       <label className="flex flex-col gap-1.5 text-sm font-medium">
         Nouveau mot de passe
-        <input name="password" type="password" required minLength={8} autoComplete="new-password" className={inputClass} />
+        <PasswordInput name="password" required minLength={8} autoComplete="new-password" className={inputClass} />
       </label>
       <label className="flex flex-col gap-1.5 text-sm font-medium">
         Confirmation
-        <input name="confirmation" type="password" required minLength={8} autoComplete="new-password" className={inputClass} />
+        <PasswordInput name="confirmation" required minLength={8} autoComplete="new-password" className={inputClass} />
       </label>
       <Messages state={state} />
       <button type="submit" disabled={pending} className={buttonClass}>

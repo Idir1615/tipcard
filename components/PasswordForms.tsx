@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { requestPasswordReset, updatePassword, type AuthState } from "@/app/connexion/actions";
+import { PasswordInput } from "@/components/PasswordInput";
 
 const inputClass = "rounded-lg border border-border bg-subtle px-3 py-2.5 font-normal";
 const buttonClass = "mt-2 rounded-full bg-accent px-5 py-3 font-medium text-foreground transition-colors hover:bg-accent-dark disabled:opacity-60";
@@ -67,11 +68,11 @@ export function NewPasswordForm() {
       <form action={action} className="mt-8 flex flex-col gap-4">
         <label className="flex flex-col gap-1.5 text-sm font-medium">
           Nouveau mot de passe
-          <input name="password" type="password" required minLength={8} autoComplete="new-password" className={inputClass} />
+          <PasswordInput name="password" required minLength={8} autoComplete="new-password" className={inputClass} />
         </label>
         <label className="flex flex-col gap-1.5 text-sm font-medium">
           Confirmation
-          <input name="confirmation" type="password" required minLength={8} autoComplete="new-password" className={inputClass} />
+          <PasswordInput name="confirmation" required minLength={8} autoComplete="new-password" className={inputClass} />
         </label>
         <Messages state={state} />
         <button type="submit" disabled={pending} className={buttonClass}>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { useSearchParams } from "next/navigation";
 import { signIn, signUp, type AuthState } from "@/app/connexion/actions";
+import { PasswordInput } from "@/components/PasswordInput";
 
 type Mode = "signIn" | "signUp";
 
@@ -51,9 +52,8 @@ export function AuthForm({ mode, signupCodeRequired = false }: { mode: Mode; sig
           </label>
           <label className="flex flex-col gap-1.5 text-sm font-medium">
             Mot de passe
-            <input
+            <PasswordInput
               name="password"
-              type="password"
               required
               minLength={mode === "signUp" ? 8 : undefined}
               autoComplete={mode === "signUp" ? "new-password" : "current-password"}
