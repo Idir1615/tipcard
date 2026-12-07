@@ -9,8 +9,9 @@ export function GoogleLinkHelp() {
           <p className="font-medium">1. Vous gérez votre fiche Google (le plus simple)</p>
           <ol className="mt-1 list-decimal pl-5 text-muted">
             <li>
-              Sur Google, connecté avec le compte de votre établissement, cherchez <strong className="text-foreground">« ma fiche »</strong>.
+              Connecté au compte Google qui gère votre établissement, tapez <strong className="text-foreground">le nom de votre établissement</strong> dans Google.
             </li>
+            <li>La fiche de votre établissement s&apos;affiche, avec vos outils de gestion.</li>
             <li>
               Cliquez sur <strong className="text-foreground">« Demander des avis »</strong> (ou « Obtenir plus d&apos;avis »).
             </li>
