@@ -303,3 +303,16 @@ export async function adminDeleteCard(_state: AdminFormState, formData: FormData
   revalidatePath("/admin", "layout");
   return { success: "Carte supprimée." };
 }
+
+// Changer le numéro d'une carte (1 à 9999), migration 0021. Vérifié et journalisé par la base.
+export async function adminSetCardNumber(_state: AdminFormState, formData: FormData): Promise<AdminFormState> {
+  const { supabase } = await requireAdmin();
+  const cardId = readText(formData, "card_id");
+  const number = Number(readText(formData, "number"));
+  if (!UUID_PATTERN.test(cardId) || !Number.isInteger(number) || number < 1 || number > 9999) return { error: "Numéro entre 1 et 9999." };
+
+  const { error } = await supabase.rpc("admin_set_card_number", { p_card_id: cardId, p_number: number });
+  if (error) return { error: error.message.includes("function") ? "Lancez d'abord la migration 0021 dans Supabase." : "Modification impossible." };
+  revalidatePath("/admin", "layout");
+  return { success: `Numéro ${number}.` };
+}

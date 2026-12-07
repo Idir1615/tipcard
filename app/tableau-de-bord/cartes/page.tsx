@@ -51,7 +51,9 @@ async function Cards({ searchParams }: { searchParams: PageProps<"/tableau-de-bo
   // Cartes envoyées par Insidy à cette entreprise, pas encore reliées à une boutique (migration 0019).
   const toInstall = readOnly ? [] : cards.filter((c) => c.status === "pending");
   // Numéro de chaque carte (1, 2, 3… par ordre de création dans l'entreprise), le même que dans l'admin Insidy.
-  const numberOf = new Map(cards.map((c, i) => [c.id, i + 1]));
+  // Numéro enregistré (migration 0021, modifiable par Insidy) ; sinon position dans la liste.
+  const numberOf = new Map(cards.map((c, i) => [c.id, c.number ?? i + 1]));
+  toInstall.sort((a, b) => (numberOf.get(a.id) ?? 0) - (numberOf.get(b.id) ?? 0));
   const filtered = cards.filter(
     (c) =>
       c.status !== "pending" &&

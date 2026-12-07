@@ -153,6 +153,8 @@ Même stack que DecoFlow, la plateforme de Thibault en production : il sait la m
 17. `0017_store_roles.sql` : rôles par magasin (admin d'organisation, responsable de magasin, collaborateur), cartes attribuées aux collaborateurs
 18. `0018_monthly_report.sql` : bilan mensuel par email (préférence par membre). Envoi : `/taches/rapport-mensuel` (Vercel Cron, `vercel.json`), variables `BREVO_API_KEY`, `EMAIL_SENDER`, `CRON_SECRET`
 19. `0019_short_codes_preassigned.sql` : code court à imprimer sur la carte (« K7M-4PX »), lots de cartes attribués à un client (« cartes à installer », sans code à taper), limite de 10 essais ratés par heure pour relier une carte
+20. `0020_quick_login.sql` : connexion rapide sur téléphone par QR (lien valable 5 min, usage unique)
+21. `0021_card_numbers.sql` : numéro de carte par entreprise (1, 2, 3…), attribué automatiquement, modifiable par l'admin Insidy
 
 ---
 

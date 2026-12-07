@@ -6,6 +6,8 @@ import { CreateBatchForm } from "@/components/admin/CreateBatchForm";
 import { AdminCardAction } from "@/components/admin/AdminCardAction";
 import { PageSkeleton } from "@/components/Skeleton";
 import { CopyLinkButton } from "@/components/CopyLinkButton";
+import { AdminForm } from "@/components/admin/AdminForm";
+import { adminSetCardNumber } from "@/app/admin/actions";
 import { UUID_PATTERN, cardUrl } from "@/lib/validation";
 import { formatShortCode } from "@/lib/short-code";
 
@@ -50,12 +52,15 @@ async function Cards({ searchParams }: { searchParams: PageProps<"/admin/cartes"
   const BASE_FIELDS = "id, code, name, status, batch_label, created_at, organization_id";
 
   const [first, { data: batchRows }, { data: orgs }] = await Promise.all([
-    buildQuery(`${BASE_FIELDS}, short_code`),
+    buildQuery(`${BASE_FIELDS}, short_code, number`),
     db.from("cards").select("batch_label").not("batch_label", "is", null),
     db.from("organizations").select("id, name").order("name"),
   ]);
-  const result = first.error ? await buildQuery(BASE_FIELDS) : first;
-  const cards = result.data as unknown as ({ id: string; code: string; short_code?: string; name: string | null; status: string; batch_label: string | null; organization_id: string | null; organizations: unknown; stores: unknown }[] | null);
+  // Replis : sans la colonne number (migration 0021), puis sans short_code (0019).
+  let result = first;
+  if (result.error) result = await buildQuery(`${BASE_FIELDS}, short_code`);
+  if (result.error) result = await buildQuery(BASE_FIELDS);
+  const cards = result.data as unknown as ({ id: string; code: string; short_code?: string; number?: number | null; name: string | null; status: string; batch_label: string | null; organization_id: string | null; organizations: unknown; stores: unknown }[] | null);
   const count = result.count;
 
   // Sections par entreprise (ordre alphabétique), cartes en stock à la fin.
@@ -69,7 +74,9 @@ async function Cards({ searchParams }: { searchParams: PageProps<"/admin/cartes"
   // Numéro de chaque carte dans son entreprise (1, 2, 3… par ordre de création), le même que voit le commerçant.
   const orgIdsOnPage = [...new Set((cards ?? []).map((c) => c.organization_id).filter((id): id is string => !!id))];
   const numberOf = new Map<string, number>();
-  if (orgIdsOnPage.length) {
+  const hasStoredNumbers = (cards ?? []).some((c) => c.number != null);
+  (cards ?? []).forEach((c) => c.number != null && numberOf.set(c.id, c.number));
+  if (orgIdsOnPage.length && !hasStoredNumbers) {
     const { data: orgCards } = await db.from("cards").select("id, organization_id").in("organization_id", orgIdsOnPage).order("created_at").order("id");
     const counters = new Map<string, number>();
     (orgCards ?? []).forEach((c) => {
@@ -78,6 +85,7 @@ async function Cards({ searchParams }: { searchParams: PageProps<"/admin/cartes"
       numberOf.set(c.id as string, n);
     });
   }
+  groupMap.forEach((g) => g.cards.sort((a, b) => (numberOf.get(a.id) ?? 1e9) - (numberOf.get(b.id) ?? 1e9)));
   const groups = [...groupMap.values()].sort((a, b) => (a.orgId ? 0 : 1) - (b.orgId ? 0 : 1) || a.name.localeCompare(b.name, "fr"));
   const batches = [...new Set((batchRows ?? []).map((b) => b.batch_label as string))].sort();
   const pageCount = Math.max(1, Math.ceil((count ?? 0) / PAGE_SIZE));
@@ -190,7 +198,21 @@ async function Cards({ searchParams }: { searchParams: PageProps<"/admin/cartes"
               const store = card.stores as unknown as { name: string } | null;
               return (
                 <tr key={card.id} className="border-t border-border align-top">
-                  <td className="p-3 text-base font-bold tabular-nums">{numberOf.has(card.id) ? numberOf.get(card.id) : <span className="text-muted">—</span>}</td>
+                  <td className="p-3">
+                    {numberOf.has(card.id) ? (
+                      <details>
+                        <summary className="cursor-pointer text-base font-bold tabular-nums hover:text-accent" title="Changer le numéro">
+                          {numberOf.get(card.id)}
+                        </summary>
+                        <AdminForm action={adminSetCardNumber} submitLabel="OK" className="mt-1 flex items-center gap-1">
+                          <input type="hidden" name="card_id" value={card.id} />
+                          <input name="number" type="number" min={1} max={9999} required defaultValue={numberOf.get(card.id)} className="w-16 rounded-lg border border-border bg-subtle px-2 py-1" />
+                        </AdminForm>
+                      </details>
+                    ) : (
+                      <span className="text-muted">—</span>
+                    )}
+                  </td>
                   <td className="p-3 font-mono">
                     {card.code}
                     {card.short_code && <span className="block text-xs text-muted">{formatShortCode(card.short_code)}</span>}

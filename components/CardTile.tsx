@@ -18,6 +18,7 @@ export type CardData = {
   destination_url: string | null;
   assigned_user_id?: string | null;
   short_code?: string; // migration 0019
+  number?: number | null; // migration 0021
 };
 
 const STATUS = {
