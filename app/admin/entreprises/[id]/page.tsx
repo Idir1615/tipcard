@@ -6,7 +6,7 @@ import { requireAdmin } from "@/lib/admin";
 import { listAllUsers } from "@/lib/admin-users";
 import { computeStats, formatEvolution, querySince, type ScanRow } from "@/lib/stats";
 import { UUID_PATTERN } from "@/lib/validation";
-import { adminAddMember, adminRemoveMember, adminRenameOrganization, adminSetMemberRole } from "@/app/admin/actions";
+import { adminAddMember, adminDeleteOrganization, adminRemoveMember, adminRenameOrganization, adminSetMemberRole } from "@/app/admin/actions";
 import { AdminForm } from "@/components/admin/AdminForm";
 import { adminInput, adminLabel, formatDate } from "@/components/admin/ui";
 import { PageSkeleton } from "@/components/Skeleton";
@@ -178,6 +178,21 @@ async function Organization({ params }: { params: PageProps<"/admin/entreprises/
             </table>
           </div>
         )}
+      </section>
+      <section className="rounded-2xl border border-error bg-card p-6">
+        <h2 className="text-2xl text-error">Supprimer l&apos;entreprise</h2>
+        <ul className="mt-2 list-disc pl-5 text-sm text-muted">
+          <li>Ses boutiques, ses statistiques (scans), ses sites et ses invitations sont supprimés définitivement.</li>
+          <li>Ses cartes sont remises en stock (vierges) et pourront servir à un autre client.</li>
+          <li>Les comptes des membres restent, sans entreprise : bloquez-les ou supprimez-les dans Utilisateurs si besoin.</li>
+        </ul>
+        <AdminForm action={adminDeleteOrganization} submitLabel="Supprimer définitivement" danger className="mt-4 flex flex-wrap items-end gap-3">
+          <input type="hidden" name="organization_id" value={org.id} />
+          <label className={adminLabel}>
+            Pour confirmer, tapez « {org.name} »
+            <input name="confirm_name" required autoComplete="off" className={adminInput} />
+          </label>
+        </AdminForm>
       </section>
     </div>
   );

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdminCardAction } from "@/components/admin/AdminCardAction";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { requireAdmin } from "@/lib/admin";
@@ -27,6 +28,7 @@ async function Users() {
   const membership = new Map((members.data ?? []).map((m) => [m.user_id, m]));
   const orgName = new Map((orgs.data ?? []).map((o) => [o.id, o.name]));
   const adminIds = new Set((admins.data ?? []).map((a) => a.user_id));
+  const now = new Date().getTime(); // page dynamique (connection()) : lu une fois par requête
   const sorted = [...users].sort((a, b) => b.created_at.localeCompare(a.created_at));
 
   return (
@@ -47,16 +49,20 @@ async function Users() {
               <th className="p-3 font-normal">Email confirmé</th>
               <th className="p-3 font-normal">Dernière connexion</th>
               <th className="p-3 font-normal">Entreprise</th>
+              <th className="p-3 font-normal">Actions</th>
             </tr>
           </thead>
           <tbody>
             {sorted.map((user) => {
               const m = membership.get(user.id);
+              const blocked = Boolean(user.banned_until && Date.parse(user.banned_until) > now);
+              const protectedAccount = adminIds.has(user.id);
               return (
                 <tr key={user.id} className="border-t border-border">
                   <td className="p-3 font-medium">
                     {user.email}
                     {adminIds.has(user.id) && <span className="ml-2 rounded-full bg-foreground px-2 py-0.5 text-xs text-background">Admin</span>}
+                    {blocked && <span className="ml-2 rounded-full border border-error px-2 py-0.5 text-xs text-error">Bloqué</span>}
                   </td>
                   <td className="p-3 text-muted">{formatDate(user.created_at)}</td>
                   <td className="p-3">{user.email_confirmed_at ? "Oui" : <span className="text-error">Non</span>}</td>
@@ -64,10 +70,25 @@ async function Users() {
                   <td className="p-3">
                     {m ? (
                       <Link href={`/admin/entreprises/${m.organization_id}`} className="underline hover:text-accent">
-                        {orgName.get(m.organization_id)} ({m.role === "owner" ? "propriétaire" : "gestionnaire"})
+                        {orgName.get(m.organization_id)} ({m.role === "owner" ? "admin" : m.role === "manager" ? "responsable" : "collaborateur"})
                       </Link>
                     ) : (
                       <span className="text-muted">Aucune</span>
+                    )}
+                  </td>
+                  <td className="flex flex-col gap-1 p-3">
+                    {protectedAccount ? (
+                      <span className="text-xs text-muted">—</span>
+                    ) : (
+                      <>
+                        <AdminCardAction
+                          action="adminSetUserBlocked"
+                          fields={{ user_id: user.id, blocked: blocked ? "false" : "true" }}
+                          label={blocked ? "Débloquer" : "Bloquer"}
+                          confirmLabel={blocked ? "Confirmer le déblocage" : "Confirmer le blocage"}
+                        />
+                        <AdminCardAction action="adminDeleteUser" fields={{ user_id: user.id }} label="Supprimer" confirmLabel="Supprimer définitivement" />
+                      </>
                     )}
                   </td>
                 </tr>

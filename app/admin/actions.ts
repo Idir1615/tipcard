@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath, updateTag } from "next/cache";
+import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/admin";
 import { generateCardCodes } from "@/lib/card-codes";
 import { findUserByEmail } from "@/lib/admin-users";
@@ -153,4 +154,96 @@ export async function adminReviewDomain(_state: AdminFormState, formData: FormDa
   revalidatePath("/admin", "layout");
   revalidatePath("/tableau-de-bord", "layout");
   return { success: status === "approved" ? "Domaine validé." : "Domaine refusé : les cartes qui y pointaient n'y redirigent plus." };
+}
+
+// ============================================================
+// Comptes utilisateurs : bloquer / débloquer / supprimer (API d'administration Supabase, clé secrète).
+// Garde-fous : jamais soi-même ni un autre super admin ; jamais le dernier admin d'une entreprise.
+// Chaque action est écrite dans le journal admin.
+// ============================================================
+
+const BAN_FOREVER = "876000h"; // ~100 ans : Supabase n'a pas de blocage « illimité »
+
+async function checkUserTarget(userId: string) {
+  const { db, user } = await requireAdmin();
+  if (!UUID_PATTERN.test(userId)) return { error: "Action impossible." } as const;
+  if (userId === user.id) return { error: "Vous ne pouvez pas agir sur votre propre compte." } as const;
+  const { data: isTargetAdmin } = await db.from("platform_admins").select("user_id").eq("user_id", userId).maybeSingle();
+  if (isTargetAdmin) return { error: "Impossible : ce compte est super admin." } as const;
+  return { db, admin: user } as const;
+}
+
+async function logUserAction(db: Awaited<ReturnType<typeof requireAdmin>>["db"], adminId: string, action: string, userId: string, email: string | undefined) {
+  await db.from("admin_audit_log").insert({ admin_id: adminId, action, target: userId, details: { email: email ?? null } });
+}
+
+export async function adminSetUserBlocked(_state: AdminFormState, formData: FormData): Promise<AdminFormState> {
+  const userId = readText(formData, "user_id");
+  const blocked = readText(formData, "blocked") === "true";
+  const target = await checkUserTarget(userId);
+  if ("error" in target) return { error: target.error };
+
+  const { data, error } = await target.db.auth.admin.updateUserById(userId, { ban_duration: blocked ? BAN_FOREVER : "none" });
+  if (error) return { error: "Modification impossible. Réessayez." };
+  await logUserAction(target.db, target.admin.id, blocked ? "block_user" : "unblock_user", userId, data.user?.email);
+  revalidatePath("/admin/utilisateurs");
+  return { success: blocked ? "Compte bloqué : il ne peut plus se connecter." : "Compte débloqué." };
+}
+
+export async function adminDeleteUser(_state: AdminFormState, formData: FormData): Promise<AdminFormState> {
+  const userId = readText(formData, "user_id");
+  const target = await checkUserTarget(userId);
+  if ("error" in target) return { error: target.error };
+  const { db } = target;
+
+  // Dernier admin d'une entreprise : on refuse, sinon l'entreprise n'a plus personne pour la gérer.
+  const { data: member } = await db.from("organization_members").select("organization_id, role").eq("user_id", userId).maybeSingle();
+  if (member?.role === "owner") {
+    const { count } = await db
+      .from("organization_members")
+      .select("user_id", { count: "exact", head: true })
+      .eq("organization_id", member.organization_id)
+      .eq("role", "owner")
+      .neq("user_id", userId);
+    if (!count) return { error: "Impossible : c'est le dernier admin de son entreprise. Nommez d'abord un autre admin (page de l'entreprise)." };
+  }
+
+  const { data: found } = await db.auth.admin.getUserById(userId);
+  const { error } = await db.auth.admin.deleteUser(userId);
+  if (error) return { error: "Suppression impossible (compte lié à d'autres données). Bloquez-le plutôt." };
+  await logUserAction(db, target.admin.id, "delete_user", userId, found.user?.email);
+  revalidatePath("/admin", "layout");
+  return { success: "Compte supprimé." };
+}
+
+// Supprimer une entreprise (admin Insidy). Pour éviter une erreur, il faut retaper son nom exact.
+// - Les cartes physiques sont remises EN STOCK (vierges), réutilisables pour un autre client.
+// - Boutiques, membres (rattachements), scans, sites, invitations : supprimés (cascade de la base).
+// - Les COMPTES des membres restent (sans entreprise) : à bloquer ou supprimer à part si besoin.
+export async function adminDeleteOrganization(_state: AdminFormState, formData: FormData): Promise<AdminFormState> {
+  const { db, user } = await requireAdmin();
+  const orgId = readText(formData, "organization_id");
+  const typedName = readText(formData, "confirm_name");
+  if (!UUID_PATTERN.test(orgId)) return { error: "Action impossible." };
+
+  const { data: org } = await db.from("organizations").select("id, name").eq("id", orgId).maybeSingle();
+  if (!org) return { error: "Entreprise introuvable." };
+  if (typedName !== org.name) return { error: "Le nom ne correspond pas. Retapez-le exactement pour confirmer." };
+
+  // Cartes notées AVANT la suppression (la base met ensuite leur entreprise à vide).
+  const { data: cards } = await db.from("cards").select("id").eq("organization_id", orgId);
+  const cardIds = (cards ?? []).map((c) => c.id as string);
+
+  const { error } = await db.from("organizations").delete().eq("id", orgId);
+  if (error) return { error: "Suppression impossible. Réessayez." };
+
+  if (cardIds.length) {
+    await db
+      .from("cards")
+      .update({ status: "pending", organization_id: null, store_id: null, name: null, activated_at: null, assigned_user_id: null, destination_type: "google_review", destination_url: null })
+      .in("id", cardIds);
+  }
+  await db.from("admin_audit_log").insert({ admin_id: user.id, action: "delete_organization", target: orgId, details: { name: org.name, cards_to_stock: cardIds.length } });
+  revalidatePath("/admin", "layout");
+  redirect("/admin/entreprises");
 }

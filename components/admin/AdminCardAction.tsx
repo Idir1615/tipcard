@@ -1,11 +1,11 @@
 "use client";
 
 import { useActionState } from "react";
-import { adminDetachCard, adminSetCardStatus, type AdminFormState } from "@/app/admin/actions";
+import { adminDeleteUser, adminDetachCard, adminSetCardStatus, adminSetUserBlocked, type AdminFormState } from "@/app/admin/actions";
 
-const ACTIONS = { adminSetCardStatus, adminDetachCard };
+const ACTIONS = { adminSetCardStatus, adminDetachCard, adminSetUserBlocked, adminDeleteUser };
 
-// Action admin sur une carte, avec confirmation et résultat (enregistrée dans le journal par la base).
+// Action admin sur une carte ou un compte, avec confirmation et résultat (enregistrée dans le journal par la base).
 export function AdminCardAction({ action, fields, label, confirmLabel }: { action: keyof typeof ACTIONS; fields: Record<string, string>; label: string; confirmLabel: string }) {
   const [state, formAction, pending] = useActionState<AdminFormState, FormData>(ACTIONS[action], undefined);
   return (
