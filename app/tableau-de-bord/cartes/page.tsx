@@ -9,7 +9,6 @@ import { evolution } from "@/lib/stats";
 import { CardTile } from "@/components/CardTile";
 import { StoreMapPanel } from "@/components/StoreMapPanel";
 import { ActivateCardForm } from "@/components/ActivateCardForm";
-import { QuickLoginQr } from "@/components/QuickLoginQr";
 import { formatShortCode } from "@/lib/short-code";
 import { PageSkeleton } from "@/components/Skeleton";
 
@@ -201,54 +200,23 @@ async function Cards({ searchParams }: { searchParams: PageProps<"/tableau-de-bo
         </section>
       )}
 
-      {!readOnly && (
-      <section id="activer" className={`rounded-2xl border bg-card p-6 md:max-w-3xl ${activateCode ? "order-first border-accent" : "border-border"}`}>
-        <h2 className="mb-4 text-2xl">Relier une carte</h2>
-        {stores.length === 0 ? (
-          <p className="text-sm text-muted">
-            Ajoutez d&apos;abord une boutique dans{" "}
-            <Link href="/tableau-de-bord/boutiques" className="underline">
-              Mes boutiques
-            </Link>
-            .
-          </p>
-        ) : activateCode ? (
-          // Arrivée depuis le scan d'une carte : le code est déjà connu, formulaire direct.
-          <>
-            <p className="mb-4 text-sm text-muted">Carte scannée : choisissez sa boutique et donnez-lui un nom.</p>
-            <ActivateCardForm stores={stores.map(({ id, name }) => ({ id, name }))} initialCode={activateCode} />
-          </>
-        ) : (
-          <div className="flex flex-col gap-6">
-            <div className="flex flex-col gap-6 md:flex-row md:items-center">
-              <ol className="flex flex-1 flex-col gap-3 text-sm">
-                <li className="flex gap-3">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent font-bold">1</span>
-                  <span>Ouvrez ce site sur votre téléphone et connectez-vous (sur ordinateur : bouton « Me connecter sur mon téléphone »).</span>
-                </li>
-                <li className="flex gap-3">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent font-bold">2</span>
-                  <span>Approchez le téléphone de la carte.</span>
-                </li>
-                <li className="flex gap-3">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent font-bold">3</span>
-                  <span>Touchez « Relier cette carte à ma boutique », choisissez la boutique : c&apos;est prêt.</span>
-                </li>
-              </ol>
-              {/* Sur ordinateur seulement : QR de connexion directe sur le téléphone (migration 0020). */}
-              <div className="hidden md:block">
-                <QuickLoginQr />
-              </div>
-            </div>
-            <details className="border-t border-border pt-4 text-sm">
-              <summary className="cursor-pointer text-muted hover:text-foreground">J&apos;ai un code</summary>
-              <div className="mt-4">
-                <ActivateCardForm stores={stores.map(({ id, name }) => ({ id, name }))} />
-              </div>
-            </details>
+      {/* Arrivée depuis le scan d'une carte vierge : formulaire direct, code déjà rempli. */}
+      {!readOnly && activateCode && stores.length > 0 && (
+        <section id="activer" className="order-first rounded-2xl border border-accent bg-card p-6 md:max-w-xl">
+          <h2 className="mb-2 text-2xl">Relier cette carte</h2>
+          <p className="mb-4 text-sm text-muted">Carte scannée : choisissez sa boutique et donnez-lui un nom.</p>
+          <ActivateCardForm stores={stores.map(({ id, name }) => ({ id, name }))} initialCode={activateCode} />
+        </section>
+      )}
+
+      {/* Secours (rare) : carte vendue depuis le stock ou redonnée. Les cartes envoyées par Insidy sont dans « à installer ». */}
+      {!readOnly && !activateCode && stores.length > 0 && (
+        <details className="text-sm md:max-w-xl">
+          <summary className="cursor-pointer text-muted hover:text-foreground">Une carte n&apos;apparaît pas ? Saisir son code</summary>
+          <div className="mt-4 rounded-2xl border border-border bg-card p-6">
+            <ActivateCardForm stores={stores.map(({ id, name }) => ({ id, name }))} />
           </div>
-        )}
-      </section>
+        </details>
       )}
     </div>
   );
