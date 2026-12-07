@@ -237,20 +237,25 @@ export async function adminDeleteOrganization(_state: AdminFormState, formData: 
 
 // Cœur commun : cartes remises en stock, entreprise supprimée (cascade), journal. Renvoie false si échec.
 async function deleteOrganizationCore(db: Awaited<ReturnType<typeof requireAdmin>>["db"], adminId: string, org: { id: string; name: string }) {
-  // Cartes notées AVANT la suppression (la base met ensuite leur entreprise à vide).
-  const { data: cards } = await db.from("cards").select("id").eq("organization_id", org.id);
-  const cardIds = (cards ?? []).map((c) => c.id as string);
-
-  const { error } = await db.from("organizations").delete().eq("id", org.id);
-  if (error) return false;
-
-  if (cardIds.length) {
-    await db
-      .from("cards")
-      .update({ status: "pending", organization_id: null, store_id: null, name: null, activated_at: null, assigned_user_id: null, destination_type: "google_review", destination_url: null })
-      .in("id", cardIds);
+  // 1) Cartes remises en stock AVANT la suppression : la base interdit une carte active sans entreprise
+  //    (sinon la suppression de l'entreprise échoue).
+  const reset = { status: "pending", organization_id: null, store_id: null, name: null, activated_at: null, destination_type: "google_review", destination_url: null };
+  let { data: cards, error: cardsError } = await db.from("cards").update({ ...reset, assigned_user_id: null }).eq("organization_id", org.id).select("id");
+  // Base sans la migration 0017 (pas de colonne assigned_user_id) : même remise en stock sans cette colonne.
+  if (cardsError) ({ data: cards, error: cardsError } = await db.from("cards").update(reset).eq("organization_id", org.id).select("id"));
+  if (cardsError) {
+    console.error("delete organization: remise en stock des cartes", cardsError.message);
+    return false;
   }
-  await db.from("admin_audit_log").insert({ admin_id: adminId, action: "delete_organization", target: org.id, details: { name: org.name, cards_to_stock: cardIds.length } });
+
+  // 2) Entreprise supprimée (boutiques, membres, scans, sites, invitations : cascade).
+  const { error } = await db.from("organizations").delete().eq("id", org.id);
+  if (error) {
+    console.error("delete organization:", error.message);
+    return false;
+  }
+
+  await db.from("admin_audit_log").insert({ admin_id: adminId, action: "delete_organization", target: org.id, details: { name: org.name, cards_to_stock: cards?.length ?? 0 } });
   return true;
 }
 
