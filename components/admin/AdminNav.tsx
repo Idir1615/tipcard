@@ -14,8 +14,8 @@ const LINKS = [
   { href: "/admin/journal", label: "Journal" },
 ];
 
-// Menu de l'espace admin.
-export function AdminNav() {
+// Menu de l'espace admin. badges : nombre de choses à traiter par page (bulle orange), calculé côté serveur.
+export function AdminNav({ badges = {} }: { badges?: Record<string, number> }) {
   const pathname = usePathname();
   const isActive = (href: string) => (href === "/admin" ? pathname === href : pathname.startsWith(href));
 
@@ -31,7 +31,17 @@ export function AdminNav() {
                 isActive(link.href) ? "bg-foreground font-medium text-background" : "text-muted hover:bg-subtle hover:text-foreground"
               }`}
             >
-              {link.label}
+              <span className="flex items-center justify-between gap-2">
+                {link.label}
+                {(badges[link.href] ?? 0) > 0 && (
+                  <span
+                    aria-label={`${badges[link.href]} à traiter`}
+                    className="min-w-5 rounded-full bg-accent px-1.5 text-center text-xs leading-5 font-bold text-foreground tabular-nums"
+                  >
+                    {badges[link.href]! > 99 ? "99+" : badges[link.href]}
+                  </span>
+                )}
+              </span>
             </Link>
           </li>
         ))}
