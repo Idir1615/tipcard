@@ -230,12 +230,19 @@ export async function adminDeleteOrganization(_state: AdminFormState, formData: 
   if (!org) return { error: "Entreprise introuvable." };
   if (typedName !== org.name) return { error: "Le nom ne correspond pas. Retapez-le exactement pour confirmer." };
 
+  if (!(await deleteOrganizationCore(db, user.id, org))) return { error: "Suppression impossible. Réessayez." };
+  revalidatePath("/admin", "layout");
+  redirect("/admin/entreprises");
+}
+
+// Cœur commun : cartes remises en stock, entreprise supprimée (cascade), journal. Renvoie false si échec.
+async function deleteOrganizationCore(db: Awaited<ReturnType<typeof requireAdmin>>["db"], adminId: string, org: { id: string; name: string }) {
   // Cartes notées AVANT la suppression (la base met ensuite leur entreprise à vide).
-  const { data: cards } = await db.from("cards").select("id").eq("organization_id", orgId);
+  const { data: cards } = await db.from("cards").select("id").eq("organization_id", org.id);
   const cardIds = (cards ?? []).map((c) => c.id as string);
 
-  const { error } = await db.from("organizations").delete().eq("id", orgId);
-  if (error) return { error: "Suppression impossible. Réessayez." };
+  const { error } = await db.from("organizations").delete().eq("id", org.id);
+  if (error) return false;
 
   if (cardIds.length) {
     await db
@@ -243,7 +250,34 @@ export async function adminDeleteOrganization(_state: AdminFormState, formData: 
       .update({ status: "pending", organization_id: null, store_id: null, name: null, activated_at: null, assigned_user_id: null, destination_type: "google_review", destination_url: null })
       .in("id", cardIds);
   }
-  await db.from("admin_audit_log").insert({ admin_id: user.id, action: "delete_organization", target: orgId, details: { name: org.name, cards_to_stock: cardIds.length } });
+  await db.from("admin_audit_log").insert({ admin_id: adminId, action: "delete_organization", target: org.id, details: { name: org.name, cards_to_stock: cardIds.length } });
+  return true;
+}
+
+// Dernier admin d'une entreprise : supprimer le compte ET son entreprise en une fois.
+// Refusé s'il reste d'autres membres (on ne supprime pas leur entreprise par ricochet).
+export async function adminDeleteUserAndOrganization(_state: AdminFormState, formData: FormData): Promise<AdminFormState> {
+  const userId = readText(formData, "user_id");
+  const target = await checkUserTarget(userId);
+  if ("error" in target) return { error: target.error };
+  const { db } = target;
+
+  const { data: member } = await db.from("organization_members").select("organization_id, role").eq("user_id", userId).maybeSingle();
+  if (!member || member.role !== "owner") return { error: "Ce compte n'est admin d'aucune entreprise." };
+  const { count: others } = await db
+    .from("organization_members")
+    .select("user_id", { count: "exact", head: true })
+    .eq("organization_id", member.organization_id)
+    .neq("user_id", userId);
+  if (others) return { error: "D'autres membres sont dans cette entreprise : supprimez-la depuis sa page." };
+
+  const { data: org } = await db.from("organizations").select("id, name").eq("id", member.organization_id).maybeSingle();
+  if (!org || !(await deleteOrganizationCore(db, target.admin.id, org))) return { error: "Suppression de l'entreprise impossible. Réessayez." };
+
+  const { data: found } = await db.auth.admin.getUserById(userId);
+  const { error } = await db.auth.admin.deleteUser(userId);
+  if (error) return { error: "Entreprise supprimée, mais le compte n'a pas pu l'être. Réessayez « Supprimer »." };
+  await logUserAction(db, target.admin.id, "delete_user", userId, found.user?.email);
   revalidatePath("/admin", "layout");
-  redirect("/admin/entreprises");
+  return { success: `Compte et entreprise « ${org.name} » supprimés.` };
 }

@@ -25,6 +25,9 @@ async function Users() {
     db.from("organizations").select("id, name"),
     db.from("platform_admins").select("user_id"),
   ]);
+  // Comptes seuls dans leur entreprise (admin sans autre membre) : suppression compte + entreprise possible.
+  const membersPerOrg = new Map<string, number>();
+  (members.data ?? []).forEach((m) => membersPerOrg.set(m.organization_id, (membersPerOrg.get(m.organization_id) ?? 0) + 1));
   const membership = new Map((members.data ?? []).map((m) => [m.user_id, m]));
   const orgName = new Map((orgs.data ?? []).map((o) => [o.id, o.name]));
   const adminIds = new Set((admins.data ?? []).map((a) => a.user_id));
@@ -88,6 +91,14 @@ async function Users() {
                           confirmLabel={blocked ? "Confirmer le déblocage" : "Confirmer le blocage"}
                         />
                         <AdminCardAction action="adminDeleteUser" fields={{ user_id: user.id }} label="Supprimer" confirmLabel="Supprimer définitivement" />
+                        {m?.role === "owner" && membersPerOrg.get(m.organization_id) === 1 && (
+                          <AdminCardAction
+                            action="adminDeleteUserAndOrganization"
+                            fields={{ user_id: user.id }}
+                            label={`Supprimer le compte et l'entreprise « ${orgName.get(m.organization_id) ?? ""} »`}
+                            confirmLabel="Tout supprimer définitivement"
+                          />
+                        )}
                       </>
                     )}
                   </td>
