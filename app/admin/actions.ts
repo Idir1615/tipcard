@@ -289,3 +289,17 @@ export async function adminDeleteUserAndOrganization(_state: AdminFormState, for
   revalidatePath("/admin", "layout");
   return { success: `Compte et entreprise « ${org.name} » supprimés.` };
 }
+
+// Supprimer une carte (admin Insidy) : la carte disparaît avec ses scans. Son lien ne mène plus nulle part
+// (page « carte indisponible ») : à réserver aux cartes perdues, cassées, ou créées par erreur.
+export async function adminDeleteCard(_state: AdminFormState, formData: FormData): Promise<AdminFormState> {
+  const { db, user } = await requireAdmin();
+  const cardId = readText(formData, "card_id");
+  if (!UUID_PATTERN.test(cardId)) return { error: "Action impossible." };
+
+  const { data: card, error } = await db.from("cards").delete().eq("id", cardId).select("code, organization_id, name").maybeSingle();
+  if (error || !card) return { error: "Suppression impossible. Réessayez." };
+  await db.from("admin_audit_log").insert({ admin_id: user.id, action: "delete_card", target: cardId, details: { code: card.code, organization_id: card.organization_id, name: card.name } });
+  revalidatePath("/admin", "layout");
+  return { success: "Carte supprimée." };
+}

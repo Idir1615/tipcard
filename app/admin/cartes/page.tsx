@@ -168,6 +168,13 @@ async function Cards({ searchParams }: { searchParams: PageProps<"/admin/cartes"
                         <AdminCardAction action="adminDetachCard" fields={{ card_id: card.id }} label="Retirer de l'entreprise" confirmLabel="Confirmer le retrait" />
                       </>
                     )}
+                    {/* Supprimer : carte perdue, cassée ou créée par erreur. Ses scans disparaissent avec elle. */}
+                    <AdminCardAction
+                      action="adminDeleteCard"
+                      fields={{ card_id: card.id }}
+                      label="Supprimer"
+                      confirmLabel={card.status === "pending" ? "Supprimer la carte" : "Supprimer (la carte et ses scans)"}
+                    />
                   </td>
                 </tr>
               );
