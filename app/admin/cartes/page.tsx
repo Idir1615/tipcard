@@ -6,7 +6,7 @@ import { CreateBatchForm } from "@/components/admin/CreateBatchForm";
 import { AdminCardAction } from "@/components/admin/AdminCardAction";
 import { PageSkeleton } from "@/components/Skeleton";
 import { CopyLinkButton } from "@/components/CopyLinkButton";
-import { cardUrl } from "@/lib/validation";
+import { UUID_PATTERN, cardUrl } from "@/lib/validation";
 import { formatShortCode } from "@/lib/short-code";
 
 const PAGE_SIZE = 50;
@@ -28,6 +28,8 @@ async function Cards({ searchParams }: { searchParams: PageProps<"/admin/cartes"
   const status = typeof params.statut === "string" && params.statut in STATUS ? params.statut : "";
   const batch = typeof params.lot === "string" ? params.lot.slice(0, 60) : "";
   const page = Math.max(1, Number(params.page) || 1);
+  // Filtre par entreprise : id d'entreprise, ou « stock » pour les cartes vierges sans client.
+  const orgFilter = typeof params.entreprise === "string" && (params.entreprise === "stock" || UUID_PATTERN.test(params.entreprise)) ? params.entreprise : "";
 
   // Requête filtrée et paginée côté base (prévu pour des milliers de cartes).
   // short_code : migration 0019 (repli sans la colonne tant qu'elle n'est pas exécutée).
@@ -35,11 +37,14 @@ async function Cards({ searchParams }: { searchParams: PageProps<"/admin/cartes"
     let query = db
       .from("cards")
       .select(`${fields}, organizations(name), stores(name)`, { count: "exact" })
+      // Rangement par entreprise (cartes d'une même entreprise regroupées, stock à la fin), puis les plus récentes.
+      .order("organization_id", { ascending: true, nullsFirst: false })
       .order("created_at", { ascending: false })
       .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
     if (search) query = search.length === 6 && fields.includes("short_code") ? query.or(`code.ilike.%${search}%,short_code.eq.${search.toUpperCase()}`) : query.ilike("code", `%${search}%`);
     if (status) query = query.eq("status", status);
     if (batch) query = query.eq("batch_label", batch);
+    if (orgFilter) query = orgFilter === "stock" ? query.is("organization_id", null) : query.eq("organization_id", orgFilter);
     return query;
   };
   const BASE_FIELDS = "id, code, name, status, batch_label, created_at, organization_id";
@@ -52,10 +57,20 @@ async function Cards({ searchParams }: { searchParams: PageProps<"/admin/cartes"
   const result = first.error ? await buildQuery(BASE_FIELDS) : first;
   const cards = result.data as unknown as ({ id: string; code: string; short_code?: string; name: string | null; status: string; batch_label: string | null; organization_id: string | null; organizations: unknown; stores: unknown }[] | null);
   const count = result.count;
+
+  // Sections par entreprise (ordre alphabétique), cartes en stock à la fin.
+  const groupMap = new Map<string, { key: string; orgId: string | null; name: string; cards: NonNullable<typeof cards> }>();
+  (cards ?? []).forEach((card) => {
+    const key = card.organization_id ?? "stock";
+    const orgName = (card.organizations as { name: string } | null)?.name ?? "Entreprise";
+    if (!groupMap.has(key)) groupMap.set(key, { key, orgId: card.organization_id, name: card.organization_id ? orgName : "Stock (cartes vierges, sans client)", cards: [] });
+    groupMap.get(key)!.cards.push(card);
+  });
+  const groups = [...groupMap.values()].sort((a, b) => (a.orgId ? 0 : 1) - (b.orgId ? 0 : 1) || a.name.localeCompare(b.name, "fr"));
   const batches = [...new Set((batchRows ?? []).map((b) => b.batch_label as string))].sort();
   const pageCount = Math.max(1, Math.ceil((count ?? 0) / PAGE_SIZE));
   const pageLink = (p: number) => {
-    const q = new URLSearchParams({ ...(search && { q: search }), ...(status && { statut: status }), ...(batch && { lot: batch }), ...(p > 1 && { page: String(p) }) });
+    const q = new URLSearchParams({ ...(search && { q: search }), ...(status && { statut: status }), ...(batch && { lot: batch }), ...(orgFilter && { entreprise: orgFilter }), ...(p > 1 && { page: String(p) }) });
     return `/admin/cartes${q.size ? `?${q}` : ""}`;
   };
 
@@ -78,6 +93,18 @@ async function Cards({ searchParams }: { searchParams: PageProps<"/admin/cartes"
         <label className="flex flex-col gap-1 font-medium">
           Code
           <input name="q" defaultValue={search} placeholder="Ex. : QXopA58jdZ ou K7M4PX" className="rounded-lg border border-border bg-subtle px-3 py-2 font-mono font-normal" />
+        </label>
+        <label className="flex flex-col gap-1 font-medium">
+          Entreprise
+          <select name="entreprise" defaultValue={orgFilter} className="rounded-lg border border-border bg-subtle px-3 py-2 font-normal">
+            <option value="">Toutes</option>
+            <option value="stock">Stock (sans client)</option>
+            {(orgs ?? []).map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.name}
+              </option>
+            ))}
+          </select>
         </label>
         <label className="flex flex-col gap-1 font-medium">
           Statut
@@ -122,15 +149,30 @@ async function Cards({ searchParams }: { searchParams: PageProps<"/admin/cartes"
               <th className="p-3 font-normal">Code</th>
               <th className="p-3 font-normal">Statut</th>
               <th className="p-3 font-normal">Lot</th>
-              <th className="p-3 font-normal">Entreprise / boutique</th>
+              <th className="p-3 font-normal">Boutique</th>
               <th className="p-3 font-normal">Nom</th>
               <th className="p-3 font-normal">Lien de la puce</th>
               <th className="p-3 font-normal">QR</th>
               <th className="p-3 font-normal">Actions</th>
             </tr>
           </thead>
-          <tbody>
-            {(cards ?? []).map((card) => {
+          {groups.map((group) => (
+          <tbody key={group.key} className="border-t-2 border-border">
+            <tr className="bg-subtle">
+              <th colSpan={8} className="p-3 text-left font-medium">
+                {group.orgId ? (
+                  <Link href={`/admin/entreprises/${group.orgId}`} className="underline hover:text-accent">
+                    {group.name}
+                  </Link>
+                ) : (
+                  <span className="text-muted">{group.name}</span>
+                )}
+                <span className="ml-2 text-xs font-normal text-muted">
+                  {group.cards.length} carte{group.cards.length > 1 ? "s" : ""}
+                </span>
+              </th>
+            </tr>
+            {group.cards.map((card) => {
               const org = card.organizations as unknown as { name: string } | null;
               const store = card.stores as unknown as { name: string } | null;
               return (
@@ -141,7 +183,7 @@ async function Cards({ searchParams }: { searchParams: PageProps<"/admin/cartes"
                   </td>
                   <td className="p-3">{card.status === "pending" && card.organization_id ? "À installer" : STATUS[card.status as keyof typeof STATUS]}</td>
                   <td className="p-3 text-muted">{card.batch_label ?? "—"}</td>
-                  <td className="p-3">{org ? `${org.name} / ${store?.name ?? "—"}` : <span className="text-muted">Stock</span>}</td>
+                  <td className="p-3">{org ? (store?.name ?? <span className="text-muted">À choisir par le client</span>) : <span className="text-muted">—</span>}</td>
                   <td className="p-3">{card.name ?? "—"}</td>
                   {/* Lien à écrire dans la puce NFC (ex. avec l'appli NFC Tools). */}
                   <td className="p-3">
@@ -180,6 +222,7 @@ async function Cards({ searchParams }: { searchParams: PageProps<"/admin/cartes"
               );
             })}
           </tbody>
+          ))}
         </table>
         {(cards ?? []).length === 0 && <p className="p-6 text-center text-sm text-muted">Aucune carte ne correspond.</p>}
       </div>
