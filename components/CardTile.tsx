@@ -17,6 +17,7 @@ export type CardData = {
   destination_type: "google_review" | "website";
   destination_url: string | null;
   assigned_user_id?: string | null;
+  short_code?: string; // migration 0019
 };
 
 const STATUS = {

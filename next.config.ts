@@ -15,6 +15,8 @@ const SECURITY_HEADERS = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Développement uniquement : ouvrir le site local depuis un téléphone du même Wi-Fi (adresse 192.168.x.x).
+  allowedDevOrigins: ["192.168.*.*"],
   async headers() {
     return [{ source: "/:path*", headers: SECURITY_HEADERS }];
   },

@@ -94,7 +94,20 @@ async function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6 p-4 md:flex-row md:gap-10 md:p-6">
       <aside className="md:w-52 md:shrink-0 print:hidden">
-        <p className="mb-3 hidden truncate px-4 text-xs font-medium tracking-wide text-muted uppercase md:block">{organization.name}</p>
+        {/* Nom de l'entreprise : raccourci vers Paramètres → Entreprise pour l'admin (seul autorisé à le modifier). */}
+        {membership?.role === "owner" ? (
+          <Link
+            href="/tableau-de-bord/parametres#entreprise"
+            title="Modifier le nom de l'entreprise"
+            className="group mb-3 hidden items-center gap-2 px-4 text-xs font-medium tracking-wide text-muted uppercase hover:text-foreground md:flex"
+          >
+            <span className="truncate">{organization.name}</span>
+            <span aria-hidden className="text-sm normal-case opacity-60 group-hover:opacity-100">✎</span>
+            <span className="sr-only">Modifier le nom de l&apos;entreprise</span>
+          </Link>
+        ) : (
+          <p className="mb-3 hidden truncate px-4 text-xs font-medium tracking-wide text-muted uppercase md:block">{organization.name}</p>
+        )}
         {membership && <p className="mb-3 hidden px-4 text-xs text-muted md:block">{ROLE_LABELS[membership.role]}</p>}
         <div className="mb-3 md:px-4">
           <LiveRefresh />

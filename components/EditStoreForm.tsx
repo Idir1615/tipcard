@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { updateStore, type FormState } from "@/app/tableau-de-bord/actions";
+import { GoogleLinkHelp } from "@/components/GoogleLinkHelp";
 
 const inputClass = "rounded-lg border border-border bg-subtle px-3 py-2.5 font-normal";
 
@@ -25,6 +26,7 @@ export function EditStoreForm({ store }: { store: { id: string; name: string; go
           Lien Google « Écrire un avis »
           <input name="google_review_url" type="url" required defaultValue={store.google_review_url ?? ""} className={inputClass} />
         </label>
+        <GoogleLinkHelp />
         {state?.error && <p className="text-error">{state.error}</p>}
         {state?.success && <p className="text-success">{state.success}</p>}
         <button type="submit" disabled={pending} className="self-start rounded-full bg-accent px-4 py-2 font-medium text-foreground transition-colors hover:bg-accent-dark disabled:opacity-60">

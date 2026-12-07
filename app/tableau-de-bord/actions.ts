@@ -19,6 +19,9 @@ import {
   normalizeWebsiteUrl,
   readText,
 } from "@/lib/validation";
+import { SHORT_CODE_PATTERN, normalizeShortCode } from "@/lib/short-code";
+import { QUICK_LOGIN_MINUTES, serviceDb } from "@/lib/quick-login";
+import QRCode from "qrcode";
 
 const GOOGLE_URL_ERROR =
   "Ce lien n'est pas un lien d'avis Google. Utilisez le lien « Écrire un avis » de votre fiche (search.google.com/local/writereview…, g.page/r/…/review ou maps.app.goo.gl/…).";
@@ -72,14 +75,18 @@ export async function activateCard(_state: FormState, formData: FormData): Promi
   const code = readText(formData, "code");
   const storeId = readText(formData, "store_id");
   const name = readText(formData, "name");
-  if (!CARD_CODE_PATTERN.test(code)) return { error: "Le code fait 10 caractères (lettres et chiffres)." };
+  // Code long (lien de la puce) ou code court imprimé sur la carte (« K7M-4PX »).
+  if (!CARD_CODE_PATTERN.test(code) && !SHORT_CODE_PATTERN.test(normalizeShortCode(code))) {
+    return { error: "Code invalide : tapez les 6 caractères imprimés sur la carte (ex. K7M-4PX)." };
+  }
   if (!UUID_PATTERN.test(storeId)) return { error: "Choisis une boutique." };
   if (name.length < 1 || name.length > 60) return { error: "Donne un nom à la carte (ex. : Comptoir)." };
 
   const supabase = await createClient();
-  const { error } = await supabase.rpc("activate_card", { p_code: code, p_store_id: storeId, p_name: name });
+  const { data, error } = await supabase.rpc("activate_card", { p_code: code, p_store_id: storeId, p_name: name });
+  if (error?.message.includes("too many attempts")) return { error: "Trop d'essais ratés. Réessayez dans une heure." };
   // Même message que la carte existe ou non : on ne révèle pas les codes valides.
-  if (error) return { error: "Code inconnu ou carte déjà reliée." };
+  if (error || !data) return { error: "Code inconnu ou carte déjà reliée." };
 
   revalidatePath("/tableau-de-bord", "layout");
   return { success: `Carte « ${name} » reliée à votre boutique.` };
@@ -408,4 +415,35 @@ export async function setMonthlyReport(_state: FormState, formData: FormData): P
   if (error) return { error: "Réglage impossible pour le moment." };
   revalidatePath("/tableau-de-bord/parametres");
   return { success: enabled ? "Bilan mensuel activé." : "Bilan mensuel désactivé." };
+}
+
+// Connexion rapide sur téléphone (migration 0020) : crée un lien à usage unique, valable 5 minutes,
+// et renvoie son QR code. Le lien n'est jamais stocké, seulement son empreinte.
+export type QuickLoginState = { qr?: string; expiresAt?: number; error?: string } | undefined;
+
+export async function createQuickLogin(): Promise<QuickLoginState> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Reconnectez-vous." };
+
+  const db = serviceDb();
+  // Un seul QR actif à la fois : les anciens liens de ce compte sont supprimés.
+  await db.from("quick_login_tokens").delete().eq("user_id", user.id);
+  const token = generateInvitationToken();
+  const expiresAt = Date.now() + QUICK_LOGIN_MINUTES * 60_000;
+  const { error } = await db
+    .from("quick_login_tokens")
+    .insert({ token_hash: hashInvitationToken(token), user_id: user.id, expires_at: new Date(expiresAt).toISOString() });
+  if (error) return { error: "QR indisponible pour le moment. Connectez-vous sur le téléphone avec votre email et mot de passe." };
+
+  // Adresse du site telle qu'ouverte sur l'ordinateur (en local : l'adresse réseau de l'ordinateur).
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host");
+  const isLocal = !!host && (host.startsWith("localhost") || /^\d+\.\d+\.\d+\.\d+(:\d+)?$/.test(host));
+  const proto = h.get("x-forwarded-proto") ?? (isLocal ? "http" : "https");
+  const origin = host ? `${proto}://${host}` : (process.env.NEXT_PUBLIC_SITE_URL ?? "https://insidy-nfc.vercel.app");
+  const qr = await QRCode.toDataURL(`${origin}/connexion-rapide/${token}`, { margin: 1, width: 320, color: { dark: "#1a1814", light: "#ffffff" } });
+  return { qr, expiresAt };
 }

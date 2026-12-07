@@ -15,13 +15,14 @@ export async function getDashboardData(now: Date) {
   const { supabase } = await getSession();
   const [{ data: stores }, { data: cards }, { data: rows }, { data: domains }] = await Promise.all([
     supabase.from("stores").select("id, name, google_review_url, google_place_id, address").order("created_at"),
-    supabase.from("cards").select(`${CARD_FIELDS}, assigned_user_id`).order("created_at"),
+    supabase.from("cards").select(`${CARD_FIELDS}, assigned_user_id, short_code`).order("created_at"),
     supabase.rpc("scan_stats", { p_since: querySince("30", now) }),
     supabase.from("organization_domains").select("id, domain, status, requested_at").order("requested_at"),
   ]);
 
-  // Repli tant que la migration 0017 (colonne assigned_user_id) n'est pas exécutée.
+  // Replis tant que les migrations 0019 (short_code) et 0017 (assigned_user_id) ne sont pas exécutées.
   let cardRows: unknown[] | null = cards;
+  if (!cardRows) cardRows = (await supabase.from("cards").select(`${CARD_FIELDS}, assigned_user_id`).order("created_at")).data;
   if (!cardRows) cardRows = (await supabase.from("cards").select(CARD_FIELDS).order("created_at")).data;
 
   // Équipe visible selon le rôle (admin : tous ; responsable : sa boutique ; collaborateur : lui-même).

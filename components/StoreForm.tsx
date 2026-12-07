@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { createStore, type FormState } from "@/app/tableau-de-bord/actions";
+import { GoogleLinkHelp } from "@/components/GoogleLinkHelp";
 
 const inputClass = "rounded-lg border border-border bg-subtle px-3 py-2.5 font-normal";
 
@@ -22,8 +23,8 @@ export function StoreForm() {
       <label className="flex flex-col gap-1.5 text-sm font-medium">
         Lien Google « Écrire un avis »
         <input name="google_review_url" type="url" required placeholder="https://search.google.com/local/writereview?placeid=…" className={inputClass} />
-        <span className="text-xs font-normal text-muted">Google Maps → fiche de la boutique → Avis → Écrire un avis → copier l&apos;adresse.</span>
       </label>
+      <GoogleLinkHelp />
       {state?.error && <p className="text-sm text-error">{state.error}</p>}
       {state?.success && <p className="text-sm text-success">{state.success}</p>}
       <button type="submit" disabled={pending} className="self-start rounded-full bg-accent px-5 py-2.5 font-medium text-foreground transition-colors hover:bg-accent-dark disabled:opacity-60">

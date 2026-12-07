@@ -9,6 +9,8 @@ import { evolution } from "@/lib/stats";
 import { CardTile } from "@/components/CardTile";
 import { StoreMapPanel } from "@/components/StoreMapPanel";
 import { ActivateCardForm } from "@/components/ActivateCardForm";
+import { QuickLoginQr } from "@/components/QuickLoginQr";
+import { formatShortCode } from "@/lib/short-code";
 import { PageSkeleton } from "@/components/Skeleton";
 
 export const metadata: Metadata = { title: "Mes cartes — Insidy NFC" };
@@ -46,6 +48,8 @@ async function Cards({ searchParams }: { searchParams: PageProps<"/tableau-de-bo
   const activateCode = typeof params.activer === "string" && /^[A-Za-z0-9]{10}$/.test(params.activer) ? params.activer : "";
 
   const storeById = new Map(stores.map((s) => [s.id, s]));
+  // Cartes envoyées par Insidy à cette entreprise, pas encore reliées à une boutique (migration 0019).
+  const toInstall = readOnly ? [] : cards.filter((c) => c.status === "pending");
   const filtered = cards.filter(
     (c) =>
       c.status !== "pending" &&
@@ -170,10 +174,29 @@ async function Cards({ searchParams }: { searchParams: PageProps<"/tableau-de-bo
         </nav>
       )}
 
+      {toInstall.length > 0 && stores.length > 0 && (
+        <section className="order-first rounded-2xl border border-accent bg-card p-6">
+          <h2 className="text-2xl">
+            {toInstall.length} carte{toInstall.length > 1 ? "s" : ""} <em className="text-accent">à installer</em>
+          </h2>
+          <p className="mt-1 mb-4 text-sm text-muted">Insidy vous a envoyé ces cartes. Pour chacune : choisissez la boutique, donnez-lui un nom (ex. Comptoir), et c&apos;est prêt.</p>
+          <ul className="grid gap-4 md:grid-cols-2">
+            {toInstall.map((c) => (
+              <li key={c.id} className="rounded-2xl border border-border p-4">
+                <p className="mb-3 text-sm">
+                  Carte <span className="font-mono font-medium">{formatShortCode(c.short_code) || c.code}</span>
+                  
+                </p>
+                <ActivateCardForm stores={stores.map(({ id, name }) => ({ id, name }))} fixedCode={c.code} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {!readOnly && (
-      <section id="activer" className={`rounded-2xl border bg-card p-6 md:max-w-xl ${activateCode ? "order-first border-accent" : "border-border"}`}>
+      <section id="activer" className={`rounded-2xl border bg-card p-6 md:max-w-3xl ${activateCode ? "order-first border-accent" : "border-border"}`}>
         <h2 className="mb-4 text-2xl">Relier une carte</h2>
-        {activateCode && <p className="mb-4 text-sm text-muted">Carte scannée : choisissez sa boutique et donnez-lui un nom.</p>}
         {stores.length === 0 ? (
           <p className="text-sm text-muted">
             Ajoutez d&apos;abord une boutique dans{" "}
@@ -182,8 +205,41 @@ async function Cards({ searchParams }: { searchParams: PageProps<"/tableau-de-bo
             </Link>
             .
           </p>
+        ) : activateCode ? (
+          // Arrivée depuis le scan d'une carte : le code est déjà connu, formulaire direct.
+          <>
+            <p className="mb-4 text-sm text-muted">Carte scannée : choisissez sa boutique et donnez-lui un nom.</p>
+            <ActivateCardForm stores={stores.map(({ id, name }) => ({ id, name }))} initialCode={activateCode} />
+          </>
         ) : (
-          <ActivateCardForm stores={stores.map(({ id, name }) => ({ id, name }))} initialCode={activateCode} />
+          <div className="flex flex-col gap-6">
+            <div className="flex flex-col gap-6 md:flex-row md:items-center">
+              <ol className="flex flex-1 flex-col gap-3 text-sm">
+                <li className="flex gap-3">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent font-bold">1</span>
+                  <span>Ouvrez ce site sur votre téléphone et connectez-vous (sur ordinateur : bouton « Me connecter sur mon téléphone »).</span>
+                </li>
+                <li className="flex gap-3">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent font-bold">2</span>
+                  <span>Approchez le téléphone de la carte.</span>
+                </li>
+                <li className="flex gap-3">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent font-bold">3</span>
+                  <span>Touchez « Relier cette carte à ma boutique », choisissez la boutique : c&apos;est prêt.</span>
+                </li>
+              </ol>
+              {/* Sur ordinateur seulement : QR de connexion directe sur le téléphone (migration 0020). */}
+              <div className="hidden md:block">
+                <QuickLoginQr />
+              </div>
+            </div>
+            <details className="border-t border-border pt-4 text-sm">
+              <summary className="cursor-pointer text-muted hover:text-foreground">J&apos;ai un code</summary>
+              <div className="mt-4">
+                <ActivateCardForm stores={stores.map(({ id, name }) => ({ id, name }))} />
+              </div>
+            </details>
+          </div>
         )}
       </section>
       )}

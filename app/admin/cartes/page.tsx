@@ -7,6 +7,7 @@ import { AdminCardAction } from "@/components/admin/AdminCardAction";
 import { PageSkeleton } from "@/components/Skeleton";
 import { CopyLinkButton } from "@/components/CopyLinkButton";
 import { cardUrl } from "@/lib/validation";
+import { formatShortCode } from "@/lib/short-code";
 
 const PAGE_SIZE = 50;
 const STATUS = { pending: "Vierge", active: "Active", disabled: "Désactivée" } as const;
@@ -29,16 +30,28 @@ async function Cards({ searchParams }: { searchParams: PageProps<"/admin/cartes"
   const page = Math.max(1, Number(params.page) || 1);
 
   // Requête filtrée et paginée côté base (prévu pour des milliers de cartes).
-  let query = db
-    .from("cards")
-    .select("id, code, name, status, batch_label, created_at, organizations(name), stores(name)", { count: "exact" })
-    .order("created_at", { ascending: false })
-    .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
-  if (search) query = query.ilike("code", `%${search}%`);
-  if (status) query = query.eq("status", status);
-  if (batch) query = query.eq("batch_label", batch);
+  // short_code : migration 0019 (repli sans la colonne tant qu'elle n'est pas exécutée).
+  const buildQuery = (fields: string) => {
+    let query = db
+      .from("cards")
+      .select(`${fields}, organizations(name), stores(name)`, { count: "exact" })
+      .order("created_at", { ascending: false })
+      .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
+    if (search) query = search.length === 6 && fields.includes("short_code") ? query.or(`code.ilike.%${search}%,short_code.eq.${search.toUpperCase()}`) : query.ilike("code", `%${search}%`);
+    if (status) query = query.eq("status", status);
+    if (batch) query = query.eq("batch_label", batch);
+    return query;
+  };
+  const BASE_FIELDS = "id, code, name, status, batch_label, created_at, organization_id";
 
-  const [{ data: cards, count }, { data: batchRows }] = await Promise.all([query, db.from("cards").select("batch_label").not("batch_label", "is", null)]);
+  const [first, { data: batchRows }, { data: orgs }] = await Promise.all([
+    buildQuery(`${BASE_FIELDS}, short_code`),
+    db.from("cards").select("batch_label").not("batch_label", "is", null),
+    db.from("organizations").select("id, name").order("name"),
+  ]);
+  const result = first.error ? await buildQuery(BASE_FIELDS) : first;
+  const cards = result.data as unknown as ({ id: string; code: string; short_code?: string; name: string | null; status: string; batch_label: string | null; organization_id: string | null; organizations: unknown; stores: unknown }[] | null);
+  const count = result.count;
   const batches = [...new Set((batchRows ?? []).map((b) => b.batch_label as string))].sort();
   const pageCount = Math.max(1, Math.ceil((count ?? 0) / PAGE_SIZE));
   const pageLink = (p: number) => {
@@ -53,17 +66,18 @@ async function Cards({ searchParams }: { searchParams: PageProps<"/admin/cartes"
       </h1>
 
       <section className="rounded-2xl border border-border bg-card p-6">
-        <h2 className="text-2xl">Créer un lot de cartes vierges</h2>
+        <h2 className="text-2xl">Créer un lot de cartes</h2>
         <p className="mt-1 mb-4 text-sm text-muted">
-          Chaque carte reçoit un code aléatoire de 10 caractères. Téléchargez ensuite la liste (CSV) pour écrire les puces ou l&apos;envoyer au fournisseur.
+          Chaque carte reçoit un code secret de 10 caractères (écrit dans la puce) et un code court à imprimer (ex. K7M-4PX). Choisissez le client : ses cartes
+          apparaîtront directement dans son espace, « à installer », sans code à taper. Téléchargez ensuite la liste (CSV) pour écrire les puces.
         </p>
-        <CreateBatchForm />
+        <CreateBatchForm organizations={(orgs ?? []) as { id: string; name: string }[]} />
       </section>
 
       <form className="flex flex-wrap items-end gap-3 rounded-2xl border border-border bg-card p-4 text-sm">
         <label className="flex flex-col gap-1 font-medium">
           Code
-          <input name="q" defaultValue={search} placeholder="Ex. : QXopA58jdZ" className="rounded-lg border border-border bg-subtle px-3 py-2 font-mono font-normal" />
+          <input name="q" defaultValue={search} placeholder="Ex. : QXopA58jdZ ou K7M4PX" className="rounded-lg border border-border bg-subtle px-3 py-2 font-mono font-normal" />
         </label>
         <label className="flex flex-col gap-1 font-medium">
           Statut
@@ -121,8 +135,11 @@ async function Cards({ searchParams }: { searchParams: PageProps<"/admin/cartes"
               const store = card.stores as unknown as { name: string } | null;
               return (
                 <tr key={card.id} className="border-t border-border align-top">
-                  <td className="p-3 font-mono">{card.code}</td>
-                  <td className="p-3">{STATUS[card.status as keyof typeof STATUS]}</td>
+                  <td className="p-3 font-mono">
+                    {card.code}
+                    {card.short_code && <span className="block text-xs text-muted">{formatShortCode(card.short_code)}</span>}
+                  </td>
+                  <td className="p-3">{card.status === "pending" && card.organization_id ? "À installer" : STATUS[card.status as keyof typeof STATUS]}</td>
                   <td className="p-3 text-muted">{card.batch_label ?? "—"}</td>
                   <td className="p-3">{org ? `${org.name} / ${store?.name ?? "—"}` : <span className="text-muted">Stock</span>}</td>
                   <td className="p-3">{card.name ?? "—"}</td>

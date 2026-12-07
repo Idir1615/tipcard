@@ -16,10 +16,13 @@ export async function createCardBatch(_state: AdminFormState, formData: FormData
   const label = readText(formData, "batch_label");
   if (!Number.isInteger(count) || count < 1 || count > 500) return { error: "Nombre de cartes entre 1 et 500." };
   if (label.length < 1 || label.length > 60) return { error: "Donnez un nom au lot (ex. : Commande Marinade novembre)." };
+  // Lot pour un client : cartes déjà rattachées à son entreprise (migration 0019). Vide = stock vierge.
+  const orgId = readText(formData, "organization_id");
+  if (orgId && !UUID_PATTERN.test(orgId)) return { error: "Entreprise invalide." };
 
   // Collision de code (extrêmement improbable) : la base refuse le doublon, on réessaie une fois.
   for (let attempt = 0; attempt < 2; attempt++) {
-    const { error } = await supabase.rpc("admin_create_cards", { p_codes: generateCardCodes(count), p_batch_label: label });
+    const { error } = await supabase.rpc("admin_create_cards", { p_codes: generateCardCodes(count), p_batch_label: label, ...(orgId && { p_organization_id: orgId }) });
     if (!error) {
       revalidatePath("/admin", "layout");
       return { success: `${count} carte${count > 1 ? "s" : ""} créée${count > 1 ? "s" : ""} dans le lot « ${label} ».`, batch: label };

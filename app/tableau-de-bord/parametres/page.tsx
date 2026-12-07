@@ -31,7 +31,7 @@ async function Settings() {
 
       {/* Nom de l'entreprise : modifiable par l'admin de l'organisation uniquement (règle aussi appliquée par la base). */}
       {membership?.role === "owner" && (
-        <section className="rounded-2xl border border-border bg-card p-6 md:max-w-xl">
+        <section id="entreprise" className="scroll-mt-6 rounded-2xl border border-border bg-card p-6 md:max-w-xl">
           <h2 className="mb-4 text-2xl">Entreprise</h2>
           <OrganizationNameForm name={organization?.name ?? ""} />
         </section>

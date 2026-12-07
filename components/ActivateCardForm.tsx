@@ -5,15 +5,30 @@ import { activateCard, type FormState } from "@/app/tableau-de-bord/actions";
 
 const inputClass = "rounded-lg border border-border bg-subtle px-3 py-2.5 font-normal";
 
-export function ActivateCardForm({ stores, initialCode = "" }: { stores: { id: string; name: string }[]; initialCode?: string }) {
+// fixedCode : carte déjà attribuée à l'entreprise (« à installer ») : pas de code à taper.
+export function ActivateCardForm({ stores, initialCode = "", fixedCode }: { stores: { id: string; name: string }[]; initialCode?: string; fixedCode?: string }) {
   const [state, action, pending] = useActionState<FormState, FormData>(activateCard, undefined);
 
   return (
     <form action={action} className="flex flex-col gap-4">
-      <label className="flex flex-col gap-1.5 text-sm font-medium">
-        Code de la carte
-        <input name="code" defaultValue={initialCode} required minLength={10} maxLength={10} placeholder="10 caractères, au dos de la carte" autoComplete="off" className={`${inputClass} font-mono`} />
-      </label>
+      {fixedCode ? (
+        <input type="hidden" name="code" value={fixedCode} />
+      ) : (
+        <label className="flex flex-col gap-1.5 text-sm font-medium">
+          Code de la carte
+          <input
+            name="code"
+            defaultValue={initialCode}
+            required
+            minLength={6}
+            maxLength={10}
+            placeholder="Ex. : K7M-4PX"
+            autoComplete="off"
+            autoCapitalize="characters"
+            className={`${inputClass} font-mono`}
+          />
+        </label>
+      )}
       <label className="flex flex-col gap-1.5 text-sm font-medium">
         Boutique
         <select name="store_id" required className={inputClass}>

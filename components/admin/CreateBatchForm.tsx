@@ -5,7 +5,7 @@ import { createCardBatch, type AdminFormState } from "@/app/admin/actions";
 
 const inputClass = "rounded-lg border border-border bg-subtle px-3 py-2.5 font-normal";
 
-export function CreateBatchForm() {
+export function CreateBatchForm({ organizations }: { organizations: { id: string; name: string }[] }) {
   const [state, action, pending] = useActionState<AdminFormState, FormData>(createCardBatch, undefined);
 
   return (
@@ -13,6 +13,17 @@ export function CreateBatchForm() {
       <label className="flex min-w-56 flex-1 flex-col gap-1.5 text-sm font-medium">
         Nom du lot
         <input name="batch_label" required maxLength={60} placeholder="Ex. : Commande Marinade novembre" className={inputClass} />
+      </label>
+      <label className="flex min-w-56 flex-col gap-1.5 text-sm font-medium">
+        Pour quel client ?
+        <select name="organization_id" defaultValue="" className={inputClass}>
+          <option value="">Stock (cartes vierges, sans client)</option>
+          {organizations.map((o) => (
+            <option key={o.id} value={o.id}>
+              {o.name}
+            </option>
+          ))}
+        </select>
       </label>
       <label className="flex w-32 flex-col gap-1.5 text-sm font-medium">
         Nombre

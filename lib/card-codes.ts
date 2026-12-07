@@ -13,3 +13,4 @@ export function generateCardCodes(count: number): string[] {
   while (codes.size < count) codes.add(generateCardCode());
   return [...codes];
 }
+

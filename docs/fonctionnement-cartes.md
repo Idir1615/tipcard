@@ -6,7 +6,9 @@ Fiche de référence : comment une carte est créée, activée, utilisée et gé
 
 ## 1. Ce qu'il y a dans une carte
 
-Chaque carte a un **code unique de 10 caractères**, aléatoire et imprévisible (ex. `QXopA58jdZ`). Il est tiré au sort par un générateur cryptographique, sans caractères ambigus (pas de 0/O ni de 1/l/I).
+Chaque carte a **deux codes** :
+- un **code secret de 10 caractères** (ex. `QXopA58jdZ`), écrit dans la puce et le QR, imprévisible ;
+- un **code court de 6 caractères** à imprimer sur la carte (ex. `K7M-4PX`), en majuscules, sans 0/O ni 1/I, pour relier la carte depuis un ordinateur.
 
 La puce et le QR code contiennent **l'adresse de notre site + ce code**, jamais l'adresse de Google :
 
@@ -35,30 +37,34 @@ La puce et le QR code contiennent **l'adresse de notre site + ce code**, jamais 
 
 ## 3. Le parcours complet
 
-### Étape 1 : Insidy fabrique un lot de cartes vierges
+### Étape 1 : Insidy fabrique un lot de cartes
 
 1. **Admin Insidy** → `/admin/cartes` → « Créer un lot » (1 à 500 cartes, avec un nom, ex. « Commande Marinade novembre »).
-2. Les codes sont générés et enregistrés à l'état **en attente**.
+2. **Pour quel client ?** Choisir l'entreprise (cas normal : les cartes arrivent directement dans son espace, « à installer ») ou « Stock » (cartes vierges sans client).
+3. Les codes sont générés et enregistrés à l'état **en attente**.
 3. Export CSV du lot : la liste des adresses `/n/…` et `/q/…` à envoyer à l'imprimeur, qui encode chaque puce et imprime chaque QR.
 4. Chaque action est notée dans le **journal** admin.
 
-### Étape 2 : le commerçant reçoit ses cartes et les active
+### Étape 2 : le commerçant reçoit ses cartes et les relie à sa boutique
 
-Deux façons, au choix.
+**0. Cartes du lot de son entreprise : aucun code.** Mes cartes → « X cartes à installer » → pour chacune : boutique + nom → « Relier la carte ».
 
-**A. En 2 clics, en scannant la carte (recommandé)**
+Sinon, deux façons :
+
+**A. Sur téléphone, en scannant la carte**
 1. Le commerçant approche son téléphone de la carte neuve.
-2. Page « Cette carte n'est pas disponible », avec en dessous : « Vous êtes le commerçant et cette carte est neuve ? **Activer cette carte** ».
+2. Page « Cette carte n'est pas disponible », avec en dessous : « Vous êtes le commerçant et cette carte est neuve ? **Relier cette carte à ma boutique** ».
 3. S'il n'est pas connecté : connexion, puis retour automatique.
 4. Page **Mes cartes**, code déjà rempli : il choisit la **boutique**, donne un **nom** (ex. « Comptoir », « Table 1 ») et valide.
 
-**B. À la main**
-Mes cartes → « Activer une carte » → saisir le code de 10 caractères (étiquette ou dos de la carte), la boutique et le nom.
+**B. Sur ordinateur, avec le code court**
+Mes cartes → « Relier une carte » → taper le code court imprimé (`K7M-4PX`, avec ou sans tiret), la boutique et le nom.
 
 **Contrôles faits par la base de données :**
 - il faut être connecté ;
 - il faut être **admin de l'entreprise**, ou **responsable** de la boutique choisie ;
-- la carte doit être **en attente** : une carte déjà activée chez quelqu'un d'autre ne peut pas être prise ;
+- la carte doit être **en attente**, vierge ou attribuée à **cette** entreprise : une carte d'un autre client ne peut pas être prise ;
+- **10 essais ratés par heure** au maximum : impossible de deviner des codes au hasard ;
 - le message d'erreur est le même que le code existe ou non (« Code inconnu ou carte déjà activée ») : on ne révèle pas quels codes sont valides.
 
 ### Étape 3 : un client scanne la carte
@@ -117,4 +123,4 @@ Ces règles sont appliquées **par la base de données** (RLS Supabase), pas seu
 
 ## 7. Résumé en une phrase
 
-Insidy crée des cartes vierges, le commerçant les active en les scannant puis en choisissant sa boutique, et chaque tap d'un client est compté puis renvoyé aussitôt vers son avis Google ou son site.
+Insidy crée les cartes pour un client, le commerçant les relie à sa boutique (sans code, ou en scannant la carte, ou avec le code court), et chaque tap d'un client est compté puis renvoyé aussitôt vers son avis Google ou son site.
