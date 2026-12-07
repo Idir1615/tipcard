@@ -180,7 +180,7 @@ async function Cards({ searchParams }: { searchParams: PageProps<"/tableau-de-bo
       {toInstall.length > 0 && stores.length > 0 && (
         <section className="order-first rounded-2xl border border-accent bg-card p-6">
           <h2 className="text-2xl">
-            {toInstall.length} carte{toInstall.length > 1 ? "s" : ""} <em className="text-accent">à installer</em>
+            {toInstall.length} carte{toInstall.length > 1 ? "s" : ""} <em className="text-accent">à relier</em>
           </h2>
           <p className="mt-1 mb-4 text-sm text-muted">Insidy vous a envoyé ces cartes. Pour chacune : choisissez la boutique, donnez-lui un nom (ex. Comptoir), et c&apos;est prêt.</p>
           <ul className="grid gap-4 md:grid-cols-2">
@@ -209,7 +209,7 @@ async function Cards({ searchParams }: { searchParams: PageProps<"/tableau-de-bo
         </section>
       )}
 
-      {/* Secours (rare) : carte vendue depuis le stock ou redonnée. Les cartes envoyées par Insidy sont dans « à installer ». */}
+      {/* Secours (rare) : carte vendue depuis le stock ou redonnée. Les cartes envoyées par Insidy sont dans « à relier ». */}
       {!readOnly && !activateCode && stores.length > 0 && (
         <details className="text-sm md:max-w-xl">
           <summary className="cursor-pointer text-muted hover:text-foreground">Une carte n&apos;apparaît pas ? Saisir son code</summary>

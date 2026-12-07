@@ -104,7 +104,7 @@ async function Cards({ searchParams }: { searchParams: PageProps<"/admin/cartes"
         <h2 className="text-2xl">Créer un lot de cartes</h2>
         <p className="mt-1 mb-4 text-sm text-muted">
           Chaque carte reçoit un code secret de 10 caractères (écrit dans la puce) et un code court à imprimer (ex. K7M-4PX). Choisissez le client : ses cartes
-          apparaîtront directement dans son espace, « à installer », sans code à taper. Téléchargez ensuite la liste (CSV) pour écrire les puces.
+          apparaîtront directement dans son espace, « à relier », sans code à taper. Téléchargez ensuite la liste (CSV) pour écrire les puces.
         </p>
         <CreateBatchForm organizations={(orgs ?? []) as { id: string; name: string }[]} />
       </section>
@@ -217,7 +217,7 @@ async function Cards({ searchParams }: { searchParams: PageProps<"/admin/cartes"
                     {card.code}
                     {card.short_code && <span className="block text-xs text-muted">{formatShortCode(card.short_code)}</span>}
                   </td>
-                  <td className="p-3">{card.status === "pending" && card.organization_id ? "À installer" : STATUS[card.status as keyof typeof STATUS]}</td>
+                  <td className="p-3">{card.status === "pending" && card.organization_id ? "À relier" : STATUS[card.status as keyof typeof STATUS]}</td>
                   <td className="p-3 text-muted">{card.batch_label ?? "—"}</td>
                   <td className="p-3">{org ? (store?.name ?? <span className="text-muted">À choisir par le client</span>) : <span className="text-muted">—</span>}</td>
                   <td className="p-3">{card.name ?? "—"}</td>

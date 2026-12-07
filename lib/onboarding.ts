@@ -27,11 +27,11 @@ export function getOnboardingSteps(input: {
     },
     {
       key: "card",
-      title: "Installer vos cartes",
+      title: "Relier vos cartes",
       text: "Pour chaque carte reçue : choisissez sa boutique et donnez-lui un nom (ex. Comptoir).",
       done: input.activeCardCount > 0,
       href: "/tableau-de-bord/cartes",
-      action: "Installer mes cartes",
+      action: "Relier mes cartes",
     },
     {
       key: "scan",
