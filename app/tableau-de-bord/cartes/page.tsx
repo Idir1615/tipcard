@@ -50,6 +50,8 @@ async function Cards({ searchParams }: { searchParams: PageProps<"/tableau-de-bo
   const storeById = new Map(stores.map((s) => [s.id, s]));
   // Cartes envoyées par Insidy à cette entreprise, pas encore reliées à une boutique (migration 0019).
   const toInstall = readOnly ? [] : cards.filter((c) => c.status === "pending");
+  // Numéro de chaque carte (1, 2, 3… par ordre de création dans l'entreprise), le même que dans l'admin Insidy.
+  const numberOf = new Map(cards.map((c, i) => [c.id, i + 1]));
   const filtered = cards.filter(
     (c) =>
       c.status !== "pending" &&
@@ -183,11 +185,14 @@ async function Cards({ searchParams }: { searchParams: PageProps<"/tableau-de-bo
           <ul className="grid gap-4 md:grid-cols-2">
             {toInstall.map((c) => (
               <li key={c.id} className="rounded-2xl border border-border p-4">
-                <p className="mb-3 text-sm">
-                  Carte <span className="font-mono font-medium">{formatShortCode(c.short_code) || c.code}</span>
-                  
+                <p className="mb-3 flex items-center gap-3 text-sm">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-base font-bold">{numberOf.get(c.id)}</span>
+                  <span>
+                    <span className="font-medium">Carte n°{numberOf.get(c.id)}</span>{" "}
+                    <span className="font-mono text-xs text-muted">{formatShortCode(c.short_code) || c.code}</span>
+                  </span>
                 </p>
-                <ActivateCardForm stores={stores.map(({ id, name }) => ({ id, name }))} fixedCode={c.code} />
+                <ActivateCardForm stores={stores.map(({ id, name }) => ({ id, name }))} fixedCode={c.code} defaultName={`Carte ${numberOf.get(c.id)}`} />
               </li>
             ))}
           </ul>

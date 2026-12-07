@@ -66,6 +66,18 @@ async function Cards({ searchParams }: { searchParams: PageProps<"/admin/cartes"
     if (!groupMap.has(key)) groupMap.set(key, { key, orgId: card.organization_id, name: card.organization_id ? orgName : "Stock (cartes vierges, sans client)", cards: [] });
     groupMap.get(key)!.cards.push(card);
   });
+  // Numéro de chaque carte dans son entreprise (1, 2, 3… par ordre de création), le même que voit le commerçant.
+  const orgIdsOnPage = [...new Set((cards ?? []).map((c) => c.organization_id).filter((id): id is string => !!id))];
+  const numberOf = new Map<string, number>();
+  if (orgIdsOnPage.length) {
+    const { data: orgCards } = await db.from("cards").select("id, organization_id").in("organization_id", orgIdsOnPage).order("created_at").order("id");
+    const counters = new Map<string, number>();
+    (orgCards ?? []).forEach((c) => {
+      const n = (counters.get(c.organization_id as string) ?? 0) + 1;
+      counters.set(c.organization_id as string, n);
+      numberOf.set(c.id as string, n);
+    });
+  }
   const groups = [...groupMap.values()].sort((a, b) => (a.orgId ? 0 : 1) - (b.orgId ? 0 : 1) || a.name.localeCompare(b.name, "fr"));
   const batches = [...new Set((batchRows ?? []).map((b) => b.batch_label as string))].sort();
   const pageCount = Math.max(1, Math.ceil((count ?? 0) / PAGE_SIZE));
@@ -146,6 +158,7 @@ async function Cards({ searchParams }: { searchParams: PageProps<"/admin/cartes"
         <table className="w-full min-w-[860px] text-left text-sm">
           <thead className="text-xs text-muted">
             <tr>
+              <th className="p-3 font-normal">N°</th>
               <th className="p-3 font-normal">Code</th>
               <th className="p-3 font-normal">Statut</th>
               <th className="p-3 font-normal">Lot</th>
@@ -159,7 +172,7 @@ async function Cards({ searchParams }: { searchParams: PageProps<"/admin/cartes"
           {groups.map((group) => (
           <tbody key={group.key} className="border-t-2 border-border">
             <tr className="bg-subtle">
-              <th colSpan={8} className="p-3 text-left font-medium">
+              <th colSpan={9} className="p-3 text-left font-medium">
                 {group.orgId ? (
                   <Link href={`/admin/entreprises/${group.orgId}`} className="underline hover:text-accent">
                     {group.name}
@@ -177,6 +190,7 @@ async function Cards({ searchParams }: { searchParams: PageProps<"/admin/cartes"
               const store = card.stores as unknown as { name: string } | null;
               return (
                 <tr key={card.id} className="border-t border-border align-top">
+                  <td className="p-3 text-base font-bold tabular-nums">{numberOf.has(card.id) ? numberOf.get(card.id) : <span className="text-muted">—</span>}</td>
                   <td className="p-3 font-mono">
                     {card.code}
                     {card.short_code && <span className="block text-xs text-muted">{formatShortCode(card.short_code)}</span>}

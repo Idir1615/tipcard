@@ -6,7 +6,17 @@ import { activateCard, type FormState } from "@/app/tableau-de-bord/actions";
 const inputClass = "rounded-lg border border-border bg-subtle px-3 py-2.5 font-normal";
 
 // fixedCode : carte déjà attribuée à l'entreprise (« à installer ») : pas de code à taper.
-export function ActivateCardForm({ stores, initialCode = "", fixedCode }: { stores: { id: string; name: string }[]; initialCode?: string; fixedCode?: string }) {
+export function ActivateCardForm({
+  stores,
+  initialCode = "",
+  fixedCode,
+  defaultName,
+}: {
+  stores: { id: string; name: string }[];
+  initialCode?: string;
+  fixedCode?: string;
+  defaultName?: string;
+}) {
   const [state, action, pending] = useActionState<FormState, FormData>(activateCard, undefined);
 
   return (
@@ -41,7 +51,7 @@ export function ActivateCardForm({ stores, initialCode = "", fixedCode }: { stor
       </label>
       <label className="flex flex-col gap-1.5 text-sm font-medium">
         Nom de la carte
-        <input name="name" required autoFocus={Boolean(initialCode)} maxLength={60} placeholder="Ex. : Comptoir, Terrasse, Table 1" className={inputClass} />
+        <input name="name" defaultValue={defaultName} required autoFocus={Boolean(initialCode)} maxLength={60} placeholder="Ex. : Comptoir, Terrasse, Table 1" className={inputClass} />
       </label>
       {state?.error && <p className="text-sm text-error">{state.error}</p>}
       {state?.success && <p className="text-sm text-success">{state.success}</p>}
