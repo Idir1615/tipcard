@@ -18,6 +18,13 @@ const BENEFITS = [
   { title: "Données protégées", text: "Vos statistiques ne sont visibles que par vous. Nous n'enregistrons aucune donnée personnelle de vos clients." },
 ];
 
+// Pilote CM Café (décembre 2026) : chiffres réels, publiés avec l'accord du gérant.
+const PILOT_RESULTS = [
+  { label: "Nouveaux avis Google", value: "+26", detail: "en 3 jours : de 84 à 110 avis" },
+  { label: "Scans des cartes", value: "44", detail: "100 % envoyés vers la page d'avis Google" },
+  { label: "Note Google", value: "4,6 ★", detail: "sur 110 avis" },
+];
+
 const FAQ = [
   { q: "Faut-il une application pour scanner la carte ?", a: "Non. Les iPhone et la plupart des Android lisent le NFC nativement. Le QR code s'ouvre avec l'appareil photo." },
   { q: "Vers quelles pages une carte peut-elle envoyer ?", a: "Vers votre page d'avis Google, ou vers n'importe quelle page de votre site : menu, réservation, catalogue, promotion. Pour la sécurité de vos clients, votre site est vérifié une fois par notre équipe avant d'être utilisé." },
@@ -70,6 +77,31 @@ export default async function Home() {
             <a href="#fonctionnement" className="rounded-full border border-border bg-card px-7 py-3.5 font-medium hover:bg-subtle">
               Comment ça marche
             </a>
+          </div>
+        </section>
+
+        {/* Résultat réel d'un client pilote (accord du gérant, déc. 2026). Chiffres vrais et datés : avis comptés sur la fiche
+            Google avant / après la pose des cartes. Aucune promesse : les résultats varient selon l'établissement. */}
+        <section aria-labelledby="resultats" className="mx-auto max-w-5xl px-6 pb-24">
+          <div className="rounded-3xl border border-border bg-card p-8 md:p-12">
+            <p className="text-sm font-medium tracking-wide text-muted uppercase">Résultat chez notre premier client pilote</p>
+            <h2 id="resultats" className="mt-3 text-4xl md:text-5xl">
+              CM Café <em className="text-accent">· Paris 15</em>
+            </h2>
+            <p className="mt-2 text-muted">Restaurant &amp; Bar</p>
+            <dl className="mt-10 grid gap-6 sm:grid-cols-3">
+              {PILOT_RESULTS.map((r) => (
+                <div key={r.label} className="rounded-2xl bg-subtle p-6">
+                  <dt className="text-sm text-muted">{r.label}</dt>
+                  <dd className="mt-2 text-5xl font-bold tabular-nums">{r.value}</dd>
+                  <dd className="mt-2 text-sm text-muted">{r.detail}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-6 text-xs text-muted">
+              Résultat observé en décembre 2026, quelques jours après la pose des cartes. Un scan n&apos;est pas un avis : les avis sont comptés sur la fiche Google du
+              restaurant. Les résultats varient selon l&apos;établissement.
+            </p>
           </div>
         </section>
 
