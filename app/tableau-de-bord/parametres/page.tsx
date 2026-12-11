@@ -4,18 +4,20 @@ import { getSession } from "@/lib/session";
 import { ChangePasswordForm, DeleteAccountForm, MonthlyReportForm, OrganizationNameForm } from "@/components/SettingsForms";
 import { PageSkeleton } from "@/components/Skeleton";
 import { TeamSection } from "@/components/TeamSection";
+import { GoogleConnectionSection } from "@/components/GoogleConnectionSection";
 
 export const metadata: Metadata = { title: "Paramètres — Insidy NFC" };
 
-export default function SettingsPage() {
+export default function SettingsPage({ searchParams }: PageProps<"/tableau-de-bord/parametres">) {
   return (
     <Suspense fallback={<PageSkeleton />}>
-      <Settings />
+      <Settings searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function Settings() {
+async function Settings({ searchParams }: { searchParams: PageProps<"/tableau-de-bord/parametres">["searchParams"] }) {
+  const { google } = await searchParams;
   const { supabase, user, organization, membership } = await getSession();
   // Bilan mensuel (migration 0018) : absent tant que la colonne n'existe pas, et réservé aux admins et responsables.
   const report =
@@ -36,6 +38,8 @@ async function Settings() {
           <OrganizationNameForm name={organization?.name ?? ""} />
         </section>
       )}
+
+      <GoogleConnectionSection result={typeof google === "string" ? google : undefined} />
 
       <TeamSection />
 

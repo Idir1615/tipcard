@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient as createServiceClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
+import { getSession } from "@/lib/session";
 import { generateInvitationToken, hashInvitationToken } from "@/lib/invitations";
 import { isRole } from "@/lib/roles";
 import {
@@ -21,6 +22,8 @@ import {
 } from "@/lib/validation";
 import { SHORT_CODE_PATTERN, normalizeShortCode } from "@/lib/short-code";
 import { QUICK_LOGIN_MINUTES, serviceDb } from "@/lib/quick-login";
+import { decryptToken, revokeToken } from "@/lib/google-oauth";
+import { GOOGLE_ERROR_MESSAGES, LOCATION_NAME_PATTERN, REVIEW_NAME_PATTERN, deleteReply, listLocations, replyToReview } from "@/lib/google-business";
 import QRCode from "qrcode";
 
 const GOOGLE_URL_ERROR =
@@ -446,4 +449,68 @@ export async function createQuickLogin(): Promise<QuickLoginState> {
   const origin = host ? `${proto}://${host}` : (process.env.NEXT_PUBLIC_SITE_URL ?? "https://insidy-nfc.vercel.app");
   const qr = await QRCode.toDataURL(`${origin}/connexion-rapide/${token}`, { margin: 1, width: 320, color: { dark: "#1a1814", light: "#ffffff" } });
   return { qr, expiresAt };
+}
+
+// ============================================================
+// Google Business Profile (migration 0022) : connexion, fiche de chaque boutique, réponses aux avis.
+// ============================================================
+
+export async function disconnectGoogle(): Promise<FormState> {
+  const { organization, membership } = await getSession();
+  if (!organization || membership?.role !== "owner") return { error: "Réservé à l'admin de l'entreprise." };
+  const db = serviceDb();
+  const { data } = await db.from("google_connections").select("refresh_token_enc").eq("organization_id", organization.id).maybeSingle();
+  if (data) {
+    try {
+      await revokeToken(decryptToken(data.refresh_token_enc as string)); // l'accès est aussi retiré chez Google
+    } catch {
+      // jeton illisible : on supprime quand même la connexion
+    }
+  }
+  await db.from("google_connections").delete().eq("organization_id", organization.id);
+  await db.from("stores").update({ google_location_name: null }).eq("organization_id", organization.id);
+  revalidatePath("/tableau-de-bord", "layout");
+  return { success: "Compte Google déconnecté." };
+}
+
+// Relier une boutique à sa fiche : la fiche doit faire partie de celles du compte Google connecté.
+export async function linkStoreLocation(_state: FormState, formData: FormData): Promise<FormState> {
+  const storeId = readText(formData, "store_id");
+  const locationName = readText(formData, "location_name");
+  const { supabase, organization, membership } = await getSession();
+  if (!organization || membership?.role !== "owner") return { error: "Réservé à l'admin de l'entreprise." };
+  if (!UUID_PATTERN.test(storeId) || (locationName && !LOCATION_NAME_PATTERN.test(locationName))) return { error: "Choix invalide." };
+
+  if (locationName) {
+    const locations = await listLocations(organization.id);
+    if (typeof locations === "string") return { error: GOOGLE_ERROR_MESSAGES[locations] };
+    if (!locations.some((l) => l.name === locationName)) return { error: "Cette fiche n'appartient pas au compte Google connecté." };
+  }
+  const { data, error } = await supabase.from("stores").update({ google_location_name: locationName || null }).eq("id", storeId).select("id");
+  if (error || !data?.length) return { error: "Enregistrement impossible." };
+  revalidatePath("/tableau-de-bord", "layout");
+  return { success: locationName ? "Fiche Google reliée." : "Fiche Google retirée." };
+}
+
+// Répondre à un avis (ou modifier / supprimer sa réponse) : admin, ou responsable de la boutique de cette fiche.
+export async function replyGoogleReview(_state: FormState, formData: FormData): Promise<FormState> {
+  const reviewName = readText(formData, "review_name");
+  const text = readText(formData, "reply").trim();
+  const remove = readText(formData, "delete") === "true";
+  if (!REVIEW_NAME_PATTERN.test(reviewName)) return { error: "Avis introuvable." };
+  if (!remove && (text.length < 1 || Buffer.byteLength(text) > 4096)) return { error: "La réponse doit faire entre 1 et 4 000 caractères environ." };
+
+  const { supabase, organization, membership } = await getSession();
+  if (!organization || !membership) return { error: "Reconnectez-vous." };
+  // La fiche de l'avis doit être celle d'une boutique que l'utilisateur gère (la RLS limite déjà aux boutiques visibles).
+  const location = reviewName.split("/reviews/")[0];
+  const { data: store } = await supabase.from("stores").select("id").eq("google_location_name", location).maybeSingle();
+  if (!store || !(membership.role === "owner" || (membership.role === "manager" && membership.store_id === store.id))) {
+    return { error: "Vous ne pouvez pas répondre aux avis de cette boutique." };
+  }
+
+  const result = remove ? await deleteReply(organization.id, reviewName) : await replyToReview(organization.id, reviewName, text);
+  if (result !== true) return { error: GOOGLE_ERROR_MESSAGES[result] };
+  revalidatePath("/tableau-de-bord/statistiques");
+  return { success: remove ? "Réponse supprimée sur Google." : "Réponse publiée sur Google." };
 }

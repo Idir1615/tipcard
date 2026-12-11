@@ -1,4 +1,6 @@
-import { createClient } from "@/lib/supabase/server";
+import { getSession } from "@/lib/session";
+import { isGoogleBusinessEnabled } from "@/lib/google-oauth";
+import { BusinessReviews } from "@/components/BusinessReviews";
 import { isGooglePlacesEnabled } from "@/lib/google-places";
 import { StoreGoogleButton } from "@/components/StoreGoogleButton";
 import { StoreMapPanel } from "@/components/StoreMapPanel";
@@ -10,9 +12,16 @@ import { StoreMapPanel } from "@/components/StoreMapPanel";
 // Règles Google : ces chiffres ne sont jamais stockés, donc pas d'historique.
 export async function GoogleReviewsSection() {
   const placesEnabled = isGooglePlacesEnabled();
-  const supabase = await createClient();
-  const { data: stores } = await supabase.from("stores").select("id, name, address, google_place_id, google_review_url").order("name");
+  const { supabase, organization, membership } = await getSession();
+  // google_location_name : migration 0022 (repli sans la colonne tant qu'elle n'est pas exécutée).
+  const withLocation = await supabase.from("stores").select("id, name, address, google_place_id, google_review_url, google_location_name").order("name");
+  const stores = (withLocation.error
+    ? (await supabase.from("stores").select("id, name, address, google_place_id, google_review_url").order("name")).data
+    : withLocation.data) as { id: string; name: string; address: string | null; google_place_id: string | null; google_review_url: string | null; google_location_name?: string | null }[] | null;
   if (!stores?.length) return null;
+  // Compte Google connecté (API Business Profile) : tous les avis + réponses pour les boutiques reliées à leur fiche.
+  const { data: connection } = isGoogleBusinessEnabled() ? await supabase.rpc("google_connection_status").maybeSingle() : { data: null };
+  const businessConnected = Boolean((connection as { connected?: boolean } | null)?.connected) && !!organization;
 
   return (
     <section className="rounded-2xl border border-border bg-card p-6">
@@ -37,7 +46,15 @@ export async function GoogleReviewsSection() {
       <p className="mt-2 text-xs text-muted">Connectez-vous avec le compte Google qui gère votre fiche. Répondre à chaque avis améliore votre visibilité.</p>
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         {stores.map((store) =>
-          placesEnabled && store.google_place_id ? (
+          businessConnected && store.google_location_name ? (
+            <BusinessReviews
+              key={store.id}
+              organizationId={organization!.id}
+              storeName={store.name}
+              locationName={store.google_location_name}
+              canReply={membership?.role === "owner" || (membership?.role === "manager" && membership.store_id === store.id)}
+            />
+          ) : placesEnabled && store.google_place_id ? (
             <div key={store.id} className="rounded-2xl border border-border p-4">
               <p className="font-bold">{store.name}</p>
               <StoreGoogleButton placeId={store.google_place_id} />

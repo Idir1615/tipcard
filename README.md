@@ -155,6 +155,7 @@ Même stack que DecoFlow, la plateforme de Thibault en production : il sait la m
 19. `0019_short_codes_preassigned.sql` : code court à imprimer sur la carte (« K7M-4PX »), lots de cartes attribués à un client (« cartes à installer », sans code à taper), limite de 10 essais ratés par heure pour relier une carte
 20. `0020_quick_login.sql` : connexion rapide sur téléphone par QR (lien valable 5 min, usage unique)
 21. `0021_card_numbers.sql` : numéro de carte par entreprise (1, 2, 3…), attribué automatiquement, modifiable par l'admin Insidy
+22. `0022_google_business_profile.sql` : connexion du compte Google de l'entreprise (jeton chiffré), fiche Business Profile de chaque boutique ; tous les avis et réponses dans Statistiques
 
 ---
 
