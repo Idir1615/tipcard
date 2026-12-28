@@ -10,6 +10,8 @@ import { BetaBanner } from "@/components/BetaBanner";
 import { getSiteSettings } from "@/lib/site-settings";
 import { ROLE_LABELS } from "@/lib/roles";
 import { PageSkeleton } from "@/components/Skeleton";
+import { StoreLogo } from "@/components/StoreLogo";
+import { getLocationLogo } from "@/lib/google-business";
 
 // Mise en page commune à toutes les pages de l'espace commerçant.
 export default function DashboardLayout({ children }: LayoutProps<"/tableau-de-bord">) {
@@ -94,6 +96,10 @@ async function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6 p-4 md:flex-row md:gap-10 md:p-6">
       <aside className="md:w-52 md:shrink-0 print:hidden">
+        {/* Logo de la fiche Google (si le compte Google est connecté), chargé à part pour ne pas ralentir le menu. */}
+        <Suspense>
+          <OrganizationLogo organizationId={organization.id} name={organization.name} />
+        </Suspense>
         {/* Nom de l'entreprise : raccourci vers Paramètres → Entreprise pour l'admin (seul autorisé à le modifier). */}
         {membership?.role === "owner" ? (
           <Link
@@ -115,6 +121,26 @@ async function Shell({ children }: { children: React.ReactNode }) {
         <DashboardNav role={membership?.role ?? null} />
       </aside>
       <main className="min-w-0 flex-1">{children}</main>
+    </div>
+  );
+}
+
+// Logo de la première boutique reliée à sa fiche Google (RLS : seulement les boutiques visibles). Rien sinon.
+async function OrganizationLogo({ organizationId, name }: { organizationId: string; name: string }) {
+  const { supabase } = await getSession();
+  const { data: store, error } = await supabase
+    .from("stores")
+    .select("google_location_name")
+    .not("google_location_name", "is", null)
+    .order("name")
+    .limit(1)
+    .maybeSingle();
+  if (error || !store?.google_location_name) return null;
+  const logo = await getLocationLogo(organizationId, store.google_location_name as string);
+  if (!logo) return null;
+  return (
+    <div className="mb-3 hidden px-4 md:block">
+      <StoreLogo src={logo} name={name} size={56} />
     </div>
   );
 }

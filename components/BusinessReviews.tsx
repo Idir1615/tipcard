@@ -1,4 +1,5 @@
-import { GOOGLE_ERROR_MESSAGES, listAllReviews } from "@/lib/google-business";
+import { GOOGLE_ERROR_MESSAGES, getLocationLogo, listAllReviews } from "@/lib/google-business";
+import { StoreLogo } from "@/components/StoreLogo";
 import { reviewGoals } from "@/lib/engagement";
 import { ReviewsList } from "@/components/ReviewsList";
 import { Stars } from "@/components/Stars";
@@ -16,14 +17,17 @@ export async function BusinessReviews({
   locationName: string;
   canReply: boolean;
 }) {
-  const page = await listAllReviews(organizationId, locationName);
+  const [page, logo] = await Promise.all([listAllReviews(organizationId, locationName), getLocationLogo(organizationId, locationName)]);
   const goals = typeof page === "string" ? null : reviewGoals(page.reviews, new Date());
   const atLeast = typeof page !== "string" && !page.complete ? "au moins " : "";
 
   return (
     <article className="rounded-2xl border border-border bg-background p-5 text-sm lg:col-span-2">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <h3 className="text-lg font-bold">{storeName}</h3>
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <StoreLogo src={logo} name={storeName} size={48} />
+          <h3 className="truncate text-lg font-bold">{storeName}</h3>
+        </div>
         {typeof page !== "string" && page.average !== null && (
           <p className="flex items-center gap-2">
             <span className="text-3xl font-bold tabular-nums">{page.average.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</span>

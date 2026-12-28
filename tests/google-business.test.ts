@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { buildAuthUrl, decryptToken, emailFromIdToken, encryptToken } from "@/lib/google-oauth";
-import { LOCATION_NAME_PATTERN, REVIEW_NAME_PATTERN, mapReview, matchLocation, originalText } from "@/lib/google-business";
+import { LOCATION_NAME_PATTERN, REVIEW_NAME_PATTERN, mapReview, matchLocation, originalText, pickLogo } from "@/lib/google-business";
 
 const key = randomBytes(32);
 
@@ -99,5 +99,25 @@ describe("liaison automatique boutique ↔ fiche Google", () => {
 
   it("aucune fiche validée : rien n'est relié", () => {
     expect(matchLocation("CM Café", 1, [duplicate])).toBeNull();
+  });
+});
+
+describe("logo de la fiche Google", () => {
+  const photo = (category: string, url: string, extra = {}) => ({ googleUrl: url, mediaFormat: "PHOTO", locationAssociation: { category }, ...extra });
+
+  it("logo en priorité, sinon photo de profil (cas CM Café : pas de logo)", () => {
+    const profile = photo("PROFILE", "https://lh3.googleusercontent.com/a-/profil");
+    const logo = photo("LOGO", "https://lh3.googleusercontent.com/p/logo");
+    expect(pickLogo([photo("COVER", "https://lh3.googleusercontent.com/p/cover"), profile])).toBe("https://lh3.googleusercontent.com/a-/profil");
+    expect(pickLogo([profile, logo])).toBe("https://lh3.googleusercontent.com/p/logo");
+  });
+
+  it("miniature préférée, et aucune image hors des serveurs de Google", () => {
+    expect(pickLogo([photo("LOGO", "https://lh3.googleusercontent.com/p/grand", { thumbnailUrl: "https://lh3.googleusercontent.com/p/petit" })])).toBe(
+      "https://lh3.googleusercontent.com/p/petit",
+    );
+    expect(pickLogo([photo("LOGO", "https://exemple.com/logo.png")])).toBeNull();
+    expect(pickLogo([photo("LOGO", "javascript:alert(1)")])).toBeNull();
+    expect(pickLogo([])).toBeNull();
   });
 });

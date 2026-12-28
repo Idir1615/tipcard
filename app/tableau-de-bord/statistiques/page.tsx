@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { ScanStats, PERIODS, type Period } from "@/components/ScanStats";
 import { PageSkeleton } from "@/components/Skeleton";
-import { GoogleReviewsSection } from "@/components/GoogleReviewsSection";
+import Link from "next/link";
 import { PrintButton } from "@/components/PrintButton";
 import { LevelCard } from "@/components/LevelCard";
 
@@ -31,7 +31,19 @@ async function Stats({ searchParams }: { searchParams: PageProps<"/tableau-de-bo
       </div>
       <LevelCard />
       <ScanStats period={period} now={new Date()} />
-      <GoogleReviewsSection />
+      {/* Les avis Google ont leur propre page : un scan n'est jamais un avis. */}
+      <Link
+        href="/tableau-de-bord/avis"
+        className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-6 hover:bg-subtle"
+      >
+        <span>
+          <span className="block text-2xl">
+            Vos <em className="text-accent">avis Google</em>
+          </span>
+          <span className="mt-1 block text-sm text-muted">Note, objectifs du mois et réponses à vos avis.</span>
+        </span>
+        <span className="rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background">Voir mes avis →</span>
+      </Link>
     </div>
   );
 }

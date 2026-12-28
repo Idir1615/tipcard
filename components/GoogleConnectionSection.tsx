@@ -10,7 +10,7 @@ const RESULT_MESSAGES: Record<string, { text: string; ok: boolean }> = {
 };
 
 // Paramètres → « Compte Google » (admin de l'entreprise) : connecter le compte qui gère les fiches,
-// puis relier chaque boutique à sa fiche pour voir et répondre à tous ses avis dans Statistiques.
+// puis relier chaque boutique à sa fiche pour voir et répondre à tous ses avis dans la page « Avis Google ».
 export async function GoogleConnectionSection({ result }: { result?: string }) {
   const { supabase, membership } = await getSession();
   if (membership?.role !== "owner") return null;
@@ -24,7 +24,7 @@ export async function GoogleConnectionSection({ result }: { result?: string }) {
     <section id="google" className="scroll-mt-6 rounded-2xl border border-border bg-card p-6 md:max-w-3xl">
       <h2 className="text-2xl">Compte Google</h2>
       <p className="mt-1 text-sm text-muted">
-        Connectez le compte Google qui gère votre fiche : vous verrez tous vos avis dans Statistiques, du plus récent au plus ancien, et vous pourrez y répondre sans
+        Connectez le compte Google qui gère votre fiche : vous verrez tous vos avis dans « Avis Google », du plus récent au plus ancien, et vous pourrez y répondre sans
         quitter Insidy NFC.
       </p>
       {message && <p className={`mt-3 text-sm ${message.ok ? "text-success" : "text-error"}`}>{message.text}</p>}

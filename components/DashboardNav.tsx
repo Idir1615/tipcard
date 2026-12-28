@@ -12,6 +12,7 @@ function linksFor(role: Role | null) {
     ...(role === "collaborator" ? [] : [{ href: "/tableau-de-bord/boutiques", label: role === "manager" ? "Ma boutique" : "Mes boutiques" }]),
     { href: "/tableau-de-bord/cartes", label: role === "collaborator" ? "Ma carte" : "Mes cartes" },
     { href: "/tableau-de-bord/statistiques", label: role === "collaborator" ? "Mes statistiques" : "Statistiques" },
+    { href: "/tableau-de-bord/avis", label: "Avis Google" },
     { href: "/tableau-de-bord/parametres", label: "Paramètres" },
   ];
 }

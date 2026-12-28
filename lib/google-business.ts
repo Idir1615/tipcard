@@ -1,4 +1,5 @@
 import "server-only";
+import { cacheLife } from "next/cache";
 import { createClient as createServiceClient } from "@supabase/supabase-js";
 import { decryptToken, refreshAccessToken } from "@/lib/google-oauth";
 
@@ -171,6 +172,35 @@ export async function listAllReviews(
     next = more.nextPageToken;
   }
   return { reviews, average: first.average, total: first.total, complete: !next };
+}
+
+type RawMedia = { googleUrl?: string; thumbnailUrl?: string; mediaFormat?: string; locationAssociation?: { category?: string } };
+
+// Image d'une fiche servie par Google (pas d'autre domaine accepté).
+const isGoogleImage = (url: string | undefined): url is string => !!url && /^https:\/\/[a-z0-9.-]+\.googleusercontent\.com\//.test(url);
+
+// Logo de la fiche (sinon sa photo de profil), parmi les photos de la fiche. null si aucune.
+export function pickLogo(items: RawMedia[]): string | null {
+  for (const category of ["LOGO", "PROFILE"]) {
+    const item = items.find((m) => m.locationAssociation?.category === category && m.mediaFormat !== "VIDEO");
+    const url = item && (isGoogleImage(item.thumbnailUrl) ? item.thumbnailUrl : item.googleUrl);
+    if (isGoogleImage(url)) return url;
+  }
+  return null;
+}
+
+// Logo d'une fiche, gardé en cache quelques heures (une requête Google au plus par fiche et par période).
+// Gratuit (API Business Profile). Ne renvoie qu'une adresse d'image publique, jamais le jeton.
+export async function getLocationLogo(organizationId: string, locationName: string): Promise<string | null> {
+  "use cache";
+  const result = LOCATION_NAME_PATTERN.test(locationName)
+    ? await googleFetch<{ mediaItems?: RawMedia[] }>(organizationId, `https://mybusiness.googleapis.com/v4/${locationName}/media?pageSize=100`)
+    : "unavailable";
+  // Pas de logo (ou Google indisponible / pas encore connecté) : on réessaie quelques minutes plus tard seulement.
+  const logo = isError(result) ? null : pickLogo(result.mediaItems ?? []);
+  if (logo) cacheLife("hours");
+  else cacheLife("minutes");
+  return logo;
 }
 
 // Répondre (ou modifier sa réponse). Google limite la réponse à 4 096 octets.

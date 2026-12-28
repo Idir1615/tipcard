@@ -300,7 +300,7 @@ export async function linkStoreToPlace(_state: FormState, formData: FormData): P
   if (!data?.length) return { error: "Vous n'avez pas les droits sur cette boutique." };
 
   revalidatePath("/tableau-de-bord", "layout");
-  return { success: "Boutique reliée à Google. Ses avis sont visibles dans Statistiques." };
+  return { success: "Boutique reliée à Google. Ses avis sont visibles dans « Avis Google »." };
 }
 
 // ============================================================
@@ -511,6 +511,6 @@ export async function replyGoogleReview(_state: FormState, formData: FormData): 
 
   const result = remove ? await deleteReply(organization.id, reviewName) : await replyToReview(organization.id, reviewName, text);
   if (result !== true) return { error: GOOGLE_ERROR_MESSAGES[result] };
-  revalidatePath("/tableau-de-bord/statistiques");
+  revalidatePath("/tableau-de-bord/avis");
   return { success: remove ? "Réponse supprimée sur Google." : "Réponse publiée sur Google." };
 }

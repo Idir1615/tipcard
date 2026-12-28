@@ -82,7 +82,7 @@ async function Stores() {
                   <details className="mt-4 text-sm">
                     <summary className="cursor-pointer font-medium underline hover:text-accent">Relier à ma fiche Google (note et avis)</summary>
                     <p className="mt-2 mb-3 text-xs text-muted">
-                      Cherchez votre établissement : sa note et ses avis apparaîtront dans Statistiques, et le lien d&apos;avis des cartes sera le lien officiel de Google.
+                      Cherchez votre établissement : sa note et ses avis apparaîtront dans « Avis Google », et le lien d&apos;avis des cartes sera le lien officiel de Google.
                     </p>
                     <GooglePlaceSearch storeId={store.id} />
                   </details>

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getSession } from "@/lib/session";
 import { isGoogleBusinessEnabled } from "@/lib/google-oauth";
 import { BusinessReviews } from "@/components/BusinessReviews";
@@ -5,7 +6,7 @@ import { isGooglePlacesEnabled } from "@/lib/google-places";
 import { StoreGoogleButton } from "@/components/StoreGoogleButton";
 import { StoreMapPanel } from "@/components/StoreMapPanel";
 
-// Avis Google des boutiques, À CÔTÉ des scans (jamais mélangés : un scan n'est pas un avis).
+// Avis Google des boutiques (page « Avis Google »), séparés des scans : un scan n'est jamais un avis.
 // - Avec la clé Places : fiche détaillée au clic (note, nombre d'avis, 5 avis), dans le quota gratuit.
 // - Sans clé (gratuit, sans carte bancaire) : carte Google Maps intégrée ; la note et les avis s'ouvrent dans Google Maps.
 //   (La carte sans clé n'affiche pas la note : vérifié le 30/11.)
@@ -18,7 +19,17 @@ export async function GoogleReviewsSection() {
   const stores = (withLocation.error
     ? (await supabase.from("stores").select("id, name, address, google_place_id, google_review_url").order("name")).data
     : withLocation.data) as { id: string; name: string; address: string | null; google_place_id: string | null; google_review_url: string | null; google_location_name?: string | null }[] | null;
-  if (!stores?.length) return null;
+  if (!stores?.length) {
+    return (
+      <section className="rounded-2xl border border-border bg-card p-6 text-sm text-muted">
+        Ajoutez d&apos;abord votre boutique dans{" "}
+        <Link href="/tableau-de-bord/boutiques" className="font-medium text-foreground underline">
+          Mes boutiques
+        </Link>{" "}
+        : ses avis Google apparaîtront ici.
+      </section>
+    );
+  }
   // Compte Google connecté (API Business Profile) : tous les avis + réponses pour les boutiques reliées à leur fiche.
   const { data: connection } = isGoogleBusinessEnabled() ? await supabase.rpc("google_connection_status").maybeSingle() : { data: null };
   const businessConnected = Boolean((connection as { connected?: boolean } | null)?.connected) && !!organization;
@@ -27,17 +38,23 @@ export async function GoogleReviewsSection() {
 
   return (
     <section className="rounded-2xl border border-border bg-card p-6">
-      <h2 className="text-3xl">
-        Vos <em className="text-accent">avis Google</em>
-      </h2>
-      <p className="mt-2 text-sm text-muted">
+      <p className="text-sm text-muted">
         {allLinked
           ? "Tous vos avis, lus en direct sur Google. Répondez directement ici : vos réponses sont publiées sur Google."
           : placesEnabled
             ? "Note et nombre d'avis actuels, lus en direct sur Google."
             : "Cliquez sur « Ouvrir dans Google Maps » pour voir votre note et vos avis."}{" "}
-        Ce sont de vrais avis, à ne pas confondre avec les scans ci-dessus.
+        Ce sont de vrais avis, à ne pas confondre avec les scans (page Statistiques).
       </p>
+      {!businessConnected && membership?.role === "owner" && isGoogleBusinessEnabled() && (
+        <p className="mt-3 rounded-xl bg-subtle p-3 text-sm">
+          Pour voir <strong>tous</strong> vos avis ici et y répondre sans quitter Insidy :{" "}
+          <Link href="/tableau-de-bord/parametres#google" className="font-medium underline">
+            connectez votre compte Google
+          </Link>
+          .
+        </p>
+      )}
       {!allLinked && (
         <>
           {/* Répondre aux avis : se fait sur Google (compte Google de la fiche). Lien direct, sans clé ni accès à l'API. */}
