@@ -417,7 +417,7 @@ export async function setMonthlyReport(_state: FormState, formData: FormData): P
   const { error } = await supabase.rpc("set_monthly_report", { p_enabled: enabled });
   if (error) return { error: "Réglage impossible pour le moment." };
   revalidatePath("/tableau-de-bord/parametres");
-  return { success: enabled ? "Bilan mensuel activé." : "Bilan mensuel désactivé." };
+  return { success: enabled ? "Emails de suivi activés." : "Emails de suivi désactivés." };
 }
 
 // Connexion rapide sur téléphone (migration 0020) : crée un lien à usage unique, valable 5 minutes,

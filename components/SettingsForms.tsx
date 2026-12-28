@@ -82,7 +82,7 @@ export function MonthlyReportForm({ enabled }: { enabled: boolean }) {
       <input type="hidden" name="enabled" value={enabled ? "false" : "true"} />
       <Messages state={state} />
       <button type="submit" disabled={pending} className={buttonClass}>
-        {pending ? "Patientez…" : enabled ? "Désactiver le bilan" : "Activer le bilan"}
+        {pending ? "Patientez…" : enabled ? "Désactiver ces emails" : "Activer ces emails"}
       </button>
     </form>
   );

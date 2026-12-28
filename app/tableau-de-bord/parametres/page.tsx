@@ -45,10 +45,10 @@ async function Settings({ searchParams }: { searchParams: PageProps<"/tableau-de
 
       {reportEnabled !== undefined && (
         <section className="rounded-2xl border border-border bg-card p-6 md:max-w-xl">
-          <h2 className="text-2xl">Bilan mensuel par email</h2>
+          <h2 className="text-2xl">Emails de suivi</h2>
           <p className="mt-2 mb-4 text-sm text-muted">
             Le 1er de chaque mois : nombre de scans du mois écoulé, évolution et cartes les plus utilisées
-            {membership?.role === "manager" ? " (votre boutique)" : ""}.
+            {membership?.role === "manager" ? " (votre boutique)" : ""}. Et un email de félicitations quand vous passez un nouveau niveau.
           </p>
           <MonthlyReportForm enabled={reportEnabled} />
         </section>
