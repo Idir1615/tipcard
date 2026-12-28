@@ -40,7 +40,7 @@ export async function BusinessReviews({
       ) : (
         <>
           {goals && <Goals goals={goals} atLeast={atLeast} />}
-          <ReviewsList reviews={page.reviews} canReply={canReply} />
+          <ReviewsList reviews={page.reviews} canReply={canReply} storeName={storeName} />
         </>
       )}
 

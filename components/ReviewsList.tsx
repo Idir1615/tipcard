@@ -9,7 +9,7 @@ const PAGE = 20;
 const formatDate = (iso: string) => (iso ? new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "");
 
 // Liste des avis Google avec filtre « Sans réponse » (pour répondre vite) et affichage progressif.
-export function ReviewsList({ reviews, canReply }: { reviews: BusinessReview[]; canReply: boolean }) {
+export function ReviewsList({ reviews, canReply, storeName }: { reviews: BusinessReview[]; canReply: boolean; storeName: string }) {
   const [filter, setFilter] = useState<"all" | "unanswered">("all");
   const [shown, setShown] = useState(PAGE);
   const unanswered = reviews.filter((r) => !r.reply);
@@ -61,7 +61,14 @@ export function ReviewsList({ reviews, canReply }: { reviews: BusinessReview[]; 
                   <span className="text-xs text-muted">{formatDate(review.createdAt)}</span>
                 </p>
                 {review.text && <p className="mt-1 whitespace-pre-line text-muted">{review.text}</p>}
-                <ReviewReply reviewName={review.name} authorName={review.author} reply={review.reply?.text ?? null} canReply={canReply} />
+                <ReviewReply
+                  reviewName={review.name}
+                  authorName={review.author}
+                  reply={review.reply?.text ?? null}
+                  canReply={canReply}
+                  rating={review.rating}
+                  storeName={storeName}
+                />
               </div>
             </li>
           ))}

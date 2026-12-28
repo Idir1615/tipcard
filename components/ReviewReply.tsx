@@ -1,12 +1,29 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { replyGoogleReview, type FormState } from "@/app/tableau-de-bord/actions";
+import { replyTemplates } from "@/lib/reply-templates";
 
 // Répondre à un avis Google (réponse PUBLIÉE sur Google, visible par tous). Même visuel que la démo.
-export function ReviewReply({ reviewName, authorName, reply, canReply }: { reviewName: string; authorName: string; reply: string | null; canReply: boolean }) {
+// Réponses types : remplissent le champ, le commerçant relit et personnalise avant de publier.
+export function ReviewReply({
+  reviewName,
+  authorName,
+  reply,
+  canReply,
+  rating = null,
+  storeName = "",
+}: {
+  reviewName: string;
+  authorName: string;
+  reply: string | null;
+  canReply: boolean;
+  rating?: number | null;
+  storeName?: string;
+}) {
   const [state, action, pending] = useActionState<FormState, FormData>(replyGoogleReview, undefined);
   const [open, setOpen] = useState(false);
+  const textarea = useRef<HTMLTextAreaElement>(null);
 
   // Réponse publiée : on referme le formulaire (ajustement pendant le rendu, sans effet).
   const [seenState, setSeenState] = useState(state);
@@ -54,11 +71,29 @@ export function ReviewReply({ reviewName, authorName, reply, canReply }: { revie
   return (
     <form action={action} className="mt-2 flex flex-col gap-2">
       <input type="hidden" name="review_name" value={reviewName} />
+      <div className="flex flex-wrap items-center gap-1.5 text-xs">
+        <span className="text-muted">Réponses types :</span>
+        {replyTemplates(rating, authorName, storeName).map((template) => (
+          <button
+            key={template.label}
+            type="button"
+            onClick={() => {
+              if (!textarea.current) return;
+              textarea.current.value = template.text;
+              textarea.current.focus();
+            }}
+            className="rounded-full border border-border px-3 py-1 hover:bg-subtle"
+          >
+            {template.label}
+          </button>
+        ))}
+      </div>
       <textarea
+        ref={textarea}
         name="reply"
         defaultValue={reply ?? ""}
         maxLength={4000}
-        rows={3}
+        rows={4}
         required
         autoFocus
         placeholder={`Votre réponse à ${authorName}…`}
@@ -71,7 +106,7 @@ export function ReviewReply({ reviewName, authorName, reply, canReply }: { revie
         <button type="button" onClick={() => setOpen(false)} className="rounded-full border border-border px-4 py-1.5 text-xs hover:bg-subtle">
           Annuler
         </button>
-        <span className="text-xs text-muted">Visible publiquement sur Google.</span>
+        <span className="text-xs text-muted">Visible publiquement sur Google. Personnalisez la réponse type avant de publier.</span>
       </div>
       {state?.error && <p className="text-xs text-error">{state.error}</p>}
     </form>
