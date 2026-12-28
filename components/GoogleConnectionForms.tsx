@@ -28,6 +28,7 @@ export function StoreLocationForm({ storeId, current, locations }: { storeId: st
           <option key={l.name} value={l.name}>
             {l.title}
             {l.address ? ` — ${l.address}` : ""}
+            {l.verified ? "" : " (fiche non validée)"}
           </option>
         ))}
       </select>

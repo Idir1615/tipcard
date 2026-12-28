@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import type { NextRequest } from "next/server";
 import { createClient as createServiceClient } from "@supabase/supabase-js";
 import { getSession } from "@/lib/session";
-import { listLocations } from "@/lib/google-business";
+import { listLocations, matchLocation } from "@/lib/google-business";
 import { OAUTH_STATE_COOKIE, emailFromIdToken, encryptToken, exchangeCode, isGoogleBusinessEnabled } from "@/lib/google-oauth";
 
 // Retour de Google après « Autoriser » : vérification du state, échange du code contre les jetons,
@@ -37,23 +37,17 @@ export async function GET(request: NextRequest) {
   });
   if (error) return back("erreur");
 
-  // Reconnaissance automatique de la fiche de chaque boutique (le commerçant n'a rien à choisir) :
-  // une seule boutique et une seule fiche, ou une fiche du même nom que la boutique.
+  // Reconnaissance automatique de la fiche de chaque boutique (le commerçant n'a rien à choisir), parmi les
+  // fiches validées. Une boutique reliée à une fiche non validée (doublon sans avis) est aussi corrigée.
   const locations = await listLocations(organization.id);
   if (typeof locations !== "string" && locations.length) {
+    const verified = new Set(locations.filter((l) => l.verified).map((l) => l.name));
     const { data: stores } = await db.from("stores").select("id, name, google_location_name").eq("organization_id", organization.id);
-    const free = (stores ?? []).filter((s) => !s.google_location_name);
-    for (const store of free) {
-      const match =
-        stores!.length === 1 && locations.length === 1 ? locations[0] : locations.find((l) => sameName(l.title, store.name as string));
+    const toLink = (stores ?? []).filter((s) => !s.google_location_name || !verified.has(s.google_location_name as string));
+    for (const store of toLink) {
+      const match = matchLocation(store.name as string, stores!.length, locations);
       if (match) await db.from("stores").update({ google_location_name: match.name }).eq("id", store.id);
     }
   }
   return back("ok");
-}
-
-// « CM CAFE PARIS 15 » = « Cm Café Paris 15 » (sans accents, casse ni espaces en trop).
-function sameName(a: string, b: string) {
-  const clean = (x: string) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
-  return clean(a) === clean(b);
 }

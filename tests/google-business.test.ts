@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { buildAuthUrl, decryptToken, emailFromIdToken, encryptToken } from "@/lib/google-oauth";
-import { LOCATION_NAME_PATTERN, REVIEW_NAME_PATTERN, mapReview, originalText } from "@/lib/google-business";
+import { LOCATION_NAME_PATTERN, REVIEW_NAME_PATTERN, mapReview, matchLocation, originalText } from "@/lib/google-business";
 
 const key = randomBytes(32);
 
@@ -79,5 +79,25 @@ describe("avis Google Business Profile", () => {
     expect(LOCATION_NAME_PATTERN.test("accounts/123/locations/456/../x")).toBe(false);
     expect(REVIEW_NAME_PATTERN.test("accounts/1/locations/2/reviews/AbC-_9")).toBe(true);
     expect(REVIEW_NAME_PATTERN.test("accounts/1/locations/2/reviews/a/b")).toBe(false);
+  });
+});
+
+describe("liaison automatique boutique ↔ fiche Google", () => {
+  // Cas réel CM Café : un doublon non validé porte le même nom que la boutique, mais aucun avis.
+  const duplicate = { name: "accounts/1/locations/10", title: "CM Café", address: "25 Rue de la Convention", verified: false };
+  const real = { name: "accounts/1/locations/20", title: "CM Café – Restaurant & Bar à Paris 15", address: "25 Rue de la Convention", verified: true };
+
+  it("ignore le doublon non validé, même s'il a le même nom", () => {
+    expect(matchLocation("CM CAFE", 1, [duplicate, real])).toBe(real);
+  });
+
+  it("plusieurs boutiques : fiche validée du même nom (sans accents ni casse)", () => {
+    const other = { name: "accounts/1/locations/30", title: "Cm Cafe Paris 11", address: null, verified: true };
+    expect(matchLocation("CM CAFÉ PARIS 11", 2, [real, other])).toBe(other);
+    expect(matchLocation("Autre boutique", 2, [real, other])).toBeNull();
+  });
+
+  it("aucune fiche validée : rien n'est relié", () => {
+    expect(matchLocation("CM Café", 1, [duplicate])).toBeNull();
   });
 });

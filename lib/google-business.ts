@@ -6,7 +6,8 @@ import { decryptToken, refreshAccessToken } from "@/lib/google-oauth";
 // l'admin de l'entreprise. Les avis ne sont JAMAIS enregistrés chez Insidy : lus en direct à chaque affichage.
 
 export type GoogleError = "not_connected" | "not_approved" | "expired" | "unavailable";
-export type BusinessLocation = { name: string; title: string; address: string | null };
+// verified : fiche validée par son propriétaire. Une fiche non validée est souvent un doublon, sans les vrais avis.
+export type BusinessLocation = { name: string; title: string; address: string | null; verified: boolean };
 export type BusinessReview = {
   name: string; // accounts/…/locations/…/reviews/… (sert à répondre)
   author: string;
@@ -67,19 +68,36 @@ export async function listLocations(organizationId: string): Promise<BusinessLoc
   if (isError(accounts)) return accounts;
   const locations: BusinessLocation[] = [];
   for (const account of (accounts.accounts ?? []).slice(0, 10)) {
-    const result = await googleFetch<{ locations?: { name: string; title?: string; storefrontAddress?: { addressLines?: string[]; locality?: string } }[] }>(
+    const result = await googleFetch<{
+      locations?: { name: string; title?: string; storefrontAddress?: { addressLines?: string[]; locality?: string }; metadata?: { hasVoiceOfMerchant?: boolean } }[];
+    }>(
       organizationId,
-      `https://mybusinessbusinessinformation.googleapis.com/v1/${account.name}/locations?readMask=name,title,storefrontAddress&pageSize=100`,
+      `https://mybusinessbusinessinformation.googleapis.com/v1/${account.name}/locations?readMask=name,title,storefrontAddress,metadata&pageSize=100`,
     );
     if (isError(result)) return result;
     (result.locations ?? []).forEach((l) => {
       const name = `${account.name}/${l.name}`; // accounts/X + locations/Y
       if (!LOCATION_NAME_PATTERN.test(name)) return;
       const address = [...(l.storefrontAddress?.addressLines ?? []), l.storefrontAddress?.locality].filter(Boolean).join(", ");
-      locations.push({ name, title: l.title ?? "Sans nom", address: address || null });
+      locations.push({ name, title: l.title ?? "Sans nom", address: address || null, verified: l.metadata?.hasVoiceOfMerchant === true });
     });
   }
-  return locations;
+  // Fiches validées d'abord : ce sont elles qui portent les vrais avis.
+  return locations.sort((a, b) => Number(b.verified) - Number(a.verified));
+}
+
+// Fiche à relier automatiquement à une boutique, parmi les fiches VALIDÉES seulement (un doublon non validé
+// porte le même nom mais aucun avis) : la seule fiche s'il n'y a qu'une boutique, sinon celle du même nom.
+export function matchLocation(storeName: string, storeCount: number, locations: BusinessLocation[]): BusinessLocation | null {
+  const verified = locations.filter((l) => l.verified);
+  if (storeCount === 1 && verified.length === 1) return verified[0];
+  return verified.find((l) => sameName(l.title, storeName)) ?? null;
+}
+
+// « CM CAFE PARIS 15 » = « Cm Café Paris 15 » (sans accents, casse ni espaces en trop).
+function sameName(a: string, b: string) {
+  const clean = (x: string) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+  return clean(a) === clean(b);
 }
 
 type RawReview = {
