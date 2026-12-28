@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { getSession } from "@/lib/session";
 import { signOut } from "@/app/connexion/actions";
 import { CreateOrganizationForm } from "@/components/CreateOrganizationForm";
@@ -51,6 +52,9 @@ async function Beta() {
 }
 
 async function Account() {
+  // Dépend de la requête (cookie de session) : rendu à la demande, jamais précalculé
+  // (sinon Next tombe sur l'heure courante lue par Supabase : avertissement « Date.now() while prerendering »).
+  await connection();
   const { supabase, user } = await getSession();
   if (!user) return null;
   // Bouton « Admin » visible uniquement des administrateurs (rôle vérifié par la base).
@@ -73,6 +77,7 @@ async function Account() {
 }
 
 async function Shell({ children }: { children: React.ReactNode }) {
+  await connection();
   const { user, organization, membership } = await getSession();
   // Double vérification côté serveur (le proxy ne suffit pas à lui seul).
   if (!user) redirect("/connexion");

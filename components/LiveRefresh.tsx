@@ -25,11 +25,16 @@ export function LiveRefresh() {
     };
 
     let channel: ReturnType<typeof supabase.channel> | null = null;
+    // Le client Supabase du navigateur est partagé : si le composant est démonté avant la fin de getSession
+    // (double montage de React en développement, changement de page), on n'abonne rien. Nom de canal unique :
+    // jamais de réutilisation d'un canal déjà abonné (erreur « cannot add callbacks after subscribe() »).
+    let cancelled = false;
     // La session (cookie) doit être transmise à Realtime pour que la RLS s'applique.
     supabase.auth.getSession().then(({ data }) => {
+      if (cancelled) return;
       if (data.session) supabase.realtime.setAuth(data.session.access_token);
       channel = supabase
-        .channel("scan-events")
+        .channel(`scan-events-${crypto.randomUUID()}`)
         .on("postgres_changes", { event: "INSERT", schema: "public", table: "scan_events" }, refresh)
         .subscribe((status) => setLive(status === "SUBSCRIBED"));
     });
@@ -39,6 +44,7 @@ export function LiveRefresh() {
     }, 30_000);
 
     return () => {
+      cancelled = true;
       clearInterval(fallback);
       if (pending.current) clearTimeout(pending.current);
       if (channel) supabase.removeChannel(channel);
