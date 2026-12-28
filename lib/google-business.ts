@@ -1,5 +1,5 @@
 import "server-only";
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { createClient as createServiceClient } from "@supabase/supabase-js";
 import { decryptToken, refreshAccessToken } from "@/lib/google-oauth";
 
@@ -172,6 +172,20 @@ export async function listAllReviews(
     next = more.nextPageToken;
   }
   return { reviews, average: first.average, total: first.total, complete: !next };
+}
+
+// Étiquette de cache des avis d'une fiche (vidée dès qu'une réponse est publiée ou supprimée).
+export const reviewsCacheTag = (locationName: string) => `google-reviews:${locationName}`;
+
+// Tous les avis d'une fiche, gardés 2 minutes en mémoire : la page Avis et la Vue d'ensemble s'ouvrent sans attendre
+// Google à chaque fois. Une erreur n'est gardée que quelques secondes.
+export async function getAllReviewsCached(organizationId: string, locationName: string) {
+  "use cache";
+  cacheTag(reviewsCacheTag(locationName));
+  const result = await listAllReviews(organizationId, locationName);
+  if (typeof result === "string") cacheLife("seconds");
+  else cacheLife({ stale: 60, revalidate: 120, expire: 600 });
+  return result;
 }
 
 type RawMedia = { googleUrl?: string; thumbnailUrl?: string; mediaFormat?: string; locationAssociation?: { category?: string } };

@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient as createServiceClient } from "@supabase/supabase-js";
@@ -23,7 +23,7 @@ import {
 import { SHORT_CODE_PATTERN, normalizeShortCode } from "@/lib/short-code";
 import { QUICK_LOGIN_MINUTES, serviceDb } from "@/lib/quick-login";
 import { decryptToken, revokeToken } from "@/lib/google-oauth";
-import { GOOGLE_ERROR_MESSAGES, LOCATION_NAME_PATTERN, REVIEW_NAME_PATTERN, deleteReply, listLocations, replyToReview } from "@/lib/google-business";
+import { GOOGLE_ERROR_MESSAGES, LOCATION_NAME_PATTERN, REVIEW_NAME_PATTERN, deleteReply, listLocations, replyToReview, reviewsCacheTag } from "@/lib/google-business";
 import QRCode from "qrcode";
 
 const GOOGLE_URL_ERROR =
@@ -511,6 +511,7 @@ export async function replyGoogleReview(_state: FormState, formData: FormData): 
 
   const result = remove ? await deleteReply(organization.id, reviewName) : await replyToReview(organization.id, reviewName, text);
   if (result !== true) return { error: GOOGLE_ERROR_MESSAGES[result] };
+  updateTag(reviewsCacheTag(location)); // la réponse apparaît tout de suite (cache des avis vidé)
   revalidatePath("/tableau-de-bord/avis");
   return { success: remove ? "Réponse supprimée sur Google." : "Réponse publiée sur Google." };
 }

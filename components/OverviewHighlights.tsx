@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { getSession } from "@/lib/session";
 import { isGoogleBusinessEnabled } from "@/lib/google-oauth";
-import { getLocationLogo, listAllReviews } from "@/lib/google-business";
+import { getAllReviewsCached, getLocationLogo } from "@/lib/google-business";
 import { levelFor, reviewGoals } from "@/lib/engagement";
 import { StoreLogo } from "@/components/StoreLogo";
 import { Stars } from "@/components/Stars";
@@ -86,7 +86,7 @@ async function ReviewsHighlight() {
   const rows = await Promise.all(
     stores.slice(0, 3).map(async (store) => {
       const location = store.google_location_name as string;
-      const [page, logo] = await Promise.all([listAllReviews(organization.id, location), getLocationLogo(organization.id, location)]);
+      const [page, logo] = await Promise.all([getAllReviewsCached(organization.id, location), getLocationLogo(organization.id, location)]);
       return { name: store.name as string, logo, page };
     }),
   );

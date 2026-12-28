@@ -148,6 +148,8 @@ export function ScanStatsView({ period, now, rows, cards, stores, team, basePath
             </table>
           </details>
 
+          <Podium items={byCard} periodLabel={PERIODS[period]} />
+
           <div className="mt-8 grid gap-8 md:grid-cols-2">
             <Ranking title="Par carte" items={byCard} total={total} />
             <Ranking title="Par boutique" items={byStore} total={total} />
@@ -196,13 +198,14 @@ function Tile({ label, value, hint, small }: { label: string; value: number | st
 function Ranking({ title, items, total }: { title: string; items: { id: string; name: string; scans: number }[]; total: number }) {
   const max = Math.max(1, ...items.map((i) => i.scans));
   return (
-    <div>
+    // min-w-0 : sans lui, un nom long réserve toute sa largeur et la page déborde sur téléphone.
+    <div className="min-w-0">
       <h3 className="font-bold">{title}</h3>
       <ul className="mt-3 flex flex-col gap-3">
         {items.map((item) => (
           <li key={item.id}>
             <div className="flex justify-between gap-3 text-sm">
-              <span className="truncate">{item.name}</span>
+              <span className="min-w-0 truncate">{item.name}</span>
               <span className="shrink-0 tabular-nums text-muted">
                 {item.scans} · {percent(item.scans, total)}
               </span>
@@ -214,5 +217,39 @@ function Ranking({ title, items, total }: { title: string; items: { id: string; 
         ))}
       </ul>
     </div>
+  );
+}
+
+// Podium des cartes les plus scannées sur la période (défi « serveur du mois »). Affiché dès 2 cartes scannées.
+// Ordre visuel classique : 2e, 1er, 3e. Ce sont des scans, pas des avis.
+function Podium({ items, periodLabel }: { items: { id: string; name: string; scans: number }[]; periodLabel: string }) {
+  const top = items.filter((i) => i.scans > 0).slice(0, 3);
+  if (top.length < 2) return null;
+  const places = [
+    { rank: 2, item: top[1], height: "h-20", color: "bg-lilas" },
+    { rank: 1, item: top[0], height: "h-28", color: "bg-accent" },
+    { rank: 3, item: top[2], height: "h-14", color: "bg-beige" },
+  ].filter((p) => p.item);
+  return (
+    <section className="mt-8 rounded-xl border border-border p-5" aria-label="Podium des cartes">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 className="font-bold">Podium des cartes</h3>
+        <span className="text-xs text-muted">Sur {periodLabel}</span>
+      </div>
+      <ol className="mt-4 flex items-end justify-center gap-3">
+        {places.map(({ rank, item, height, color }) => (
+          <li key={item!.id} className="flex min-w-0 max-w-36 flex-1 flex-col items-center text-center">
+            <span className="w-full truncate text-sm font-medium" title={item!.name}>
+              {item!.name}
+            </span>
+            <span className="text-xs text-muted tabular-nums">{item!.scans} scans</span>
+            <span className={`mt-2 flex w-full items-start justify-center rounded-t-xl pt-2 text-lg font-bold ${height} ${color}`}>
+              {rank === 1 ? "1er" : `${rank}e`}
+            </span>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-3 text-xs text-muted">Classement par nombre de scans. Une bonne idée de petit défi d&apos;équipe : la carte la plus présentée du mois.</p>
+    </section>
   );
 }

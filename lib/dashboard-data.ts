@@ -30,6 +30,12 @@ export async function getDashboardData(now: Date) {
   const { data: team } = await supabase.rpc("list_team_members");
 
   const stats30 = computeStats((rows ?? []) as ScanRow[], "30", now);
+  // Dernier jour de scan de chaque carte (sur les 60 jours lus) : alerte « cartes inactives ».
+  const lastScanDayByCard = new Map<string, string>();
+  ((rows ?? []) as ScanRow[]).forEach((r) => {
+    const day = String(r.day);
+    if ((lastScanDayByCard.get(r.card_id) ?? "") < day) lastScanDayByCard.set(r.card_id, day);
+  });
   return {
     stores: (stores ?? []) as Store[],
     cards: (cardRows ?? []) as CardData[],
@@ -37,5 +43,6 @@ export async function getDashboardData(now: Date) {
     domains: (domains ?? []) as Domain[],
     stats30,
     scans30ByCard: new Map(stats30.byCard.map((c) => [c.id, c.scans])),
+    lastScanDayByCard,
   };
 }

@@ -8,6 +8,7 @@ import { formatEvolution } from "@/lib/stats";
 import { getOnboardingSteps, type OnboardingStep } from "@/lib/onboarding";
 import { PageSkeleton } from "@/components/Skeleton";
 import { OverviewHighlights } from "@/components/OverviewHighlights";
+import { inactivityAlert, type InactivityAlert } from "@/lib/inactivity";
 
 export const metadata: Metadata = { title: "Vue d'ensemble — Insidy NFC" };
 
@@ -22,7 +23,7 @@ export default function OverviewPage() {
 async function Overview() {
   await connection();
   const now = new Date();
-  const [{ organization, membership }, { stores, cards, stats30, scans30ByCard }] = await Promise.all([getSession(), getDashboardData(now)]);
+  const [{ organization, membership }, { stores, cards, stats30, scans30ByCard, lastScanDayByCard }] = await Promise.all([getSession(), getDashboardData(now)]);
   const role = membership?.role ?? null;
   const activeCards = cards.filter((c) => c.status === "active").length;
   const topCards = cards
@@ -30,6 +31,11 @@ async function Overview() {
     .map((c) => ({ ...c, scans: scans30ByCard.get(c.id) ?? 0 }))
     .sort((a, b) => b.scans - a.scans)
     .slice(0, 3);
+  const inactivity = inactivityAlert(
+    cards.filter((c) => c.status === "active"),
+    lastScanDayByCard,
+    now,
+  );
   // Guide de démarrage : masqué une fois toutes les étapes faites.
   const steps = getOnboardingSteps({
     storeCount: stores.length,
@@ -52,6 +58,8 @@ async function Overview() {
       {role === "collaborator" && cards.length === 0 && (
         <p className="rounded-2xl bg-lilas p-6 text-sm">Aucune carte ne vous est encore attribuée. Demandez à votre responsable de magasin de vous en attribuer une.</p>
       )}
+
+      {(inactivity.organizationSilent || inactivity.silentCards.length > 0) && <InactivityNotice alert={inactivity} collaborator={role === "collaborator"} />}
 
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
         <Tile label="Scans aujourd'hui" value={stats30.today} />
@@ -145,5 +153,44 @@ function Tile({ label, value, hint }: { label: string; value: number | string; h
       <p className="mt-1 text-3xl font-bold tabular-nums">{value}</p>
       {hint && <p className="text-xs text-muted">{hint}</p>}
     </div>
+  );
+}
+
+// Cartes qui ne sont plus scannées : prévenir tôt (carte cachée, perdue, ou plus présentée par l'équipe).
+function InactivityNotice({ alert, collaborator }: { alert: InactivityAlert; collaborator: boolean }) {
+  const since = (days: number | null) => (days === null ? "depuis plus de 2 mois" : `depuis ${days} jours`);
+  return (
+    <section className="rounded-2xl border border-accent bg-card p-6" role="status">
+      <h2 className="text-2xl">
+        {alert.organizationSilent ? (
+          <>
+            Aucun scan <em className="text-accent">{since(alert.daysSinceLastScan)}</em>
+          </>
+        ) : (
+          <>
+            Des cartes <em className="text-accent">ne sont plus scannées</em>
+          </>
+        )}
+      </h2>
+      <p className="mt-2 text-sm text-muted">
+        {collaborator ? "Votre carte est-elle bien visible ?" : "Vos cartes sont-elles bien visibles et présentées par l'équipe ?"} Le meilleur moment : la
+        présenter au client au moment de l&apos;addition, en lui expliquant qu&apos;il suffit d&apos;approcher son téléphone.
+      </p>
+      {alert.silentCards.length > 0 && (
+        <ul className="mt-3 flex flex-col gap-1 text-sm">
+          {alert.silentCards.slice(0, 5).map((card) => (
+            <li key={card.id}>
+              <span className="font-medium">{card.name}</span> <span className="text-muted">· aucun scan {since(card.days)}</span>
+            </li>
+          ))}
+          {alert.silentCards.length > 5 && <li className="text-muted">et {alert.silentCards.length - 5} autre(s)</li>}
+        </ul>
+      )}
+      {!collaborator && (
+        <Link href="/tableau-de-bord/cartes" className="mt-4 inline-block text-sm font-medium underline hover:text-accent">
+          Voir mes cartes →
+        </Link>
+      )}
+    </section>
   );
 }

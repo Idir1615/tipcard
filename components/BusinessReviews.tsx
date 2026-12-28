@@ -1,4 +1,4 @@
-import { GOOGLE_ERROR_MESSAGES, getLocationLogo, listAllReviews } from "@/lib/google-business";
+import { GOOGLE_ERROR_MESSAGES, getAllReviewsCached, getLocationLogo } from "@/lib/google-business";
 import { StoreLogo } from "@/components/StoreLogo";
 import { isRecent, ratingDistribution, reviewGoals } from "@/lib/engagement";
 import { ReviewsList } from "@/components/ReviewsList";
@@ -17,7 +17,7 @@ export async function BusinessReviews({
   locationName: string;
   canReply: boolean;
 }) {
-  const [page, logo] = await Promise.all([listAllReviews(organizationId, locationName), getLocationLogo(organizationId, locationName)]);
+  const [page, logo] = await Promise.all([getAllReviewsCached(organizationId, locationName), getLocationLogo(organizationId, locationName)]);
   const now = new Date();
   const goals = typeof page === "string" ? null : reviewGoals(page.reviews, now);
   // Avis de moins de 7 jours (étiquette « Nouveau »), calculés ici pour que l'heure soit celle du serveur.
