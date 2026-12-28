@@ -9,7 +9,9 @@ const PAGE = 20;
 const formatDate = (iso: string) => (iso ? new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "");
 
 // Liste des avis Google avec filtre « Sans réponse » (pour répondre vite) et affichage progressif.
-export function ReviewsList({ reviews, canReply, storeName }: { reviews: BusinessReview[]; canReply: boolean; storeName: string }) {
+// recent : avis de moins de 7 jours (calculé par le serveur), étiquette « Nouveau ».
+export function ReviewsList({ reviews, canReply, storeName, recent = [] }: { reviews: BusinessReview[]; canReply: boolean; storeName: string; recent?: string[] }) {
+  const isNew = new Set(recent);
   const [filter, setFilter] = useState<"all" | "unanswered">("all");
   const [shown, setShown] = useState(PAGE);
   const unanswered = reviews.filter((r) => !r.reply);
@@ -43,9 +45,12 @@ export function ReviewsList({ reviews, canReply, storeName }: { reviews: Busines
       {list.length === 0 ? (
         <p className="mt-4 rounded-xl bg-subtle p-3 text-success">✓ Tous vos avis ont une réponse. Bravo !</p>
       ) : (
-        <ul className="mt-3 flex flex-col gap-4">
+        <ul className="mt-3 flex flex-col gap-2">
           {list.slice(0, shown).map((review) => (
-            <li key={review.name} className="flex gap-3">
+            <li
+              key={review.name}
+              className={`flex gap-3 rounded-xl p-3 ${review.reply ? "" : "border border-accent/40 bg-card"}`}
+            >
               {review.photo ? (
                 // Photo de l'auteur servie par Google.
                 // eslint-disable-next-line @next/next/no-img-element
@@ -59,6 +64,12 @@ export function ReviewsList({ reviews, canReply, storeName }: { reviews: Busines
                 <p>
                   <span className="font-medium">{review.author}</span> {review.rating !== null && <Stars value={review.rating} />}{" "}
                   <span className="text-xs text-muted">{formatDate(review.createdAt)}</span>
+                  {isNew.has(review.name) && (
+                    <span className="ml-2 inline-block rounded-full bg-lilas px-2 py-0.5 align-middle text-[10px] font-medium tracking-wide uppercase">Nouveau</span>
+                  )}
+                  {!review.reply && (
+                    <span className="ml-2 inline-block rounded-full bg-accent px-2 py-0.5 align-middle text-[10px] font-medium tracking-wide text-background uppercase">À répondre</span>
+                  )}
                 </p>
                 {review.text && <p className="mt-1 whitespace-pre-line text-muted">{review.text}</p>}
                 <ReviewReply

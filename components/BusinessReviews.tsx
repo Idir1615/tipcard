@@ -1,6 +1,6 @@
 import { GOOGLE_ERROR_MESSAGES, getLocationLogo, listAllReviews } from "@/lib/google-business";
 import { StoreLogo } from "@/components/StoreLogo";
-import { reviewGoals } from "@/lib/engagement";
+import { isRecent, ratingDistribution, reviewGoals } from "@/lib/engagement";
 import { ReviewsList } from "@/components/ReviewsList";
 import { Stars } from "@/components/Stars";
 
@@ -18,7 +18,10 @@ export async function BusinessReviews({
   canReply: boolean;
 }) {
   const [page, logo] = await Promise.all([listAllReviews(organizationId, locationName), getLocationLogo(organizationId, locationName)]);
-  const goals = typeof page === "string" ? null : reviewGoals(page.reviews, new Date());
+  const now = new Date();
+  const goals = typeof page === "string" ? null : reviewGoals(page.reviews, now);
+  // Avis de moins de 7 jours (étiquette « Nouveau »), calculés ici pour que l'heure soit celle du serveur.
+  const recent = typeof page === "string" ? [] : page.reviews.filter((r) => isRecent(r.createdAt, now)).map((r) => r.name);
   const atLeast = typeof page !== "string" && !page.complete ? "au moins " : "";
 
   return (
@@ -43,13 +46,39 @@ export async function BusinessReviews({
         <p className="mt-4 text-muted">Pas encore d&apos;avis sur cette fiche.</p>
       ) : (
         <>
+          <Distribution reviews={page.reviews} complete={page.complete} />
           {goals && <Goals goals={goals} atLeast={atLeast} />}
-          <ReviewsList reviews={page.reviews} canReply={canReply} storeName={storeName} />
+          <ReviewsList reviews={page.reviews} canReply={canReply} storeName={storeName} recent={recent} />
         </>
       )}
 
       <footer className="mt-5 border-t border-border pt-3 text-xs text-muted">Source : Google Business Profile. Vos réponses sont publiées sur Google.</footer>
     </article>
+  );
+}
+
+// Répartition des notes, comme sur Google : une barre par nombre d'étoiles.
+function Distribution({ reviews, complete }: { reviews: { rating: number | null }[]; complete: boolean }) {
+  const rows = ratingDistribution(reviews);
+  return (
+    <section className="mt-5 border-t border-border pt-4" aria-label="Répartition des notes">
+      <ul className="flex flex-col gap-1.5">
+        {rows.map((row) => (
+          <li key={row.stars} className="flex items-center gap-3 text-xs">
+            <span className="w-8 shrink-0 tabular-nums">
+              {row.stars} <span className="text-accent">★</span>
+            </span>
+            <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-subtle">
+              <span className="block h-full rounded-full bg-accent" style={{ width: `${row.percent}%` }} />
+            </span>
+            <span className="w-16 shrink-0 text-right tabular-nums text-muted">
+              {row.count} · {row.percent} %
+            </span>
+          </li>
+        ))}
+      </ul>
+      {!complete && <p className="mt-1 text-xs text-muted">Calculé sur les {reviews.length} avis les plus récents.</p>}
+    </section>
   );
 }
 

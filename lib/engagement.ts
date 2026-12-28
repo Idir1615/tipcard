@@ -63,3 +63,18 @@ export function reviewGoals(reviews: { createdAt: string; reply: unknown }[], no
     responseRate: reviews.length ? Math.round(((reviews.length - unanswered) / reviews.length) * 100) : null,
   };
 }
+
+// Répartition des notes (5★ → 1★), comme sur Google. Les avis sans note ne sont pas comptés.
+export function ratingDistribution(reviews: { rating: number | null }[]): { stars: number; count: number; percent: number }[] {
+  const rated = reviews.filter((r) => r.rating !== null && r.rating >= 1 && r.rating <= 5);
+  return [5, 4, 3, 2, 1].map((stars) => {
+    const count = rated.filter((r) => r.rating === stars).length;
+    return { stars, count, percent: rated.length ? Math.round((count / rated.length) * 100) : 0 };
+  });
+}
+
+// Avis récent (moins de 7 jours) : étiquette « Nouveau ».
+export function isRecent(createdAt: string, now: Date, days = 7): boolean {
+  const created = Date.parse(createdAt);
+  return !Number.isNaN(created) && created <= now.getTime() && now.getTime() - created < days * 24 * 60 * 60 * 1000;
+}

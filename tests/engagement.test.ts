@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { levelFor, reviewGoals } from "@/lib/engagement";
+import { isRecent, levelFor, ratingDistribution, reviewGoals } from "@/lib/engagement";
 
 describe("niveau de l'établissement (scans)", () => {
   it("niveau 1 sans scan, 10 scans pour le niveau 2", () => {
@@ -48,5 +48,26 @@ describe("objectifs d'avis (calculés en direct, jamais stockés)", () => {
 
   it("date illisible : ignorée pour les périodes, comptée pour les réponses", () => {
     expect(reviewGoals([{ createdAt: "", reply: null }], now)).toMatchObject({ last30: 0, unanswered: 1, responseRate: 0 });
+  });
+});
+
+describe("répartition des notes et avis récents", () => {
+  it("compte chaque note de 5★ à 1★, sans les avis sans note", () => {
+    const rows = ratingDistribution([{ rating: 5 }, { rating: 5 }, { rating: 4 }, { rating: 1 }, { rating: null }]);
+    expect(rows.map((r) => r.stars)).toEqual([5, 4, 3, 2, 1]);
+    expect(rows[0]).toEqual({ stars: 5, count: 2, percent: 50 });
+    expect(rows[2]).toEqual({ stars: 3, count: 0, percent: 0 });
+  });
+
+  it("aucun avis : 0 % partout", () => {
+    expect(ratingDistribution([]).every((r) => r.percent === 0)).toBe(true);
+  });
+
+  it("« Nouveau » : moins de 7 jours", () => {
+    const now = new Date("2026-12-28T12:00:00Z");
+    expect(isRecent("2026-12-27T12:00:00Z", now)).toBe(true);
+    expect(isRecent("2026-12-20T12:00:00Z", now)).toBe(false);
+    expect(isRecent("", now)).toBe(false);
+    expect(isRecent("2026-12-30T12:00:00Z", now)).toBe(false); // date future : ignorée
   });
 });

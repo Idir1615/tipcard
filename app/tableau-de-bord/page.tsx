@@ -7,6 +7,7 @@ import { getDashboardData } from "@/lib/dashboard-data";
 import { formatEvolution } from "@/lib/stats";
 import { getOnboardingSteps, type OnboardingStep } from "@/lib/onboarding";
 import { PageSkeleton } from "@/components/Skeleton";
+import { OverviewHighlights } from "@/components/OverviewHighlights";
 
 export const metadata: Metadata = { title: "Vue d'ensemble — Insidy NFC" };
 
@@ -58,6 +59,8 @@ async function Overview() {
         <Tile label={role === "collaborator" ? "Mes cartes actives" : "Cartes actives"} value={`${activeCards} / ${cards.length}`} />
         <Tile label={role === "owner" ? "Boutiques" : "Boutique"} value={role === "owner" ? stores.length : (stores[0]?.name ?? "—")} />
       </div>
+
+      {cards.length > 0 && <OverviewHighlights />}
 
       <section className="rounded-2xl border border-border bg-card p-6">
         <div className="flex items-center justify-between gap-4">
