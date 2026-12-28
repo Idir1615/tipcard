@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getSiteSettings } from "@/lib/site-settings";
+import { getPilotResults } from "@/lib/pilot-results";
 
 // Page d'accueil commerciale. PREMIÈRE VERSION : textes et prix à valider avec Thibault.
 // Règle : aucun faux chiffre, aucun faux témoignage ; on ne promet que ce qui existe (le reste est marqué « bientôt »).
@@ -18,13 +19,6 @@ const BENEFITS = [
   { title: "Données protégées", text: "Vos statistiques ne sont visibles que par vous. Nous n'enregistrons aucune donnée personnelle de vos clients." },
 ];
 
-// Pilote CM Café (décembre 2026) : chiffres réels, publiés avec l'accord du gérant.
-const PILOT_RESULTS = [
-  { label: "Nouveaux avis Google", value: "+26", detail: "en 3 jours : de 84 à 110 avis" },
-  { label: "Scans des cartes", value: "44", detail: "100 % envoyés vers la page d'avis Google" },
-  { label: "Note Google", value: "4,6 ★", detail: "sur 110 avis" },
-];
-
 const FAQ = [
   { q: "Faut-il une application pour scanner la carte ?", a: "Non. Les iPhone et la plupart des Android lisent le NFC nativement. Le QR code s'ouvre avec l'appareil photo." },
   { q: "Vers quelles pages une carte peut-elle envoyer ?", a: "Vers votre page d'avis Google, ou vers n'importe quelle page de votre site : menu, réservation, catalogue, promotion. Pour la sécurité de vos clients, votre site est vérifié une fois par notre équipe avant d'être utilisé." },
@@ -35,7 +29,21 @@ const FAQ = [
 
 export default async function Home() {
   // Email de contact et bandeau réglés dans /admin/parametres (mis en cache).
-  const { contactEmail, homepageBanner } = await getSiteSettings();
+  const [{ contactEmail, homepageBanner }, pilot] = await Promise.all([getSiteSettings(), getPilotResults()]);
+  // Pilote CM Café : chiffres réels mis à jour automatiquement (lib/pilot-results.ts), publiés avec l'accord du gérant.
+  const pilotResults = [
+    {
+      label: "Nouveaux avis Google",
+      value: `+${pilot.newReviews}`,
+      detail: `${pilot.period} : de ${pilot.reviewsBefore} à ${pilot.reviews} avis, dont +${pilot.firstDays.reviews} les ${pilot.firstDays.days} premiers jours`,
+    },
+    { label: "Scans des cartes", value: pilot.scans.toLocaleString("fr-FR"), detail: `${pilot.googleShare} % envoyés vers la page d'avis Google` },
+    {
+      label: "Note Google",
+      value: `${pilot.rating.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ★`,
+      detail: `sur ${pilot.reviews} avis`,
+    },
+  ];
   return (
     <div className="flex min-h-screen flex-col">
       {/* En-tête */}
@@ -90,7 +98,7 @@ export default async function Home() {
             </h2>
             <p className="mt-2 text-muted">Restaurant &amp; Bar</p>
             <dl className="mt-10 grid gap-6 sm:grid-cols-3">
-              {PILOT_RESULTS.map((r) => (
+              {pilotResults.map((r) => (
                 <div key={r.label} className="rounded-2xl bg-subtle p-6">
                   <dt className="text-sm text-muted">{r.label}</dt>
                   <dd className="mt-2 text-5xl font-bold tabular-nums">{r.value}</dd>
@@ -99,7 +107,7 @@ export default async function Home() {
               ))}
             </dl>
             <p className="mt-6 text-xs text-muted">
-              Résultat observé en décembre 2026, quelques jours après la pose des cartes. Un scan n&apos;est pas un avis : les avis sont comptés sur la fiche Google du
+              Résultat observé du {pilot.from} au {pilot.to}, après la pose des cartes ; chiffres mis à jour automatiquement. Un scan n&apos;est pas un avis : les avis sont comptés sur la fiche Google du
               restaurant. Les résultats varient selon l&apos;établissement.
             </p>
           </div>

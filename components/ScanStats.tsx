@@ -122,7 +122,7 @@ export function ScanStatsView({ period, now, rows, cards, stores, team, basePath
                   className="w-full rounded-t bg-accent group-hover:bg-accent-dark"
                   style={{ height: b.scans ? `${Math.max(3, (b.scans / Math.max(1, ...stats.timeline.map((t) => t.scans))) * 100)}%` : 0 }}
                 />
-                <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 -translate-x-1/2 whitespace-nowrap rounded bg-foreground px-2 py-1 text-xs text-background opacity-0 group-hover:opacity-100">
+                <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden -translate-x-1/2 whitespace-nowrap rounded bg-foreground px-2 py-1 text-xs text-background group-hover:block">
                   {b.label} : {b.scans} scan{b.scans > 1 ? "s" : ""}
                 </span>
               </div>
