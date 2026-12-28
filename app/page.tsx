@@ -15,8 +15,27 @@ const STEPS = [
 const BENEFITS = [
   { title: "Une carte, un emplacement", text: "Nommez chaque carte (Comptoir, Terrasse, Table 1) et comparez leurs performances." },
   { title: "Modifiable à tout moment", text: "Changez la destination d'une carte, passez de l'avis Google à votre menu, ou désactivez une carte perdue depuis votre espace, sans reprogrammer quoi que ce soit." },
+  { title: "Répondez à vos avis sans quitter Insidy", text: "Lisez et répondez à tous vos avis Google depuis votre espace, sur ordinateur comme sur téléphone." },
+  { title: "Alerte cartes inactives", text: "Si une carte n'est plus scannée (cachée, perdue, plus présentée), votre espace vous le signale." },
   { title: "NFC et QR code", text: "Le NFC pour les smartphones récents, le QR code pour tous les autres. Les deux sont suivis séparément." },
   { title: "Données protégées", text: "Vos statistiques ne sont visibles que par vous. Nous n'enregistrons aucune donnée personnelle de vos clients." },
+];
+
+// Fonctions de la page « Avis Google » de l'espace commerçant (toutes disponibles aujourd'hui).
+const REVIEW_FEATURES = [
+  { title: "Tous vos avis, au même endroit", text: "Connectez une fois le compte Google de votre fiche : tous vos avis s'affichent, du plus récent au plus ancien." },
+  { title: "Répondez en un clic", text: "Des réponses types adaptées à la note (merci, excuses…), avec le prénom du client. Vous relisez, vous publiez sur Google." },
+  { title: "Des objectifs clairs", text: "Avis reçus ce mois-ci, avis encore sans réponse, taux de réponse : vous savez quoi faire en ouvrant la page." },
+  { title: "Votre niveau", text: "Démarrage, Habitué, Populaire… Chaque palier de scans franchi motive toute l'équipe." },
+];
+
+// Aperçu de l'espace : données FICTIVES (même boulangerie que la démo), clairement présentées comme un exemple.
+const PREVIEW_DISTRIBUTION = [
+  { stars: 5, percent: 82 },
+  { stars: 4, percent: 12 },
+  { stars: 3, percent: 4 },
+  { stars: 2, percent: 1 },
+  { stars: 1, percent: 1 },
 ];
 
 const FAQ = [
@@ -51,14 +70,28 @@ export default async function Home() {
         <Link href="/" className="font-display text-3xl">
           Insidy <em className="text-accent">NFC</em>
         </Link>
-        <nav className="flex items-center gap-6 text-sm">
+        <nav className="flex items-center gap-3 text-sm sm:gap-6">
           <a href="#fonctionnement" className="hidden hover:text-accent sm:inline">Fonctionnement</a>
+          <a href="#avis" className="hidden hover:text-accent lg:inline">Avis Google</a>
           <Link href="/demo" className="hidden hover:text-accent sm:inline">Démo</Link>
           <Link href="/tarifs" className="hidden hover:text-accent sm:inline">Tarifs</Link>
           <a href="#contact" className="hidden hover:text-accent sm:inline">Contact</a>
           <Link href="/connexion" className="rounded-full border border-foreground px-4 py-2 font-medium hover:bg-foreground hover:text-background">
             Espace commerçant
           </Link>
+          {/* Menu sur téléphone : les liens ci-dessus sont masqués sous 640 px. */}
+          <details className="relative sm:hidden">
+            <summary aria-label="Menu" className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-full border border-border bg-card text-lg">
+              ☰
+            </summary>
+            <div className="absolute right-0 z-20 mt-2 flex w-48 flex-col rounded-2xl border border-border bg-card p-2 shadow-lg">
+              <a href="#fonctionnement" className="rounded-lg px-3 py-2 hover:bg-subtle">Fonctionnement</a>
+              <a href="#avis" className="rounded-lg px-3 py-2 hover:bg-subtle">Avis Google</a>
+              <Link href="/demo" className="rounded-lg px-3 py-2 hover:bg-subtle">Démo</Link>
+              <Link href="/tarifs" className="rounded-lg px-3 py-2 hover:bg-subtle">Tarifs</Link>
+              <a href="#contact" className="rounded-lg px-3 py-2 hover:bg-subtle">Contact</a>
+            </div>
+          </details>
         </nav>
       </header>
 
@@ -131,12 +164,96 @@ export default async function Home() {
           </div>
         </section>
 
+        {/* Avis Google dans l'espace commerçant : fonctions réelles + aperçu fictif */}
+        <section aria-labelledby="avis" className="mx-auto max-w-6xl px-6 py-24">
+          <div className="grid items-center gap-12 lg:grid-cols-2">
+            <div>
+              <p className="text-sm font-medium tracking-wide text-muted uppercase">Inclus dans votre espace</p>
+              <h2 id="avis" className="mt-3 scroll-mt-8 text-4xl sm:text-5xl">
+                Tous vos avis Google, <em className="text-accent">au même endroit</em>
+              </h2>
+              <ul className="mt-8 flex flex-col gap-5">
+                {REVIEW_FEATURES.map((feature) => (
+                  <li key={feature.title} className="flex gap-4">
+                    <span aria-hidden className="mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-background">
+                      ✓
+                    </span>
+                    <span>
+                      <span className="block font-bold">{feature.title}</span>
+                      <span className="mt-1 block text-muted">{feature.text}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-6 text-sm text-muted">Vos avis restent chez Google : ils sont lus en direct, jamais copiés chez nous.</p>
+            </div>
+
+            <figure aria-label="Aperçu de la page Avis Google de l'espace commerçant (exemple fictif)" className="rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-lilas font-bold">B</span>
+                  <span className="truncate font-bold">Boulangerie du Marché</span>
+                </div>
+                <span className="flex items-center gap-2 text-sm">
+                  <span className="text-2xl font-bold tabular-nums">4,7</span>
+                  <span className="text-accent">★★★★★</span>
+                  <span className="text-muted">(238)</span>
+                </span>
+              </div>
+              <ul className="mt-4 flex flex-col gap-1 border-t border-border pt-4">
+                {PREVIEW_DISTRIBUTION.map((row) => (
+                  <li key={row.stars} className="flex items-center gap-2 text-xs">
+                    <span className="w-7 shrink-0 tabular-nums">
+                      {row.stars} <span className="text-accent">★</span>
+                    </span>
+                    <span className="h-2 flex-1 overflow-hidden rounded-full bg-subtle">
+                      <span className="block h-full rounded-full bg-accent" style={{ width: `${row.percent}%` }} />
+                    </span>
+                    <span className="w-9 shrink-0 text-right tabular-nums text-muted">{row.percent} %</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-4 grid grid-cols-2 gap-3">
+                <div className="rounded-xl bg-subtle p-3">
+                  <p className="text-[11px] text-muted">Avis · 30 derniers jours</p>
+                  <p className="mt-1 text-2xl font-bold tabular-nums">
+                    12 <span className="text-xs font-medium text-success">↑ en hausse</span>
+                  </p>
+                </div>
+                <div className="rounded-xl bg-subtle p-3">
+                  <p className="text-[11px] text-muted">Taux de réponse</p>
+                  <p className="mt-1 text-2xl font-bold tabular-nums">98 %</p>
+                  <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-border">
+                    <span className="block h-full w-[98%] rounded-full bg-accent" />
+                  </span>
+                </div>
+              </div>
+              <div className="mt-4 rounded-xl border border-accent/40 bg-background p-3 text-sm">
+                <p>
+                  <span className="font-medium">Camille D.</span> <span className="text-accent">★★★★★</span>
+                  <span className="ml-2 inline-block rounded-full bg-accent px-2 py-0.5 align-middle text-[10px] font-medium tracking-wide text-background uppercase">
+                    À répondre
+                  </span>
+                </p>
+                <p className="mt-1 text-muted">Le meilleur pain du quartier, et l&apos;équipe est adorable !</p>
+                <p className="mt-2 flex flex-wrap gap-1.5 text-[11px]">
+                  <span className="text-muted">Réponses types :</span>
+                  <span className="rounded-full border border-border px-2 py-0.5">Remerciement</span>
+                  <span className="rounded-full border border-border px-2 py-0.5">Chaleureux</span>
+                  <span className="rounded-full border border-border px-2 py-0.5">Court</span>
+                </p>
+              </div>
+              <figcaption className="mt-3 text-center text-xs text-muted">Aperçu de l&apos;espace commerçant · exemple fictif</figcaption>
+            </figure>
+          </div>
+        </section>
+
         {/* Avantages */}
         <section className="mx-auto max-w-6xl px-6 py-24">
           <h2 className="max-w-2xl text-4xl sm:text-5xl">
             La carte est simple. <em className="text-accent">La plateforme fait la différence.</em>
           </h2>
-          <div className="mt-14 grid gap-6 sm:grid-cols-2">
+          <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {BENEFITS.map((benefit) => (
               <div key={benefit.title} className="rounded-2xl border border-border bg-card p-8">
                 <h3 className="text-lg font-bold">{benefit.title}</h3>

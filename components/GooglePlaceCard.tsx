@@ -69,7 +69,7 @@ export function GooglePlaceCard({ place, demo = false }: { place: PlaceDetails; 
       {place.reviews.length > 0 && (
         <section className="mt-5 border-t border-border pt-4">
           <h4 className="font-bold">Avis récents</h4>
-          <p className="text-xs text-muted">{demo ? "Avis fictifs d'exemple. Essayez « Répondre » : bientôt, vous répondrez à vos avis Google sans quitter votre espace." : "Sélection de Google (5 avis au maximum, triés par pertinence)."}</p>
+          <p className="text-xs text-muted">{demo ? "Avis fictifs d'exemple. Essayez « Répondre » : dans votre espace, vous répondez à vos avis Google sans quitter Insidy, avec des réponses types." : "Sélection de Google (5 avis au maximum, triés par pertinence)."}</p>
           <ul className="mt-3 flex flex-col gap-4">
             {place.reviews.map((review, i) => (
               <li key={`${review.author.name}-${i}`} className="flex gap-3">

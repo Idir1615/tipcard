@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 // Page démo publique : le tableau de bord avec des données FICTIVES, pour les prospects.
 export default function DemoPage({ searchParams }: PageProps<"/demo">) {
   return (
-    <main className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-8">
+    <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <Link href="/" className="font-display text-3xl">
           Insidy <em className="text-accent">NFC</em>
@@ -51,8 +51,8 @@ async function Demo({ searchParams }: { searchParams: PageProps<"/demo">["search
           Vos <em className="text-accent">avis Google</em>
         </h2>
         <p className="mt-2 mb-4 text-sm text-muted">
-          Dans votre espace, la note, le nombre d&apos;avis et les derniers avis de votre fiche Google s&apos;affichent ici, à côté des scans.
-          Ci-dessous : un exemple fictif.
+          Dans votre espace, une page « Avis Google » réunit tous les avis de votre fiche : note, répartition des étoiles, objectifs du mois,
+          avis à répondre et réponses types. Ci-dessous : un exemple fictif.
         </p>
         <GooglePlaceCard place={DEMO_PLACE} demo />
       </section>
