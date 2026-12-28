@@ -1,20 +1,10 @@
-import { GOOGLE_ERROR_MESSAGES, listReviews } from "@/lib/google-business";
-import { ReviewReply } from "@/components/ReviewReply";
+import { GOOGLE_ERROR_MESSAGES, listAllReviews } from "@/lib/google-business";
+import { reviewGoals } from "@/lib/engagement";
+import { ReviewsList } from "@/components/ReviewsList";
+import { Stars } from "@/components/Stars";
 
-// Tous les avis d'une fiche (API Google Business Profile), du plus récent au plus ancien, avec réponses.
-// Même présentation que la fiche de la démo. Rien n'est enregistré chez Insidy : lecture en direct chez Google.
-function Stars({ value }: { value: number }) {
-  const full = Math.round(value);
-  return (
-    <span aria-label={`${value.toLocaleString("fr-FR")} sur 5`} className="text-accent">
-      {"★".repeat(full)}
-      <span className="text-border">{"★".repeat(5 - full)}</span>
-    </span>
-  );
-}
-
-const formatDate = (iso: string) => (iso ? new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "");
-
+// Tous les avis d'une fiche (API Google Business Profile) avec les objectifs du mois et le filtre « Sans réponse ».
+// Rien n'est enregistré chez Insidy : lecture en direct chez Google à chaque affichage.
 export async function BusinessReviews({
   organizationId,
   storeName,
@@ -26,7 +16,9 @@ export async function BusinessReviews({
   locationName: string;
   canReply: boolean;
 }) {
-  const page = await listReviews(organizationId, locationName);
+  const page = await listAllReviews(organizationId, locationName);
+  const goals = typeof page === "string" ? null : reviewGoals(page.reviews, new Date());
+  const atLeast = typeof page !== "string" && !page.complete ? "au moins " : "";
 
   return (
     <article className="rounded-2xl border border-border bg-background p-5 text-sm lg:col-span-2">
@@ -46,36 +38,66 @@ export async function BusinessReviews({
       ) : page.reviews.length === 0 ? (
         <p className="mt-4 text-muted">Pas encore d&apos;avis sur cette fiche.</p>
       ) : (
-        <section className="mt-5 border-t border-border pt-4">
-          <h4 className="font-bold">Derniers avis</h4>
-          <p className="text-xs text-muted">Du plus récent au plus ancien ({page.reviews.length} affichés).</p>
-          <ul className="mt-3 flex flex-col gap-4">
-            {page.reviews.map((review) => (
-              <li key={review.name} className="flex gap-3">
-                {review.photo ? (
-                  // Photo de l'auteur servie par Google.
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={review.photo} alt="" width={36} height={36} className="h-9 w-9 shrink-0 rounded-full" referrerPolicy="no-referrer" />
-                ) : (
-                  <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-lilas font-bold">
-                    {review.author.charAt(0)}
-                  </span>
-                )}
-                <div className="min-w-0 flex-1">
-                  <p>
-                    <span className="font-medium">{review.author}</span> {review.rating !== null && <Stars value={review.rating} />}{" "}
-                    <span className="text-xs text-muted">{formatDate(review.createdAt)}</span>
-                  </p>
-                  {review.text && <p className="mt-1 whitespace-pre-line text-muted">{review.text}</p>}
-                  <ReviewReply reviewName={review.name} authorName={review.author} reply={review.reply?.text ?? null} canReply={canReply} />
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <>
+          {goals && <Goals goals={goals} atLeast={atLeast} />}
+          <ReviewsList reviews={page.reviews} canReply={canReply} />
+        </>
       )}
 
       <footer className="mt-5 border-t border-border pt-3 text-xs text-muted">Source : Google Business Profile. Vos réponses sont publiées sur Google.</footer>
     </article>
+  );
+}
+
+function Goals({ goals, atLeast }: { goals: ReturnType<typeof reviewGoals>; atLeast: string }) {
+  const { last30, previous30, unanswered, responseRate } = goals;
+  const trend = last30 > previous30 ? "up" : last30 < previous30 ? "down" : "same";
+  return (
+    <section className="mt-5 border-t border-border pt-4">
+      <h4 className="font-bold">Vos objectifs</h4>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <div className="rounded-xl bg-subtle p-4">
+          <p className="text-xs text-muted">Avis reçus · 30 derniers jours</p>
+          <p className="mt-1 flex items-baseline gap-2">
+            <span className="text-3xl font-bold tabular-nums">{last30}</span>
+            {trend === "up" && <span className="text-xs font-medium text-success">↑ en hausse</span>}
+            {trend === "down" && <span className="text-xs font-medium text-muted">↓ en baisse</span>}
+          </p>
+          <p className="mt-1 text-xs text-muted">
+            contre {previous30} les 30 jours d&apos;avant. Objectif : faire mieux que le mois précédent.
+          </p>
+        </div>
+
+        <div className="rounded-xl bg-subtle p-4">
+          <p className="text-xs text-muted">Avis sans réponse</p>
+          {unanswered === 0 ? (
+            <p className="mt-1 text-lg font-bold text-success">✓ Objectif atteint : 100 % de réponses</p>
+          ) : (
+            <p className="mt-1 text-3xl font-bold tabular-nums">
+              {atLeast && <span className="text-sm font-normal text-muted">{atLeast}</span>}
+              {unanswered}
+            </p>
+          )}
+          {responseRate !== null && (
+            <>
+              <div
+                className="mt-2 h-2 overflow-hidden rounded-full bg-border"
+                role="progressbar"
+                aria-valuenow={responseRate}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label="Taux de réponse aux avis"
+              >
+                <div className="h-full rounded-full bg-accent" style={{ width: `${responseRate}%` }} />
+              </div>
+              <p className="mt-1 text-xs text-muted">Taux de réponse : {responseRate} % · objectif 100 %</p>
+            </>
+          )}
+        </div>
+      </div>
+      <p className="mt-2 text-xs text-muted">
+        Répondre à chaque avis, même en une phrase, montre aux clients que vous êtes à l&apos;écoute et aide votre visibilité sur Google.
+      </p>
+    </section>
   );
 }

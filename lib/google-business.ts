@@ -40,8 +40,9 @@ async function accessTokenFor(organizationId: string): Promise<string | GoogleEr
   }
 }
 
-async function googleFetch<T>(organizationId: string, url: string, init: RequestInit = {}): Promise<T | GoogleError> {
-  const token = await accessTokenFor(organizationId);
+// knownToken : jeton déjà obtenu (lecture de plusieurs pages d'avis sans redemander un jeton à chaque page).
+async function googleFetch<T>(organizationId: string, url: string, init: RequestInit = {}, knownToken?: string): Promise<T | GoogleError> {
+  const token = knownToken ?? (await accessTokenFor(organizationId));
   if (token === "not_connected" || token === "expired" || token === "not_approved" || token === "unavailable") return token;
   try {
     const response = await fetch(url, {
@@ -131,12 +132,14 @@ export function mapReview(raw: RawReview): BusinessReview | null {
 }
 
 // Avis d'une fiche, les plus récents d'abord (50 par page).
-export async function listReviews(organizationId: string, locationName: string, pageToken?: string): Promise<ReviewsPage | GoogleError> {
+export async function listReviews(organizationId: string, locationName: string, pageToken?: string, knownToken?: string): Promise<ReviewsPage | GoogleError> {
   if (!LOCATION_NAME_PATTERN.test(locationName)) return "unavailable";
   const params = new URLSearchParams({ pageSize: "50", orderBy: "updateTime desc", ...(pageToken && { pageToken }) });
   const result = await googleFetch<{ reviews?: RawReview[]; averageRating?: number; totalReviewCount?: number; nextPageToken?: string }>(
     organizationId,
     `https://mybusiness.googleapis.com/v4/${locationName}/reviews?${params}`,
+    {},
+    knownToken,
   );
   if (isError(result)) return result;
   return {
@@ -145,6 +148,29 @@ export async function listReviews(organizationId: string, locationName: string, 
     total: result.totalReviewCount ?? 0,
     nextPageToken: result.nextPageToken ?? null,
   };
+}
+
+// TOUS les avis d'une fiche (jusqu'à maxPages × 50), pour les objectifs et le filtre « Sans réponse ».
+// complete = false si la fiche a encore plus d'avis que la limite (les compteurs sont alors des minimums).
+export async function listAllReviews(
+  organizationId: string,
+  locationName: string,
+  maxPages = 10,
+): Promise<(Omit<ReviewsPage, "nextPageToken"> & { complete: boolean }) | GoogleError> {
+  const token = await accessTokenFor(organizationId);
+  // Le jeton est lui-même un texte : on compare aux codes d'erreur, pas au type.
+  if (Object.hasOwn(GOOGLE_ERROR_MESSAGES, token)) return token as GoogleError;
+  const first = await listReviews(organizationId, locationName, undefined, token);
+  if (isError(first)) return first;
+  const reviews = [...first.reviews];
+  let next = first.nextPageToken;
+  for (let page = 1; next && page < maxPages; page++) {
+    const more = await listReviews(organizationId, locationName, next, token);
+    if (isError(more)) break; // on garde ce qui a déjà été lu
+    reviews.push(...more.reviews);
+    next = more.nextPageToken;
+  }
+  return { reviews, average: first.average, total: first.total, complete: !next };
 }
 
 // Répondre (ou modifier sa réponse). Google limite la réponse à 4 096 octets.

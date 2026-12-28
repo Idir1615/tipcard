@@ -5,6 +5,7 @@ import { ScanStats, PERIODS, type Period } from "@/components/ScanStats";
 import { PageSkeleton } from "@/components/Skeleton";
 import { GoogleReviewsSection } from "@/components/GoogleReviewsSection";
 import { PrintButton } from "@/components/PrintButton";
+import { LevelCard } from "@/components/LevelCard";
 
 export const metadata: Metadata = { title: "Statistiques — Insidy NFC" };
 
@@ -28,6 +29,7 @@ async function Stats({ searchParams }: { searchParams: PageProps<"/tableau-de-bo
         </h1>
         <PrintButton />
       </div>
+      <LevelCard />
       <ScanStats period={period} now={new Date()} />
       <GoogleReviewsSection />
     </div>
